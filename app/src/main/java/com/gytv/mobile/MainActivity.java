@@ -90,12 +90,6 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, SearchActivity.class));
             }
         });
-        findViewById(R.id.btn_refresh).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                loadRecords(false);
-            }
-        });
         findViewById(R.id.btn_update).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
