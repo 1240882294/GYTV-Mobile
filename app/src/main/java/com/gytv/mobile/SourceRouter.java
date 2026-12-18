@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit;
 final class SourceRouter {
 
     private static final int MAX_ROUTES = 6;
-    private static final int PROBE_TIMEOUT_MS = 6000;
+    private static final int PROBE_TIMEOUT_MS = 6000; // 旧版调用默认值；实际由 MobileSettings 按缓冲模式传入
 
     static final class Route {
         String source;
@@ -132,6 +132,14 @@ final class SourceRouter {
     static void find(final ApiClient client, final String source, final String id,
                      final String fallbackTitle, final String fallbackYear,
                      final int episodeIndex, final String searchTitle, final Callback callback) {
+        find(client, source, id, fallbackTitle, fallbackYear, episodeIndex, searchTitle,
+                PROBE_TIMEOUT_MS, callback);
+    }
+
+    static void find(final ApiClient client, final String source, final String id,
+                     final String fallbackTitle, final String fallbackYear,
+                     final int episodeIndex, final String searchTitle,
+                     final int probeTimeoutMs, final Callback callback) {
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             @Override
@@ -176,7 +184,7 @@ final class SourceRouter {
                     }
 
                     postProgress(main, callback, "测速择优（" + result.routes.size() + " 条线路）…");
-                    probeAll(client, result.routes);
+                    probeAll(client, result.routes, Math.max(2000, probeTimeoutMs));
 
                     Collections.sort(result.routes, new Comparator<Route>() {
                         @Override
@@ -257,32 +265,33 @@ final class SourceRouter {
         return list;
     }
 
-    private static void probeAll(final ApiClient client, final List<Route> routes) {
+    private static void probeAll(final ApiClient client, final List<Route> routes,
+                                 final int probeTimeoutMs) {
         ExecutorService pool = Executors.newFixedThreadPool(Math.min(3, Math.max(1, routes.size())));
         List<Future<?>> futures = new ArrayList<Future<?>>();
         for (final Route route : routes) {
             futures.add(pool.submit(new Runnable() {
                 @Override
                 public void run() {
-                    probeOne(client, route);
+                    probeOne(client, route, probeTimeoutMs);
                 }
             }));
         }
         for (Future<?> f : futures) {
             try {
-                f.get(12000, TimeUnit.MILLISECONDS);
+                f.get(probeTimeoutMs + 6000L, TimeUnit.MILLISECONDS);
             } catch (Exception ignored) {
             }
         }
         pool.shutdownNow();
     }
 
-    private static void probeOne(ApiClient client, Route route) {
+    private static void probeOne(ApiClient client, Route route, int probeTimeoutMs) {
         try {
             JSONObject p = client.getJson(
                     "/api/playback/probe?url=" + ApiClient.enc(route.episodeUrl)
                             + "&source=" + ApiClient.enc(route.source)
-                            + "&timeoutMs=" + PROBE_TIMEOUT_MS);
+                            + "&timeoutMs=" + probeTimeoutMs);
             String playback = p.optString("playbackUrl", "");
             if (playback.length() == 0) {
                 playback = p.optString("resolvedUrl", "");

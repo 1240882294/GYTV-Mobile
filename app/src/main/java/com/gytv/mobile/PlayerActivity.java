@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * TV 端原生播放页（Java + 系统 MediaPlayer，零第三方依赖）：
+ * 手机端原生播放页（Java + 系统 MediaPlayer，零第三方依赖）：
  *  - 从云端记录/详情进入：自动聚合其它源并测速择优，起播最佳线路，按云端进度续播；
  *  - 支持换源，换源后重置 15 秒防呆计时，旧记录保持不变直到新源满 15 秒才覆盖。
  *  - 观看记录防呆：画面渲染后累计观看满 15 秒才首次写入；秒开秒退不写入、不丢旧记录。
@@ -174,8 +174,9 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
 
     private void loadRoutes() {
         tvStatus.setText("正在优选播放线路…");
+        final int probeTimeoutMs = MobileSettings.probeTimeoutMs(this);
         SourceRouter.find(client, source, id, fallbackTitle, fallbackYear, episodeIndex, searchTitle,
-                new SourceRouter.Callback() {
+                probeTimeoutMs, new SourceRouter.Callback() {
                     @Override
                     public void onProgress(String message) {
                         tvStatus.setText(message);
@@ -193,6 +194,10 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                         detailTitle = result.title;
                         detailYear = result.year;
                         detailCover = result.cover;
+                        if (detailCover != null && detailCover.length() > 0) {
+                            // 播放页海报同步落盘缓存，首页最近观看海报直接命中
+                            PosterLoader.prefetch(getApplicationContext(), client, detailCover);
+                        }
                         totalEpisodes = Math.max(1, result.totalEpisodes);
                         routes.clear();
                         routes.addAll(result.routes);
@@ -344,7 +349,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                         public void run() {
                             tryNextRoute();
                         }
-                    }, 400L);
+                    }, MobileSettings.failoverDelayMs(PlayerActivity.this));
                     return true;
                 }
             });
@@ -356,7 +361,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                 public void run() {
                     tryNextRoute();
                 }
-            }, 400L);
+            }, MobileSettings.failoverDelayMs(this));
         }
     }
 

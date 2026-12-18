@@ -34,6 +34,8 @@ final class ApiClient {
     private String cookie;
     private final String userAgent;
 
+    private static final int MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
     static final class ApiException extends Exception {
         final int code;
 
@@ -226,6 +228,49 @@ final class ApiClient {
                 }
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    /** 读取二进制内容（海报图片等），自动补全服务器地址并带上会话 Cookie，上限 8MB。 */
+    byte[] getBytes(String pathOrUrl, int timeoutMs) throws Exception {
+        String url = (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://"))
+                ? pathOrUrl : normalizeBaseUrl(baseUrl) + pathOrUrl;
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(Math.min(timeoutMs, 10000));
+            conn.setReadTimeout(timeoutMs);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", userAgent);
+            conn.setRequestProperty("Accept", "image/*,*/*;q=0.8");
+            if (cookie != null && cookie.length() > 0) {
+                conn.setRequestProperty("Cookie", "auth=" + cookie);
+            }
+            int code = conn.getResponseCode();
+            captureCookie(conn);
+            if (code < 200 || code >= 300) {
+                String err = readText(conn.getErrorStream(), 4096);
+                throw new ApiException(code, extractError(err, "下载失败 HTTP " + code));
+            }
+            InputStream is = conn.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            int total = 0;
+            try {
+                while ((n = is.read(buf)) != -1) {
+                    total += n;
+                    if (total > MAX_IMAGE_BYTES) {
+                        throw new ApiException(413, "图片超过 8MB 上限");
+                    }
+                    out.write(buf, 0, n);
+                }
+            } finally {
+                try { is.close(); } catch (Exception ignored) { }
+            }
+            return out.toByteArray();
+        } finally {
+            conn.disconnect();
         }
     }
 

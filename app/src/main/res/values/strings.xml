@@ -19,4 +19,15 @@
     <string name="action_switch_source">选线路</string>
     <string name="title_recent_history">最近观看（云端同步）</string>
     <string name="status_idle">请先登录服务器</string>
+    <string name="action_user_manage">用户</string>
+    <string name="action_choose_episode">选集播放</string>
+    <string name="action_add_user">添加用户</string>
+    <string name="title_hot_movies">热门电影</string>
+    <string name="title_hot_tv">热门剧集</string>
+    <string name="title_hot_variety">热门综艺</string>
+    <string name="title_bangumi">今日新番</string>
+    <string name="title_cast">演职员</string>
+    <string name="title_reviews">精彩短评</string>
+    <string name="title_episodes">选集</string>
+    <string name="tip_no_records">暂无观看记录，可搜索影片或从上方热门开始</string>
 </resources>

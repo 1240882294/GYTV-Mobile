@@ -2,6 +2,17 @@
 
 GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离：独立仓库、独立版本线、独立包名（`com.gytv.mobile`）、零共享代码、零共享依赖。
 
+## 版本 v1.2.0（本轮新增）
+
+- **首页热门聚合**：接入服务端 `/api/home?limit=20`（服务端内存缓存 5 分钟，热门电影 / 热门剧集 / 热门综艺 / 今日新番），与「最近观看」一起以横向海报卡片展示，点击海报直接进入节目详情页；「最近观看」点击后仍从云端记录续播。
+- **主界面右上角入口**：顶栏右侧新增「设置」与「用户」按钮（`btn_settings` / `btn_users`）。
+- **节目信息 + 演职员 + 短评**：详情页调用 `/api/media/info`（豆瓣优先、TMDB 兜底、服务端缓存 30 分钟），展示评分/评价人数/类型标签/导演/主演/简介与最多 8 条热门短评（作者、星级、日期、有用数）；下方保留剧集列表与「从第 1 集择优播放 / 选集播放」；详情接口返回 `douban_id`/`tmdb_id` 时自动补齐重拉。
+- **用户管理**：调用 `/api/users` 列出账号（当前用户标记）；点击条目输入密码切换用户（失败自动还原原账号会话）；长按条目确认删除（当前用户不可删，需站长/管理员权限）；支持弹窗添加新用户。
+- **海报磁盘缓存（LRU）**：`PosterStore` 将首页、最近观看、详情页海报下载到 `files/posters/`（MD5 文件名，`lastModified` 作为最近使用时间），默认上限 30MB，可在「设置 → 海报缓存上限」选择 10/20/30/50 MB，超限自动按最久未使用顺序删除；进入首页时后台预取最近观看海报（最多 16 张），播放页加载线路后同步缓存当前节目海报。
+- **设置面板**：缓冲模式（默认 / 增强 / 强力，对应探测超时 6000/7500/9000ms、切源失败重试延迟 400/700/1200ms）、海报缓存上限、清理海报缓存、修改服务器地址/重新登录、检查更新。
+- **播放页接入设置**：`SourceRouter.find(..., probeTimeoutMs)` 按缓冲模式传 `/api/playback/probe?timeoutMs=`，播放失败切换下一线路的延迟取 `MobileSettings.failoverDelayMs()`；15 秒观看记录防呆逻辑保持不变。
+- 说明：联想搜索为 TV 端专属功能，手机端仍为直接聚合搜索（输入关键词点击搜索）。
+
 ## 版本 v1.1.0（第 1 版功能）
 
 - **远程更新（OTA，必须）**：启动自动 + 手动检查 `/api/ota/check?platform=mobile`，通过本机服务器 `/api/ota/download` 下载 `gytv-mobile-<version>.apk`，校验大小后调起系统安装器（Android 7+ 通过内置 `ApkFileProvider` 授权 content:// URI，Android 8+ 引导开启未知来源安装权限）。以后版本推送全部走服务器 OTA。
@@ -25,9 +36,9 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 | 位置 | 当前值 |
 | --- | --- |
-| `app/build.gradle` → `versionName` | `1.1.0` |
-| `app/build.gradle` → `versionCode` | `2` |
-| Git tag | `v1.1.0` |
+| `app/build.gradle` → `versionName` | `1.2.0` |
+| `app/build.gradle` → `versionCode` | `3` |
+| Git tag | `v1.2.0` |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的 `versionName` / `versionCode` / tag，两端互不约束。
 
@@ -36,9 +47,9 @@ TV 端在 `GYTV-TV` 仓库独立维护自己的 `versionName` / `versionCode` / 
 `.github/workflows/build.yml` 在 GitHub Actions 的 Ubuntu runner 上自动准备：JDK 17 + Android SDK（platform 35 / build-tools 35.0.0）+ Gradle 8.9，产出 `app-release.apk`：
 
 - push 到 `main` / `pull_request`：仅构建并上传 artifact
-- push tag `v*`（例如 `v1.1.0`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-<version>.apk`
+- push tag `v*`（例如 `v1.2.0`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-<version>.apk`
 
-发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag v1.1.0 && git push origin v1.1.0`。
+发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag v1.2.0 && git push origin v1.2.0`。
 
 ## 与服务端对接
 
@@ -58,14 +69,20 @@ gradle :app:assembleRelease
 
 ```
 app/src/main/java/com/gytv/mobile/
-  MainActivity.java      登录 / 云端最近观看列表 / 设置 / 更新入口
-  SearchActivity.java    聚合搜索
-  DetailActivity.java    详情与剧集列表
-  PlayerActivity.java    原生播放 + 择优起播 + 选线路 + 15 秒记录防呆
+  MainActivity.java      登录 / 首页热门 + 最近观看海报 / 设置 / 用户管理 / 更新入口
+  SearchActivity.java    聚合搜索（手机端不启用联想搜索）
+  DetailActivity.java    节目信息(演职员/短评) + 剧集列表
+  PlayerActivity.java    原生播放 + 择优起播 + 换源 + 15 秒记录防呆 + 缓冲模式
+  MobileSettings.java    本地设置（缓冲模式 / 海报缓存上限）
+  HomeRepository.java    首页热门数据模型与解析
+  MediaDetailInfo.java   节目信息/演职员/短评模型与解析
+  UserManager.java       用户列表 / 添加 / 删除
+  PosterStore.java       海报磁盘缓存（LRU 容量控制）
+  PosterLoader.java      海报异步加载与预取
   SourceRouter.java      多源候选聚合与探测排序
   UpdateManager.java     OTA 检查 / 下载 / 安装
   WatchRecord.java       观看记录模型与 content_key 归一化
-  ApiClient.java         独立网络层（Cookie / JSON / 下载）
+  ApiClient.java         独立网络层（Cookie / JSON / 二进制 / 下载）
   ApkFileProvider.java   本地 APK content:// 授权
 app/src/main/res/                                    布局、主题、图标
 .github/workflows/build.yml                          云端构建与 Release 发布

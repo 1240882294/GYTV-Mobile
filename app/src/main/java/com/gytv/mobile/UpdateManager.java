@@ -19,7 +19,7 @@ import java.io.File;
 import java.util.Locale;
 
 /**
- * TV 端远程更新（OTA）：客户端只访问本机服务器的 /api/ota/*，
+ * 手机端远程更新（OTA）：客户端只访问本机服务器的 /api/ota/*，
  * 由服务器代理拉取 GitHub Release 安装包再分发给电视端。
  */
 final class UpdateManager {

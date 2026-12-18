@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * TV 端聚合搜索：直接调用服务端 /api/search，按相关性排序结果，选择后进入详情。
+ * 手机端聚合搜索：直接调用服务端 /api/search，按相关性排序结果，选择后进入详情。
  */
 public class SearchActivity extends Activity {
 
