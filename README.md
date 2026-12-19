@@ -8,7 +8,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.3.apk`](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.3/gytv-mobile-V1.5.3.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.3.apk`（129,632 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.3/gytv-mobile-V1.5.3.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
@@ -33,7 +33,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
   - 每条线路预置原地址兜底 `playbackUrl = episodeUrl`；最佳线路选择改为「未失败线路 → 上次观看源 → 第一条」，保证超时也能起播；
   - 探测超时从 6s / 7.5s / 9s 压缩为 **3.5s / 4.5s / 5.5s**（默认 / 增强 / 强力模式），`ApiClient.getJson` 新增带超时参数的重载；
   - `PlayerActivity`：`prepareAsync` 增加 **10 秒**起播超时（备用线路 6 秒），超时或播放报错自动释放并切换下一条线路（`failoverSeq` 防重复切换）；全部线路不可用时退出加载遮罩并显示「所有线路均不可用 · 点击屏幕重试」，点击屏幕即可重新加载线路；加载失败遮罩支持点击重试；播放状态文案不再对已起播的回退线路显示「不可用」。
-- 版本号升至 `V1.5.3`（`versionCode 14`，tag `V1.5.3`，安装包 `gytv-mobile-V1.5.3.apk`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
+- 版本号升至 `V1.5.3`（`versionCode 14`，tag `V1.5.3`，安装包 `gytv-mobile-V1.5.3.apk` 129,632 字节 / SHA256 `98326b6af3cf2d0df73365a6aebead3a58ea93eab521fbd965fd14f52065facc`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
 
 ## 版本 V1.5.2（锁屏按钮移至屏幕水平居中 + 设置页精简账号入口）
 
