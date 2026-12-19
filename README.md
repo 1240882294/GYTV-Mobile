@@ -8,13 +8,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.3.4.apk`（94,567 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.4/gytv-mobile-V1.3.4.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.3.5.apk`（93,099 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.5/gytv-mobile-V1.3.5.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.3.4（最新）** | [gytv-mobile-V1.3.4.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.4/gytv-mobile-V1.3.4.apk) |
+| **V1.3.5（最新）** | [gytv-mobile-V1.3.5.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.5/gytv-mobile-V1.3.5.apk) |
+| V1.3.4 | [gytv-mobile-V1.3.4.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.4/gytv-mobile-V1.3.4.apk) |
 | V1.3.3 | [gytv-mobile-V1.3.3.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.3/gytv-mobile-V1.3.3.apk) |
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
