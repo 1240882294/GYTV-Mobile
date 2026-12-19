@@ -82,6 +82,7 @@ public class DetailActivity extends Activity {
 
         setContentView(R.layout.activity_detail);
         UiInsets.apply(this, findViewById(R.id.root_detail));
+        UiAnim.fadeIn(findViewById(R.id.root_detail), 0L, 260L);
         tvTitle = (TextView) findViewById(R.id.tv_title);
         tvMeta = (TextView) findViewById(R.id.tv_meta);
         tvRating = (TextView) findViewById(R.id.tv_rating);
@@ -357,6 +358,7 @@ public class DetailActivity extends Activity {
             title.setText(rec.title);
             meta.setText(rec.year == null ? "" : rec.year);
             PosterLoader.load(this, client, rec.poster, poster, dp(98), dp(138));
+            UiAnim.pressScale(card);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -366,6 +368,7 @@ public class DetailActivity extends Activity {
                     intent.putExtra("douban_id", rec.id);
                     intent.putExtra("poster", rec.poster);
                     startActivity(intent);
+                    overridePendingTransition(R.anim.page_in, R.anim.page_out);
                 }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -663,5 +666,6 @@ public class DetailActivity extends Activity {
         intent.putExtra("play_time", playTime);
         intent.putExtra("search_title", detailTitle.length() > 0 ? detailTitle : fallbackTitle);
         startActivity(intent);
+        overridePendingTransition(R.anim.page_in, R.anim.page_out);
     }
 }

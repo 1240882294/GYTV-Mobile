@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -46,6 +48,7 @@ public class SearchActivity extends Activity {
     private static final String PREF_NAME = "gytv_mobile_prefs";
     private static final String KEY_SEARCH_HISTORY = "search_history";
     private static final int MAX_HISTORY = 12;
+    private static final long SUGGEST_DEBOUNCE_MS = 300L;
 
     private ApiClient client;
     private EditText etQuery;
@@ -53,10 +56,19 @@ public class SearchActivity extends Activity {
     private ListView lvResults;
     private TextView tvHistoryTitle;
     private ListView lvHistory;
+    private TextView tvSuggestTitle;
+    private ListView lvSuggestions;
     private final List<SearchItem> items = new ArrayList<SearchItem>();
     private ItemAdapter adapter;
     private final List<String> history = new ArrayList<String>();
     private HistoryAdapter historyAdapter;
+    private final List<String> suggestions = new ArrayList<String>();
+    private SuggestAdapter suggestAdapter;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable pendingSuggest;
+    private int suggestSeq = 0;
+    private boolean showingSuggestions = false;
+    private boolean selectingSuggestion = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,11 +82,30 @@ public class SearchActivity extends Activity {
         lvResults = (ListView) findViewById(R.id.lv_results);
         tvHistoryTitle = (TextView) findViewById(R.id.tv_history_title);
         lvHistory = (ListView) findViewById(R.id.lv_history);
+        tvSuggestTitle = (TextView) findViewById(R.id.tv_suggest_title);
+        lvSuggestions = (ListView) findViewById(R.id.lv_suggestions);
         Button btnSearch = (Button) findViewById(R.id.btn_do_search);
         adapter = new ItemAdapter();
         lvResults.setAdapter(adapter);
         historyAdapter = new HistoryAdapter();
         lvHistory.setAdapter(historyAdapter);
+        suggestAdapter = new SuggestAdapter();
+        lvSuggestions.setAdapter(suggestAdapter);
+        lvSuggestions.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                if (position < 0 || position >= suggestions.size()) {
+                    return;
+                }
+                String picked = suggestions.get(position);
+                selectingSuggestion = true;
+                etQuery.setText(picked);
+                etQuery.setSelection(etQuery.getText().length());
+                selectingSuggestion = false;
+                hideSuggestions();
+                runSearch();
+            }
+        });
         lvHistory.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
@@ -120,11 +151,16 @@ public class SearchActivity extends Activity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (selectingSuggestion) {
+                    return;
+                }
                 String q = s == null ? "" : s.toString().trim();
                 if (q.length() == 0) {
+                    hideSuggestions();
                     showHistory();
                 } else {
                     hideHistory();
+                    scheduleSuggestions(q);
                 }
             }
         });
@@ -142,6 +178,7 @@ public class SearchActivity extends Activity {
                 intent.putExtra("year", item.year);
                 intent.putExtra("poster", item.poster);
                 startActivity(intent);
+                overridePendingTransition(R.anim.page_in, R.anim.page_out);
             }
         });
         etQuery.requestFocus();
@@ -234,7 +271,114 @@ public class SearchActivity extends Activity {
         }
     }
 
+    private void scheduleSuggestions(final String query) {
+        if (pendingSuggest != null) {
+            handler.removeCallbacks(pendingSuggest);
+        }
+        final int seq = ++suggestSeq;
+        pendingSuggest = new Runnable() {
+            @Override
+            public void run() {
+                fetchSuggestions(query, seq);
+            }
+        };
+        handler.postDelayed(pendingSuggest, SUGGEST_DEBOUNCE_MS);
+    }
+
+    private void fetchSuggestions(final String query, final int seq) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final JSONObject root = client.getJson("/api/search/suggestions?q=" + ApiClient.enc(query));
+                    JSONArray arr = root.optJSONArray("suggestions");
+                    final List<String> parsed = new ArrayList<String>();
+                    if (arr != null) {
+                        for (int i = 0; i < arr.length(); i++) {
+                            JSONObject o = arr.optJSONObject(i);
+                            if (o == null) {
+                                continue;
+                            }
+                            String text = o.optString("text", "");
+                            if (text.length() > 0 && !parsed.contains(text)) {
+                                parsed.add(text);
+                            }
+                        }
+                    }
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (seq != suggestSeq || isFinishing()) {
+                                return;
+                            }
+                            String current = etQuery.getText().toString().trim();
+                            if (!current.equals(query)) {
+                                return;
+                            }
+                            if (parsed.isEmpty()) {
+                                hideSuggestions();
+                                return;
+                            }
+                            suggestions.clear();
+                            suggestions.addAll(parsed);
+                            suggestAdapter.notifyDataSetChanged();
+                            hideHistory();
+                            showingSuggestions = true;
+                            tvSuggestTitle.setVisibility(View.VISIBLE);
+                            lvSuggestions.setVisibility(View.VISIBLE);
+                            lvResults.setVisibility(View.GONE);
+                            tvStatus.setText("联想搜索：找到 " + suggestions.size() + " 个建议（点击直接搜索，按返回键关闭联想）");
+                        }
+                    });
+                } catch (Exception ignored) {
+                    // 联想失败静默降级，不影响正常聚合搜索
+                }
+            }
+        }).start();
+    }
+
+    private void hideSuggestions() {
+        if (pendingSuggest != null) {
+            handler.removeCallbacks(pendingSuggest);
+            pendingSuggest = null;
+        }
+        suggestSeq++;
+        boolean wasShowing = showingSuggestions;
+        showingSuggestions = false;
+        if (tvSuggestTitle != null) {
+            tvSuggestTitle.setVisibility(View.GONE);
+        }
+        if (lvSuggestions != null) {
+            lvSuggestions.setVisibility(View.GONE);
+        }
+        if (lvResults != null) {
+            lvResults.setVisibility(View.VISIBLE);
+        }
+        if (wasShowing && items.isEmpty()) {
+            tvStatus.setText("");
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (pendingSuggest != null) {
+            handler.removeCallbacks(pendingSuggest);
+            pendingSuggest = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (showingSuggestions) {
+            hideSuggestions();
+            return;
+        }
+        super.onBackPressed();
+    }
+
     private void runSearch() {
+        hideSuggestions();
         hideHistory();
         final String q = etQuery.getText().toString().trim();
         if (q.length() == 0) {
@@ -332,6 +476,38 @@ public class SearchActivity extends Activity {
             TextView meta = (TextView) v.findViewById(R.id.tv_item_meta);
             title.setText(history.get(position));
             meta.setText("点击搜索 · 长按清空历史");
+            UiAnim.pressScale(v);
+            return v;
+        }
+    }
+
+    private class SuggestAdapter extends BaseAdapter {
+        @Override
+        public int getCount() {
+            return suggestions.size();
+        }
+
+        @Override
+        public Object getItem(int position) {
+            return suggestions.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            View v = convertView;
+            if (v == null) {
+                v = LayoutInflater.from(SearchActivity.this).inflate(R.layout.item_simple, parent, false);
+            }
+            TextView title = (TextView) v.findViewById(R.id.tv_item_title);
+            TextView meta = (TextView) v.findViewById(R.id.tv_item_meta);
+            title.setText(suggestions.get(position));
+            meta.setText("联想建议 · 点击直接搜索");
+            UiAnim.pressScale(v);
             return v;
         }
     }
@@ -377,6 +553,7 @@ public class SearchActivity extends Activity {
             }
             sb.append(" · ").append(item.episodesCount).append(" 集");
             meta.setText(sb.toString());
+            UiAnim.pressScale(v);
             return v;
         }
     }

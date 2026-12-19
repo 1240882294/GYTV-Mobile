@@ -43,6 +43,10 @@ public class SettingsActivity extends Activity {
         client = new ApiClient(this);
         setContentView(R.layout.activity_settings);
         UiInsets.apply(this, findViewById(R.id.root_settings));
+        LinearLayout rootSettings = (LinearLayout) findViewById(R.id.root_settings);
+        for (int i = 0; i < rootSettings.getChildCount(); i++) {
+            UiAnim.fadeInUp(rootSettings.getChildAt(i), i * 60L);
+        }
 
         tvVersion = (TextView) findViewById(R.id.tv_version);
         tvServer = (TextView) findViewById(R.id.tv_server);

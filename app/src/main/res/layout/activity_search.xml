@@ -79,6 +79,27 @@
         android:textSize="12sp" />
 
     <TextView
+        android:id="@+id/tv_suggest_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/title_search_suggestions"
+        android:textColor="#7DD3FC"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/lv_suggestions"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_weight="1"
+        android:divider="#1E2A36"
+        android:dividerHeight="1dp"
+        android:listSelector="#1E3A5F"
+        android:visibility="gone" />
+
+    <TextView
         android:id="@+id/tv_history_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -35,6 +35,8 @@
     <string name="tip_no_records">暂无观看记录，可搜索影片或从上方热门开始</string>
     <string name="title_recommends">相关推荐</string>
     <string name="title_search_history">最近搜索（点击直接搜索，长按清空）</string>
+    <string name="title_search_suggestions">联想搜索（点击直接搜索，按返回键关闭联想）</string>
+    <string name="player_gesture_tip">手势：单击显隐控制栏 · 左右滑快进/快退 · 左半屏上下滑调亮度 · 右半屏上下滑调音量 · 双击播放/暂停 · 长按 2.0x 倍速</string>
     <string name="title_login">登录 GYTV</string>
     <string name="login_subtitle">欢迎回来，请登录您的账号</string>
     <string name="title_account_version">账号与版本</string>

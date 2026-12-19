@@ -117,12 +117,14 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, SearchActivity.class)
                         .putExtra("auto_focus", true));
+                overridePendingTransition(R.anim.page_in, R.anim.page_out);
             }
         });
         findViewById(R.id.btn_settings).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivityForResult(new Intent(MainActivity.this, SettingsActivity.class), REQ_SETTINGS);
+                overridePendingTransition(R.anim.page_in, R.anim.page_out);
             }
         });
         findViewById(R.id.btn_users).setOnClickListener(new View.OnClickListener() {
@@ -188,6 +190,7 @@ public class MainActivity extends Activity {
     private void showSetup(String message) {
         setupPanel.setVisibility(View.VISIBLE);
         mainPanel.setVisibility(View.GONE);
+        UiAnim.fadeInUp(setupPanel, 0L);
         tvSetupMessage.setText(message);
         etUsername.setText(client.getSavedUsername().length() > 0 ? client.getSavedUsername() : etUsername.getText().toString());
         etPassword.setText("");
@@ -201,6 +204,7 @@ public class MainActivity extends Activity {
     private void showMain() {
         setupPanel.setVisibility(View.GONE);
         mainPanel.setVisibility(View.VISIBLE);
+        UiAnim.fadeIn(mainPanel, 0L, 240L);
     }
 
     private void doLogin() {
@@ -336,6 +340,14 @@ public class MainActivity extends Activity {
             loadHome(true);
         }
         renderActiveTab();
+        final Button selected = tabButtons[index];
+        selected.animate().scaleX(1.08f).scaleY(1.08f).setDuration(110).withEndAction(new Runnable() {
+            @Override
+            public void run() {
+                selected.animate().scaleX(1f).scaleY(1f).setDuration(140).start();
+            }
+        }).start();
+        UiAnim.fadeIn(gvContent, 0L, 220L);
     }
 
     private void renderActiveTab() {
@@ -445,6 +457,7 @@ public class MainActivity extends Activity {
             tvTitle.setText(entry.title);
             tvMeta.setText(entry.meta);
             PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, dp(104), dp(144));
+            UiAnim.pressScale(card);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -508,6 +521,7 @@ public class MainActivity extends Activity {
         intent.putExtra("douban_id", item.fromDouban ? item.id : "");
         intent.putExtra("poster", item.bestPoster());
         startActivity(intent);
+        overridePendingTransition(R.anim.page_in, R.anim.page_out);
     }
 
     // ==================== 更新 / 账号切换 / 播放 ====================
@@ -559,5 +573,6 @@ public class MainActivity extends Activity {
         intent.putExtra("play_time", record.playTime);
         intent.putExtra("search_title", record.searchTitle);
         startActivity(intent);
+        overridePendingTransition(R.anim.page_in, R.anim.page_out);
     }
 }
