@@ -20,9 +20,11 @@
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:minWidth="52dp"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
+            android:background="@drawable/btn_soft_bg"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
             android:text="@string/action_back"
+            android:textColor="#FFFFFF"
             android:textSize="13sp" />
 
         <TextView
@@ -119,7 +121,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/action_play_best" />
+                    android:background="@drawable/btn_primary_bg"
+                    android:text="@string/action_play_best"
+                    android:textColor="#FFFFFF" />
 
                 <Button
                     android:id="@+id/btn_episodes"
@@ -127,7 +131,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="8dp"
                     android:layout_weight="1"
-                    android:text="@string/action_choose_episode" />
+                    android:background="@drawable/btn_soft_bg"
+                    android:text="@string/action_choose_episode"
+                    android:textColor="#FFFFFF" />
             </LinearLayout>
 
             <TextView
@@ -174,6 +180,32 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tv_rec_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/title_recommends"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <HorizontalScrollView
+                android:id="@+id/hs_recs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/ll_recs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
             <TextView
                 android:id="@+id/tv_episodes_title"

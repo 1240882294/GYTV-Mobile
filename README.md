@@ -2,7 +2,18 @@
 
 GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离：独立仓库、独立版本线、独立包名（`com.gytv.mobile`）、零共享代码、零共享依赖。
 
-## 版本 v1.2.0（本轮新增）
+## 版本 v1.3.0（本轮新增 / UI 优化）
+
+- **首页精简**：主界面移除版本号、检查更新按钮、服务器账号、海报缓存信息以及底部「云端观看记录」小字；顶栏仅保留 设置 / 用户，主面板顶部改为通栏蓝色「搜索」主按钮，底部不再显示调试性状态文字（加载失败改用 Toast 提示）。
+- **设置集中展示**：右上角「设置」弹窗顶部集中展示 版本号 / 服务器地址 / 当前账号 / 海报缓存占用与上限 / 当前缓冲模式，下方功能项：切换缓冲模式、设置海报缓存上限、清理海报缓存、切换账号 / 重新登录、检查更新。
+- **登录页重构**：服务器地址固定为 `https://tv.jypp.top:6433`，登录界面不再显示服务器地址输入框/标签，仅需输入用户名和密码；深色圆角卡片 + 圆角输入框 + 蓝色主按钮。
+- **播放页精简**：底部只显示 `当前时间 / 总时长`，去掉「已观看 Ns（满15秒后写入观看记录…）」防呆提示小字；15 秒防呆写入、切换源覆盖逻辑保持不变。底部按钮改为半透明圆角样式。
+- **新增「最近搜索」**：搜索页本地保存最近 12 条搜索词（`search_history`），输入为空时展示最近搜索列表（点击直接搜索、长按清空）。
+- **新增「相关推荐」**：详情页新增横向海报推荐区（来自 `/api/media/info` 的 `recommends`，最多 10 条），点击相关推荐海报直接进入对应节目详情页。
+- **UI 优化**：统一深蓝黑配色（`#0B1118`）、卡片圆角与描边、输入框/按钮圆角化、海报卡片间距与字号优化；手机端不启用联想搜索（TV 端专属）。
+
+## 版本 v1.2.0
+
 
 - **首页热门聚合**：接入服务端 `/api/home?limit=20`（服务端内存缓存 5 分钟，热门电影 / 热门剧集 / 热门综艺 / 今日新番），与「最近观看」一起以横向海报卡片展示，点击海报直接进入节目详情页；「最近观看」点击后仍从云端记录续播。
 - **主界面右上角入口**：顶栏右侧新增「设置」与「用户」按钮（`btn_settings` / `btn_users`）。
@@ -36,9 +47,9 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 | 位置 | 当前值 |
 | --- | --- |
-| `app/build.gradle` → `versionName` | `1.2.0` |
-| `app/build.gradle` → `versionCode` | `3` |
-| Git tag | `v1.2.0` |
+| `app/build.gradle` → `versionName` | `1.3.0` |
+| `app/build.gradle` → `versionCode` | `4` |
+| Git tag | `v1.3.0` |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的 `versionName` / `versionCode` / tag，两端互不约束。
 
@@ -47,9 +58,9 @@ TV 端在 `GYTV-TV` 仓库独立维护自己的 `versionName` / `versionCode` / 
 `.github/workflows/build.yml` 在 GitHub Actions 的 Ubuntu runner 上自动准备：JDK 17 + Android SDK（platform 35 / build-tools 35.0.0）+ Gradle 8.9，产出 `app-release.apk`：
 
 - push 到 `main` / `pull_request`：仅构建并上传 artifact
-- push tag `v*`（例如 `v1.2.0`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-<version>.apk`
+- push tag `v*`（例如 `v1.3.0`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-<version>.apk`
 
-发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag v1.2.0 && git push origin v1.2.0`。
+发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag v1.3.0 && git push origin v1.3.0`。
 
 ## 与服务端对接
 

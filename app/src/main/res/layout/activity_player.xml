@@ -56,8 +56,8 @@
             android:id="@+id/tv_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#E2E8F0"
-            android:textSize="12sp" />
+            android:textColor="#F1F5F9"
+            android:textSize="13sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -70,7 +70,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/action_pause" />
+                android:background="@drawable/player_btn_bg"
+                android:text="@string/action_pause"
+                android:textColor="#FFFFFF" />
 
             <Button
                 android:id="@+id/btn_switch"
@@ -78,7 +80,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="6dp"
                 android:layout_weight="1"
-                android:text="@string/action_switch_source" />
+                android:background="@drawable/player_btn_bg"
+                android:text="@string/action_switch_source"
+                android:textColor="#FFFFFF" />
 
             <Button
                 android:id="@+id/btn_back"
@@ -86,7 +90,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="6dp"
                 android:layout_weight="1"
-                android:text="@string/action_back" />
+                android:background="@drawable/player_btn_bg"
+                android:text="@string/action_back"
+                android:textColor="#FFFFFF" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
