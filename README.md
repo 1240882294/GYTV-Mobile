@@ -2,24 +2,35 @@
 
 GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离：独立仓库、独立版本线、独立包名（`com.gytv.mobile`）、独立签名密钥、零共享代码、零共享依赖。
 
-> **命名规范（防远端推送 / 安装包混淆）**：手机端应用名 `GYTV-V`，版本号、tag、安装包一律以 **V** 开头（如 `V1.3.2`、tag `V1.3.2`、`gytv-mobile-V1.3.2.apk`）；TV 端一律以 **T** 开头（如 `T1.3.1`、`gytv-tv-T1.3.1.apk`）。服务端 OTA 解析兼容 `V`/`T` 前缀。
+> **命名与版本线规范（防远端推送 / 安装包混淆）**：手机端应用名 `GYTV-V`，版本线固定为 **`V1.x.y`**，版本号、tag、安装包一律以 **V** 开头（如 `V1.4.0`、tag `V1.4.0`、`gytv-mobile-V1.4.0.apk`）；TV 端版本线为 **`T2.x.y`**（自 `T2.0.0` 起，如 `gytv-tv-T2.0.0.apk`）。**两端数字段不重叠**（手机 `1.x` / TV `2.x`），服务端 OTA 强制只认本端前缀 `V*`/`T*`，资产必须精确为 `gytv-mobile-<tag>.apk` / `gytv-tv-<tag>.apk`，历史 `v1.x` 旧调试签名 Release 不参与 OTA。
 
 ## ⬇️ 下载安装包（Android 手机端）
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.3.5.apk`（93,099 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.5/gytv-mobile-V1.3.5.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.4.0.apk`](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.4.0/gytv-mobile-V1.4.0.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.3.5（最新）** | [gytv-mobile-V1.3.5.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.5/gytv-mobile-V1.3.5.apk) |
+| **V1.4.0（最新）** | [gytv-mobile-V1.4.0.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.4.0/gytv-mobile-V1.4.0.apk) |
+| V1.3.5 | [gytv-mobile-V1.3.5.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.5/gytv-mobile-V1.3.5.apk) |
 | V1.3.4 | [gytv-mobile-V1.3.4.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.4/gytv-mobile-V1.3.4.apk) |
 | V1.3.3 | [gytv-mobile-V1.3.3.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.3/gytv-mobile-V1.3.3.apk) |
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.4.0（版本线隔离 + OTA 防串端加固）
+
+- **版本线彻底拆分**：手机端固定使用 **`V1.x.y`**（主版本 1），TV 端自 `T2.0.0` 起固定使用 **`T2.x.y`**（主版本 2），两端数字段不再重叠（此前 `V1.3.x` 与 `T1.3.1` 数字同为 1.3.x 容易混淆/被误认为联动）。本版为 `V1.4.0`（`versionCode 10`，tag `V1.4.0`）。
+- **OTA 三重防串端校验**（客户端 `UpdateManager`）：
+  1. `check` 返回的 `latestVersion` / `tag` / `version` 必须以 **`V`** 开头，否则报“平台校验失败”拒绝更新（不接受电视端 `T*` 或历史 `v*`）；
+  2. 安装包资产只接受与 tag 精确对应的 `gytv-mobile-<tag>.apk`，**移除“取第一个资产”的兜底逻辑**，缺失/错挂资产直接拒绝；
+  3. 安装前用 `PackageManager.getPackageArchiveInfo` 校验 APK 包名必须为 `com.gytv.mobile` 且 `versionName` 以 `V` 开头，不匹配立即删除并提示“安装包校验失败”，绝不把电视端包装进手机。
+- **服务端 OTA 配合 v2.3.4**：`/api/ota/check` 只挑选 `GYTV-Mobile` 仓库中 `V*` 前缀的正式 Release，只返回 `gytv-mobile-<tag>.apk`；`/api/ota/download` 拒绝非 `gytv-mobile-` 前缀资产与不匹配 tag；上报 `T*` 版本到 `platform=mobile` 直接返回 `OTA_PLATFORM_MISMATCH`。
+- 仅手机端升至 `V1.4.0`；TV 端独立版本线由 `GYTV-TV` 单独维护（当前 `T2.0.0`），两端互不联动。
 
 ## 版本 V1.3.5（搜索海报 + 本机账号管理 + 海报点击修复）
 
@@ -104,10 +115,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.3.5` |
-| `app/build.gradle` → `versionCode` | `9` |
-| Git tag | `V1.3.5` |
-| 安装包命名 | `gytv-mobile-V1.3.5.apk` |
+| `app/build.gradle` → `versionName` | `V1.4.0`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionCode` | `10` |
+| Git tag | `V1.4.0` |
+| 安装包命名 | `gytv-mobile-V1.4.0.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。

@@ -55,38 +55,46 @@ final class UpdateManager {
                         throw new IllegalStateException(extractMessage(j, "检查更新失败"));
                     }
                     final String latest = j.isNull("latestVersion") ? "" : j.optString("latestVersion", "");
+                    // 平台硬隔离：手机端只接受 V 开头的版本号，其他前缀（T 电视端 / 历史 v）一律拒绝
+                    if (latest.length() > 0 && !latest.startsWith("V")) {
+                        throw new IllegalStateException("平台校验失败：服务端返回的版本 " + latest + " 不是手机端版本（须以 V 开头），已拒绝更新");
+                    }
                     UpdateInfo info = null;
                     JSONObject release = j.optJSONObject("release");
                     if (j.optBoolean("updateAvailable", false) && release != null) {
+                        String tag = release.optString("tag", "");
+                        String version = release.optString("version", latest);
+                        if (!tag.startsWith("V") || !version.startsWith("V")) {
+                            throw new IllegalStateException("平台校验失败：发布版本 " + tag + " 不是手机端版本（须以 V 开头），已拒绝更新");
+                        }
                         JSONArray assets = release.optJSONArray("assets");
                         JSONObject chosen = null;
+                        // 只接受与 tag 精确对应的 gytv-mobile-<V版本>.apk，不再回退到第一个资产，杜绝错装电视端包
+                        String expectedAsset = "gytv-mobile-" + tag + ".apk";
                         if (assets != null) {
                             for (int i = 0; i < assets.length(); i++) {
                                 JSONObject a = assets.optJSONObject(i);
                                 if (a == null) {
                                     continue;
                                 }
-                                String name = a.optString("name", "");
-                                if (chosen == null) {
-                                    chosen = a;
-                                }
-                                if (name.startsWith("gytv-mobile-") && name.endsWith(".apk")) {
+                                if (expectedAsset.equals(a.optString("name", ""))) {
                                     chosen = a;
                                     break;
                                 }
                             }
                         }
-                        if (chosen != null) {
-                            info = new UpdateInfo();
-                            info.version = release.optString("version", latest);
-                            info.tag = release.optString("tag", "");
-                            info.notes = release.optString("notes", "");
-                            info.assetName = chosen.optString("name", "");
-                            info.downloadPath = chosen.optString("downloadPath", "");
-                            info.assetSize = chosen.optLong("size", 0L);
-                            if (info.downloadPath.length() == 0) {
-                                info.downloadPath = chosen.optString("downloadUrl", "");
-                            }
+                        if (chosen == null) {
+                            throw new IllegalStateException("平台校验失败：版本 " + tag + " 缺少手机端安装包（应为 " + expectedAsset + "），已拒绝更新");
+                        }
+                        info = new UpdateInfo();
+                        info.version = version;
+                        info.tag = tag;
+                        info.notes = release.optString("notes", "");
+                        info.assetName = chosen.optString("name", "");
+                        info.downloadPath = chosen.optString("downloadPath", "");
+                        info.assetSize = chosen.optLong("size", 0L);
+                        if (info.downloadPath.length() == 0) {
+                            info.downloadPath = chosen.optString("downloadUrl", "");
                         }
                     }
                     final UpdateInfo finalInfo = info;
@@ -237,7 +245,30 @@ final class UpdateManager {
         }).start();
     }
 
+    /**
+     * 安装前二次校验：APK 包名必须为 com.gytv.mobile 且 versionName 以 V 开头，
+     * 防止服务端/缓存异常时把电视端或旧调试包交给系统安装器。
+     */
+    private static boolean isMobileApk(Activity activity, File apk) {
+        try {
+            android.content.pm.PackageInfo info = activity.getPackageManager()
+                    .getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            if (info == null || !"com.gytv.mobile".equals(info.packageName)) {
+                return false;
+            }
+            return info.versionName != null && info.versionName.startsWith("V");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static void installApk(Activity activity, File apk) {
+        if (!isMobileApk(activity, apk)) {
+            //noinspection ResultOfMethodCallIgnored
+            apk.delete();
+            Toast.makeText(activity, "安装包校验失败：不是手机端（GYTV-V）安装包，已删除", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (Build.VERSION.SDK_INT >= 26 && !activity.getPackageManager().canRequestPackageInstalls()) {
             pendingApk = apk;
             Toast.makeText(activity, "请允许 GYTV 安装未知应用，返回后自动继续安装", Toast.LENGTH_LONG).show();
