@@ -10,6 +10,8 @@
     <string name="label_password">密码</string>
     <string name="action_login">登录</string>
     <string name="action_search">搜索</string>
+    <string name="hint_top_search">搜索片名…</string>
+    <string name="title_recent_play">最近播放</string>
     <string name="action_refresh">刷新</string>
     <string name="action_settings">设置</string>
     <string name="action_back">返回</string>

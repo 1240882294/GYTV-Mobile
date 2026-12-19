@@ -13,7 +13,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -27,8 +29,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GYTV Android 手机 客户端 V1.3.2（V 前缀版本线 / 固定发布签名）
- *  - 首页：最近观看 + 热门电影 / 热门剧集 / 热门综艺 / 新番放送（/api/home），顶栏仅保留 设置/用户 + 醒目搜索按钮
+ * GYTV Android 手机 客户端 V1.3.3（V 前缀版本线 / 固定发布签名）
+ *  - 首页：顶栏为应用名 + 搜索框（紧邻设置/用户）；下方为「最近播放 / 热门电影 / 热门剧集 / 热门综艺 / 今日新番」功能按键，
+ *    点击按键切换对应入口数据（最近播放走 /api/playrecords，其余走 /api/home），海报以三列网格展示
  *  - 登录页固定服务器 https://tv.jypp.top:6433，仅需输入用户名和密码
  *  - 右上角：设置（版本/服务器/账号/海报缓存/缓冲模式、清理缓存、切换账号、检查更新）与用户管理（点击切换 / 长按删除 / 添加）
  *  - 海报本地缓存（PosterStore，容量上限自动淘汰最旧海报），最近观看海报自动预取
@@ -42,12 +45,18 @@ public class MainActivity extends Activity {
     private EditText etUsername;
     private EditText etPassword;
     private TextView tvSetupMessage;
-    private LinearLayout llRecords;
-    private TextView noRecords;
-    private LinearLayout llMovies;
-    private LinearLayout llTv;
-    private LinearLayout llVariety;
-    private LinearLayout llBangumi;
+    private static final int TAB_RECORDS = 0;
+    private static final int TAB_MOVIES = 1;
+    private static final int TAB_TV = 2;
+    private static final int TAB_VARIETY = 3;
+    private static final int TAB_BANGUMI = 4;
+
+    private GridView gvContent;
+    private TextView tvEmpty;
+    private Button[] tabButtons;
+    private int activeTab = TAB_RECORDS;
+    private PosterGridAdapter gridAdapter;
+    private final List<GridEntry> gridItems = new ArrayList<GridEntry>();
 
     private final List<WatchRecord> records = new ArrayList<WatchRecord>();
     private HomeRepository.Page homePage;
@@ -67,12 +76,40 @@ public class MainActivity extends Activity {
         etUsername = (EditText) findViewById(R.id.et_username);
         etPassword = (EditText) findViewById(R.id.et_password);
         tvSetupMessage = (TextView) findViewById(R.id.tv_setup_message);
-        llRecords = (LinearLayout) findViewById(R.id.ll_records);
-        noRecords = (TextView) findViewById(R.id.tv_no_records);
-        llMovies = (LinearLayout) findViewById(R.id.ll_movies);
-        llTv = (LinearLayout) findViewById(R.id.ll_tv);
-        llVariety = (LinearLayout) findViewById(R.id.ll_variety);
-        llBangumi = (LinearLayout) findViewById(R.id.ll_bangumi);
+        gvContent = (GridView) findViewById(R.id.gv_content);
+        tvEmpty = (TextView) findViewById(R.id.tv_empty);
+        gridAdapter = new PosterGridAdapter();
+        gvContent.setAdapter(gridAdapter);
+        gvContent.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                if (position < 0 || position >= gridItems.size()) {
+                    return;
+                }
+                GridEntry entry = gridItems.get(position);
+                if (entry.record != null) {
+                    openRecord(entry.record);
+                } else if (entry.item != null) {
+                    openProgram(entry.item);
+                }
+            }
+        });
+        tabButtons = new Button[] {
+                (Button) findViewById(R.id.tab_records),
+                (Button) findViewById(R.id.tab_movies),
+                (Button) findViewById(R.id.tab_tv),
+                (Button) findViewById(R.id.tab_variety),
+                (Button) findViewById(R.id.tab_bangumi)
+        };
+        for (int i = 0; i < tabButtons.length; i++) {
+            final int index = i;
+            tabButtons[i].setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    selectTab(index);
+                }
+            });
+        }
 
         etUsername.setText(client.getSavedUsername());
 
@@ -82,10 +119,11 @@ public class MainActivity extends Activity {
                 doLogin();
             }
         });
-        findViewById(R.id.btn_search).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.btn_search_box).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, SearchActivity.class));
+                startActivity(new Intent(MainActivity.this, SearchActivity.class)
+                        .putExtra("auto_focus", true));
             }
         });
         findViewById(R.id.btn_settings).setOnClickListener(new View.OnClickListener() {
@@ -226,7 +264,9 @@ public class MainActivity extends Activity {
                             loadingRecords = false;
                             records.clear();
                             records.addAll(parsed);
-                            renderRecords();
+                            if (activeTab == TAB_RECORDS) {
+                                renderActiveTab();
+                            }
                             prefetchRecordPosters();
                         }
                     });
@@ -259,36 +299,140 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void renderRecords() {
-        llRecords.removeAllViews();
-        if (noRecords != null) {
-            noRecords.setVisibility(records.isEmpty() ? View.VISIBLE : View.GONE);
-        }
-        if (records.isEmpty()) {
+    // ==================== 分类内容网格 ====================
+
+    private static final class GridEntry {
+        String title = "";
+        String meta = "";
+        String poster = "";
+        WatchRecord record;
+        HomeRepository.Item item;
+    }
+
+    private void selectTab(int index) {
+        if (index < 0 || index >= tabButtons.length) {
             return;
         }
-        int max = Math.min(records.size(), 24);
-        for (int i = 0; i < max; i++) {
-            final WatchRecord r = records.get(i);
-            StringBuilder meta = new StringBuilder();
-            meta.append("第 ").append(r.index).append(" 集");
-            if (r.totalEpisodes > 1) {
-                meta.append(" / 共 ").append(r.totalEpisodes).append(" 集");
-            }
-            if (r.totalTime > 0) {
-                int percent = (int) Math.min(100, r.playTime * 100 / Math.max(1, r.totalTime));
-                meta.append(" · ").append(percent).append("%");
-            }
-            if (r.sourceName != null && r.sourceName.length() > 0) {
-                meta.append(" · ").append(r.sourceName);
-            }
-            View card = createPosterCard(llRecords, r.title, meta.toString(), r.cover, new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    openRecord(r);
+        activeTab = index;
+        for (int i = 0; i < tabButtons.length; i++) {
+            boolean selected = i == index;
+            tabButtons[i].setBackgroundResource(selected ? R.drawable.tab_selected_bg : R.drawable.tab_bg);
+            tabButtons[i].setTextColor(selected ? 0xFFFFFFFF : 0xFFD7E1EC);
+        }
+        if (index != TAB_RECORDS && homePage == null && !loadingHome) {
+            loadHome(true);
+        }
+        renderActiveTab();
+    }
+
+    private void renderActiveTab() {
+        if (gvContent == null || gridAdapter == null) {
+            return;
+        }
+        gridItems.clear();
+        if (activeTab == TAB_RECORDS) {
+            for (int i = 0; i < records.size() && i < 60; i++) {
+                WatchRecord r = records.get(i);
+                GridEntry entry = new GridEntry();
+                entry.title = r.title == null ? "" : r.title;
+                StringBuilder meta = new StringBuilder();
+                meta.append("第 ").append(r.index).append(" 集");
+                if (r.totalEpisodes > 1) {
+                    meta.append(" / 共 ").append(r.totalEpisodes).append(" 集");
                 }
-            });
-            llRecords.addView(card);
+                if (r.totalTime > 0) {
+                    int percent = (int) Math.min(100, r.playTime * 100 / Math.max(1, r.totalTime));
+                    meta.append(" · ").append(percent).append("%");
+                }
+                if (r.sourceName != null && r.sourceName.length() > 0) {
+                    meta.append(" · ").append(r.sourceName);
+                }
+                entry.meta = meta.toString();
+                entry.poster = r.cover;
+                entry.record = r;
+                gridItems.add(entry);
+            }
+            showEmpty(gridItems.isEmpty(), getString(R.string.tip_no_records));
+        } else {
+            List<HomeRepository.Item> list = null;
+            if (homePage != null) {
+                if (activeTab == TAB_MOVIES) {
+                    list = homePage.hotMovies;
+                } else if (activeTab == TAB_TV) {
+                    list = homePage.hotTvShows;
+                } else if (activeTab == TAB_VARIETY) {
+                    list = homePage.hotVarietyShows;
+                } else if (activeTab == TAB_BANGUMI) {
+                    list = homePage.bangumiToday;
+                }
+            }
+            if (list != null) {
+                for (int i = 0; i < list.size(); i++) {
+                    HomeRepository.Item item = list.get(i);
+                    GridEntry entry = new GridEntry();
+                    entry.title = item.title == null ? "" : item.title;
+                    StringBuilder meta = new StringBuilder();
+                    if (item.rate != null && item.rate.length() > 0) {
+                        meta.append("★ ").append(item.rate);
+                    }
+                    if (item.year != null && item.year.length() > 0) {
+                        if (meta.length() > 0) {
+                            meta.append(" · ");
+                        }
+                        meta.append(item.year);
+                    }
+                    entry.meta = meta.toString();
+                    entry.poster = item.bestPoster();
+                    entry.item = item;
+                    gridItems.add(entry);
+                }
+            }
+            String tip = (homePage == null && loadingHome) ? "正在加载…" : "暂无数据";
+            showEmpty(gridItems.isEmpty(), tip);
+        }
+        gridAdapter.notifyDataSetChanged();
+    }
+
+    private void showEmpty(boolean empty, String text) {
+        if (tvEmpty != null) {
+            tvEmpty.setText(text);
+            tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        }
+        if (gvContent != null) {
+            gvContent.setVisibility(empty ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private class PosterGridAdapter extends BaseAdapter {
+        @Override
+        public int getCount() {
+            return gridItems.size();
+        }
+
+        @Override
+        public Object getItem(int position) {
+            return gridItems.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            View card = convertView;
+            if (card == null) {
+                card = LayoutInflater.from(MainActivity.this).inflate(R.layout.item_poster, parent, false);
+            }
+            GridEntry entry = gridItems.get(position);
+            TextView tvTitle = (TextView) card.findViewById(R.id.tv_poster_title);
+            TextView tvMeta = (TextView) card.findViewById(R.id.tv_poster_meta);
+            ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
+            tvTitle.setText(entry.title);
+            tvMeta.setText(entry.meta);
+            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, dp(104), dp(144));
+            return card;
         }
     }
 
@@ -309,7 +453,9 @@ public class MainActivity extends Activity {
                         public void run() {
                             loadingHome = false;
                             homePage = page;
-                            renderHome();
+                            if (activeTab != TAB_RECORDS) {
+                                renderActiveTab();
+                            }
                         }
                     });
                 } catch (final Exception e) {
@@ -318,6 +464,9 @@ public class MainActivity extends Activity {
                         public void run() {
                             loadingHome = false;
                             handleAuthExpired(e);
+                            if (activeTab != TAB_RECORDS) {
+                                renderActiveTab();
+                            }
                             if (!silent) {
                                 Toast.makeText(MainActivity.this, "加载首页热门失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()), Toast.LENGTH_SHORT).show();
                             }
@@ -326,68 +475,6 @@ public class MainActivity extends Activity {
                 }
             }
         }).start();
-    }
-
-    private void renderHome() {
-        if (homePage == null) {
-            return;
-        }
-        fillSection(llMovies, homePage.hotMovies);
-        fillSection(llTv, homePage.hotTvShows);
-        fillSection(llVariety, homePage.hotVarietyShows);
-        fillSection(llBangumi, homePage.bangumiToday);
-    }
-
-    private void fillSection(final LinearLayout container, final List<HomeRepository.Item> items) {
-        container.removeAllViews();
-        if (items == null || items.isEmpty()) {
-            TextView empty = new TextView(this);
-            empty.setText("暂无数据");
-            empty.setTextColor(0xFF8A94A6);
-            empty.setTextSize(15);
-            empty.setPadding(dp(6), dp(12), dp(6), dp(12));
-            container.addView(empty);
-            return;
-        }
-        for (int i = 0; i < items.size(); i++) {
-            final HomeRepository.Item item = items.get(i);
-            StringBuilder meta = new StringBuilder();
-            if (item.rate != null && item.rate.length() > 0) {
-                meta.append("★ ").append(item.rate);
-            }
-            if (item.year != null && item.year.length() > 0) {
-                if (meta.length() > 0) {
-                    meta.append(" · ");
-                }
-                meta.append(item.year);
-            }
-            View card = createPosterCard(container, item.title, meta.toString(), item.bestPoster(),
-                    new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            openProgram(item);
-                        }
-                    });
-            container.addView(card);
-        }
-    }
-
-    private View createPosterCard(final LinearLayout parent, String title, String meta, String posterUrl,
-                                  View.OnClickListener listener) {
-        View card = LayoutInflater.from(this).inflate(R.layout.item_poster, parent, false);
-        TextView tvTitle = (TextView) card.findViewById(R.id.tv_poster_title);
-        TextView tvMeta = (TextView) card.findViewById(R.id.tv_poster_meta);
-        ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
-        tvTitle.setText(title == null ? "" : title);
-        tvMeta.setText(meta == null ? "" : meta);
-        PosterLoader.load(this, client, posterUrl, ivPoster, dp(112), dp(158));
-        card.setOnClickListener(listener);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(8);
-        lp.bottomMargin = dp(6);
-        card.setLayoutParams(lp);
-        return card;
     }
 
     private void openProgram(HomeRepository.Item item) {

@@ -4,11 +4,12 @@
     android:layout_height="match_parent"
     android:background="#0B1118"
     android:orientation="vertical"
-    android:paddingLeft="14dp"
-    android:paddingTop="16dp"
-    android:paddingRight="14dp"
-    android:paddingBottom="10dp">
+    android:paddingLeft="12dp"
+    android:paddingTop="12dp"
+    android:paddingRight="12dp"
+    android:paddingBottom="8dp">
 
+    <!-- 顶栏：应用名 + 搜索框（紧邻设置） + 设置 + 用户 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -20,36 +21,56 @@
             android:layout_height="wrap_content"
             android:text="@string/app_name"
             android:textColor="#FFFFFF"
-            android:textSize="26sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
-        <View
+        <TextView
+            android:id="@+id/btn_search_box"
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="38dp"
+            android:layout_marginLeft="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/input_bg"
+            android:clickable="true"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:singleLine="true"
+            android:text="@string/hint_top_search"
+            android:textColor="#7E91A6"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btn_settings"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="36dp"
+            android:layout_marginLeft="6dp"
             android:background="@drawable/btn_soft_bg"
-            android:paddingLeft="12dp"
-            android:paddingRight="12dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingLeft="9dp"
+            android:paddingRight="9dp"
             android:text="@string/action_settings"
+            android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/btn_users"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginLeft="8dp"
+            android:layout_height="36dp"
+            android:layout_marginLeft="4dp"
             android:background="@drawable/btn_soft_bg"
-            android:paddingLeft="12dp"
-            android:paddingRight="12dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingLeft="9dp"
+            android:paddingRight="9dp"
             android:text="@string/action_user_manage"
+            android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -125,8 +146,8 @@
         <Button
             android:id="@+id/btn_login"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="22dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="20dp"
             android:background="@drawable/btn_primary_bg"
             android:text="@string/action_login"
             android:textColor="#FFFFFF"
@@ -145,151 +166,127 @@
         android:id="@+id/main_panel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:layout_weight="1"
         android:orientation="vertical"
         android:visibility="gone">
 
-        <Button
-            android:id="@+id/btn_search"
+        <!-- 顶部功能按键：最近播放 / 热门电影 / 热门剧集 / 热门综艺 / 今日新番，点击切换对应入口数据 -->
+        <HorizontalScrollView
             android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:background="@drawable/btn_primary_bg"
-            android:text="@string/action_search"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp" />
-
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="10dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:scrollbars="none">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/ll_tabs"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/title_recent_history"
-                    android:textColor="#F1F5F9"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                <Button
+                    android:id="@+id/tab_records"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="@drawable/tab_selected_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:text="@string/title_recent_play"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
 
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/ll_records"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-
-                <TextView
-                    android:id="@+id/tv_no_records"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/tip_no_records"
-                    android:textColor="#6E7B8B"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                <Button
+                    android:id="@+id/tab_movies"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginLeft="8dp"
+                    android:background="@drawable/tab_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
                     android:text="@string/title_hot_movies"
-                    android:textColor="#F1F5F9"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textAllCaps="false"
+                    android:textColor="#D7E1EC"
+                    android:textSize="14sp" />
 
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/ll_movies"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                <Button
+                    android:id="@+id/tab_tv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginLeft="8dp"
+                    android:background="@drawable/tab_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
                     android:text="@string/title_hot_tv"
-                    android:textColor="#F1F5F9"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textAllCaps="false"
+                    android:textColor="#D7E1EC"
+                    android:textSize="14sp" />
 
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/ll_tv"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                <Button
+                    android:id="@+id/tab_variety"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginLeft="8dp"
+                    android:background="@drawable/tab_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
                     android:text="@string/title_hot_variety"
-                    android:textColor="#F1F5F9"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textAllCaps="false"
+                    android:textColor="#D7E1EC"
+                    android:textSize="14sp" />
 
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/ll_variety"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                <Button
+                    android:id="@+id/tab_bangumi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginLeft="8dp"
+                    android:background="@drawable/tab_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
                     android:text="@string/title_bangumi"
-                    android:textColor="#F1F5F9"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/ll_bangumi"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
+                    android:textAllCaps="false"
+                    android:textColor="#D7E1EC"
+                    android:textSize="14sp" />
             </LinearLayout>
-        </ScrollView>
+        </HorizontalScrollView>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1">
+
+            <GridView
+                android:id="@+id/gv_content"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:horizontalSpacing="8dp"
+                android:listSelector="@android:color/transparent"
+                android:numColumns="3"
+                android:paddingBottom="8dp"
+                android:scrollbars="none"
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="10dp" />
+
+            <TextView
+                android:id="@+id/tv_empty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:textColor="#6E7B8B"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>

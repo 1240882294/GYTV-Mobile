@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="106dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginRight="8dp"
     android:background="@drawable/poster_card_bg"
     android:clickable="true"
     android:focusable="true"
@@ -11,8 +10,8 @@
 
     <ImageView
         android:id="@+id/iv_poster"
-        android:layout_width="98dp"
-        android:layout_height="138dp"
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
         android:background="#1B232D"
         android:contentDescription="@null"
         android:scaleType="centerCrop" />
@@ -23,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:ellipsize="end"
-        android:maxLines="2"
+        android:maxLines="1"
         android:textColor="#FFFFFF"
         android:textSize="12sp" />
 
@@ -31,7 +30,7 @@
         android:id="@+id/tv_poster_meta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="1dp"
         android:ellipsize="end"
         android:singleLine="true"
         android:textColor="#8B98A8"

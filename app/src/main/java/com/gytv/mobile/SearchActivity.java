@@ -142,6 +142,20 @@ public class SearchActivity extends Activity {
         });
         etQuery.requestFocus();
         showHistory();
+        if (getIntent().getBooleanExtra("auto_focus", false)) {
+            etQuery.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                        if (imm != null) {
+                            imm.showSoftInput(etQuery, InputMethodManager.SHOW_IMPLICIT);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }, 150L);
+        }
     }
 
     private void loadHistory() {
