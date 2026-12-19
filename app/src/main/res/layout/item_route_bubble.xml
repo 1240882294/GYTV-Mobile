@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="60dp"
+    android:layout_height="54dp"
     android:background="@drawable/player_bubble_bg"
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:paddingLeft="9dp"
-    android:paddingTop="7dp"
+    android:paddingTop="4dp"
     android:paddingRight="9dp"
-    android:paddingBottom="7dp">
+    android:paddingBottom="4dp">
 
     <TextView
         android:id="@+id/bubble_name"
@@ -17,27 +17,27 @@
         android:ellipsize="end"
         android:singleLine="true"
         android:textColor="#FFFFFF"
-        android:textSize="12sp"
+        android:textSize="11sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/bubble_speed"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="1dp"
         android:ellipsize="end"
         android:singleLine="true"
         android:textColor="#22C55E"
-        android:textSize="11sp"
+        android:textSize="10sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/bubble_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="1dp"
         android:ellipsize="end"
         android:singleLine="true"
         android:textColor="#94A3B8"
-        android:textSize="10sp" />
+        android:textSize="9sp" />
 </LinearLayout>

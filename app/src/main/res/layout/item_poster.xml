@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 主界面海报卡片 V1.5.9-beta：圆角封面 + 右上评分徽章 + 底部观看进度条 + 标题/副信息 -->
+<!-- 主界面海报卡片 V1.5.10-beta：完整比例封面（不裁切）+ 右上评分徽章 + 底部观看进度条 + 标题/副信息 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -18,7 +18,7 @@
             android:layout_height="match_parent"
             android:background="#1B232D"
             android:contentDescription="@null"
-            android:scaleType="centerCrop" />
+            android:scaleType="fitCenter" />
 
         <TextView
             android:id="@+id/tv_poster_rate"

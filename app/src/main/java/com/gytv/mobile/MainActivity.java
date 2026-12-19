@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
         GlyphView usersBtn = (GlyphView) findViewById(R.id.btn_users);
         usersBtn.setIcon(GlyphView.ICON_USER);
         usersBtn.setIconColor(0xFFE5EDF5);
-        final float posterRadius = 13f * getResources().getDisplayMetrics().density;
+        final float posterRadius = 14f * getResources().getDisplayMetrics().density;
         posterClipProvider = new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
@@ -534,10 +534,21 @@ public class MainActivity extends Activity {
             ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
             tvTitle.setText(entry.title);
             tvMeta.setText(entry.meta);
-            View posterBox = card.findViewById(R.id.poster_box);
             if (posterClipProvider != null) {
-                posterBox.setClipToOutline(true);
-                posterBox.setOutlineProvider(posterClipProvider);
+                // 圆角裁剪加在整张卡片上：海报顶部随卡片圆角，底部不再被裁成圆角
+                card.setClipToOutline(true);
+                card.setOutlineProvider(posterClipProvider);
+            }
+            View posterBox = card.findViewById(R.id.poster_box);
+            int gridWidth = gvContent != null && gvContent.getWidth() > 0
+                    ? gvContent.getWidth()
+                    : getResources().getDisplayMetrics().widthPixels - dp(24);
+            int colWidth = Math.max(dp(80), (gridWidth - dp(16)) / 3);
+            int posterHeight = Math.round(colWidth * 1.5f);
+            ViewGroup.LayoutParams boxLp = posterBox.getLayoutParams();
+            if (boxLp != null && boxLp.height != posterHeight) {
+                boxLp.height = posterHeight;
+                posterBox.setLayoutParams(boxLp);
             }
             TextView tvRate = (TextView) card.findViewById(R.id.tv_poster_rate);
             if (entry.rate != null && entry.rate.length() > 0) {
@@ -561,7 +572,7 @@ public class MainActivity extends Activity {
             } else {
                 progressTrack.setVisibility(View.GONE);
             }
-            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, dp(108), dp(150));
+            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, colWidth, posterHeight);
             UiAnim.pressScale(card);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override

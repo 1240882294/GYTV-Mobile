@@ -41,7 +41,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 手机端 V1.5.9-beta 播放页（V1.5.9-beta：加载页移除 GYTV 绿色方块改为轨道弧段 + 光点脉冲动画、进度条加长至 248dp 并平滑过渡、加载层入场/退场过渡动画；
+ * 手机端 V1.5.10-beta 播放页（V1.5.10-beta：修复线路气泡底部被裁切，气泡高度 54dp 与网格/字号对齐；
+ * V1.5.9-beta：加载页移除 GYTV 绿色方块改为轨道弧段 + 光点脉冲动画、进度条加长至 248dp 并平滑过渡、加载层入场/退场过渡动画；
  * V1.5.6：横滑手势实时显示/更新底部进度条，松手才跳转；线路面板「搜索所有源并测速」按钮移到右侧；
  * V1.5.5 画面以原视频宽高比完整显示（letterbox / pillarbox），不拉伸、不裁切；
  * V1.5.4 横屏沉浸，Web 播放界面看齐 + 手势）：
@@ -1755,6 +1756,9 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         return sb.toString();
     }
 
+    /** 线路气泡固定高度（与 item_route_bubble / gv_routes 保持一致，避免底部被裁切） */
+    private static final int ROUTE_BUBBLE_HEIGHT_DP = 54;
+
     private class RouteBubbleAdapter extends BaseAdapter {
         @Override
         public int getCount() {
@@ -1780,10 +1784,10 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             }
             ViewGroup.LayoutParams lp = v.getLayoutParams();
             if (lp == null) {
-                v.setLayoutParams(new GridView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(68)));
-            } else if (lp.height != dp(68) || lp.width != ViewGroup.LayoutParams.MATCH_PARENT) {
+                v.setLayoutParams(new GridView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ROUTE_BUBBLE_HEIGHT_DP)));
+            } else if (lp.height != dp(ROUTE_BUBBLE_HEIGHT_DP) || lp.width != ViewGroup.LayoutParams.MATCH_PARENT) {
                 lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-                lp.height = dp(68);
+                lp.height = dp(ROUTE_BUBBLE_HEIGHT_DP);
                 v.setLayoutParams(lp);
             }
             if (position >= routes.size()) {

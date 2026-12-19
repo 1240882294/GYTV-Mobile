@@ -426,7 +426,7 @@
             <GridView
                 android:id="@+id/gv_routes"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="56dp"
                 android:layout_marginTop="6dp"
                 android:horizontalSpacing="8dp"
                 android:listSelector="@android:color/transparent"
