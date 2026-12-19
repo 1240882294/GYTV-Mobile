@@ -20,6 +20,13 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
 
+## 版本 V1.3.5（搜索海报 + 本机账号管理 + 海报点击修复）
+
+- **搜索结果显示海报**：新增 `item_search_result.xml`，搜索列表由纯文字改为左侧海报（64×90dp，走 `PosterLoader` 海报缓存）+ 右侧片名、来源/年份/清晰度/备注/集数；点击结果携带海报地址进入影片详情页。
+- **「用户管理」改为「账号管理」（本机账号）**：移除服务端 `/api/users`、`/api/admin/user` 后台用户管理调用（删除 `UserManager.java`），新增 `AccountManager.java` 在本机保存登录过的账号；首页右上角按钮改为「账号」，设置页入口为「账号管理（添加 / 切换 / 长按删除）」。点击账号直接切换登录；「添加账号」输入新账号密码，登录成功后保存到本机账号列表并切换；长按可删除本机保存的非当前账号（不影响服务端账号）。
+- **修复海报点击无响应**：`item_poster.xml` 根布局去掉 `clickable/focusable`（此前拦截了 GridView 条目点击），改由海报卡片直接设置点击事件：最近播放海报点击直接进入横屏播放页 `PlayerActivity`；热门电影/剧集/综艺/新番海报点击先进入影片详细介绍页 `DetailActivity`，再由详情页进入播放页。
+- 版本号升至 `V1.3.5`（`versionCode 9`，tag `V1.3.5`，安装包 `gytv-mobile-V1.3.5.apk`）。仅手机端升级，TV 端 `T1.3.1` 未改动。
+
 ## 版本 V1.3.4（状态栏适配 + 独立设置界面）
 
 - **修复状态栏遮挡顶栏与功能按键点击不到**：`targetSdk 35` 在 Android 15 上强制 edge-to-edge，根布局内容绘制到状态栏下方；新增 `UiInsets` 统一监听 `WindowInsets`，按系统栏 + 刘海安全区给根布局追加内边距（顶栏下移状态栏高度、底部避开导航条），首页顶栏的搜索框 / 设置 / 用户以及顶部分类按键全部可正常显示与点击；`MainActivity`、`SearchActivity`、`DetailActivity`、`SettingsActivity` 均接入。
@@ -96,10 +103,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.3.4` |
-| `app/build.gradle` → `versionCode` | `8` |
-| Git tag | `V1.3.4` |
-| 安装包命名 | `gytv-mobile-V1.3.4.apk` |
+| `app/build.gradle` → `versionName` | `V1.3.5` |
+| `app/build.gradle` → `versionCode` | `9` |
+| Git tag | `V1.3.5` |
+| 安装包命名 | `gytv-mobile-V1.3.5.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
@@ -141,7 +148,7 @@ app/src/main/java/com/gytv/mobile/
   MobileSettings.java    本地设置（缓冲模式 / 海报缓存上限）
   HomeRepository.java    首页热门数据模型与解析
   MediaDetailInfo.java   节目信息/演职员/短评模型与解析
-  UserManager.java       用户列表 / 添加 / 删除
+  AccountManager.java    本机账号列表（点击切换 / 添加账号登录 / 长按删除）
   PosterStore.java       海报磁盘缓存（LRU 容量控制）
   PosterLoader.java      海报异步加载与预取
   SourceRouter.java      多源候选聚合与探测排序

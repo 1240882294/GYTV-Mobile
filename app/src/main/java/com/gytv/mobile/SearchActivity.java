@@ -14,6 +14,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,6 +39,7 @@ public class SearchActivity extends Activity {
         String year;
         String resolution;
         String remarks;
+        String poster;
         int episodesCount;
     }
 
@@ -138,6 +140,7 @@ public class SearchActivity extends Activity {
                 intent.putExtra("id", item.id);
                 intent.putExtra("title", item.title);
                 intent.putExtra("year", item.year);
+                intent.putExtra("poster", item.poster);
                 startActivity(intent);
             }
         });
@@ -157,6 +160,10 @@ public class SearchActivity extends Activity {
                 }
             }, 150L);
         }
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private void loadHistory() {
@@ -266,6 +273,7 @@ public class SearchActivity extends Activity {
                             item.year = o.optString("year", "");
                             item.resolution = o.optString("resolution", "");
                             item.remarks = o.optString("remarks", "");
+                            item.poster = o.optString("poster", "");
                             JSONArray eps = o.optJSONArray("episodes");
                             item.episodesCount = eps == null ? 0 : eps.length();
                             if (item.title.length() > 0) {
@@ -348,12 +356,14 @@ public class SearchActivity extends Activity {
         public View getView(int position, View convertView, ViewGroup parent) {
             View v = convertView;
             if (v == null) {
-                v = LayoutInflater.from(SearchActivity.this).inflate(R.layout.item_simple, parent, false);
+                v = LayoutInflater.from(SearchActivity.this).inflate(R.layout.item_search_result, parent, false);
             }
             SearchItem item = items.get(position);
             TextView title = (TextView) v.findViewById(R.id.tv_item_title);
             TextView meta = (TextView) v.findViewById(R.id.tv_item_meta);
+            ImageView poster = (ImageView) v.findViewById(R.id.iv_search_poster);
             title.setText(item.title);
+            PosterLoader.load(SearchActivity.this, client, item.poster, poster, dp(64), dp(90));
             StringBuilder sb = new StringBuilder();
             sb.append(item.sourceName);
             if (item.year != null && item.year.length() > 0 && !"unknown".equals(item.year)) {

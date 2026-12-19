@@ -29,13 +29,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GYTV Android 手机 客户端 V1.3.4（V 前缀版本线 / 固定发布签名）
+ * GYTV Android 手机 客户端 V1.3.5（V 前缀版本线 / 固定发布签名）
  *  - 首页：顶栏为应用名 + 搜索框（紧邻设置/用户）；下方为「最近播放 / 热门电影 / 热门剧集 / 热门综艺 / 今日新番」功能按键，
  *    点击按键切换对应入口数据（最近播放走 /api/playrecords，其余走 /api/home），海报以三列网格展示
  *  - 适配 Android 15 edge-to-edge：根布局追加系统栏安全区内边距，顶栏与功能按键不再被状态栏遮挡
  *  - 登录页固定服务器 https://tv.jypp.top:6433，仅需输入用户名和密码
- *  - 右上角：设置（进入独立 SettingsActivity 界面：版本/服务器/账号/海报缓存/缓冲模式、检查更新、清理缓存、切换账号、用户管理、退出登录）
- *    与用户管理（点击切换 / 长按删除 / 添加）
+ *  - 右上角：设置（进入独立 SettingsActivity 界面：版本/服务器/账号/海报缓存/缓冲模式、检查更新、清理缓存、切换账号、账号管理、退出登录）
+ *    与账号管理（本机账号列表：点击切换 / 长按删除 / 添加账号登录；不操作服务端后台用户）
+ *  - 首页最近播放海报点击直接进入横屏播放页；热门/搜索海报点击先进入详情页，再由详情页进入播放页
  *  - 海报本地缓存（PosterStore，容量上限自动淘汰最旧海报），最近观看海报自动预取
  *  - 启动自动检查远程更新（/api/ota/check），以后全部通过服务器 OTA 推送
  */
@@ -86,20 +87,6 @@ public class MainActivity extends Activity {
         tvEmpty = (TextView) findViewById(R.id.tv_empty);
         gridAdapter = new PosterGridAdapter();
         gvContent.setAdapter(gridAdapter);
-        gvContent.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                if (position < 0 || position >= gridItems.size()) {
-                    return;
-                }
-                GridEntry entry = gridItems.get(position);
-                if (entry.record != null) {
-                    openRecord(entry.record);
-                } else if (entry.item != null) {
-                    openProgram(entry.item);
-                }
-            }
-        });
         tabButtons = new Button[] {
                 (Button) findViewById(R.id.tab_records),
                 (Button) findViewById(R.id.tab_movies),
@@ -141,7 +128,15 @@ public class MainActivity extends Activity {
         findViewById(R.id.btn_users).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showUsersDialog();
+                AccountManager.showDialog(MainActivity.this, client, new AccountManager.Listener() {
+                    @Override
+                    public void onAccountSwitched(String username) {
+                        if (client.hasSession()) {
+                            showMain();
+                            refreshAll(true);
+                        }
+                    }
+                });
             }
         });
 
@@ -231,6 +226,7 @@ public class MainActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            AccountManager.addOrUpdate(MainActivity.this, username, password);
                             showMain();
                             refreshAll(false);
                             checkUpdate(false);
@@ -442,13 +438,24 @@ public class MainActivity extends Activity {
             if (card == null) {
                 card = LayoutInflater.from(MainActivity.this).inflate(R.layout.item_poster, parent, false);
             }
-            GridEntry entry = gridItems.get(position);
+            final GridEntry entry = gridItems.get(position);
             TextView tvTitle = (TextView) card.findViewById(R.id.tv_poster_title);
             TextView tvMeta = (TextView) card.findViewById(R.id.tv_poster_meta);
             ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
             tvTitle.setText(entry.title);
             tvMeta.setText(entry.meta);
             PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, dp(104), dp(144));
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    // 最近播放：直接进入横屏播放页；热门海报：先进入影片详细介绍页（详情页再进入播放）
+                    if (entry.record != null) {
+                        openRecord(entry.record);
+                    } else if (entry.item != null) {
+                        openProgram(entry.item);
+                    }
+                }
+            });
             return card;
         }
     }
@@ -503,263 +510,7 @@ public class MainActivity extends Activity {
         startActivity(intent);
     }
 
-    // ==================== 用户管理 ====================
-
-    private void showUsersDialog() {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    final UserManager.Snapshot snapshot = UserManager.fetch(client);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            displayUsersDialog(snapshot);
-                        }
-                    });
-                } catch (final Exception e) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            handleAuthExpired(e);
-                            Toast.makeText(MainActivity.this, "读取用户列表失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()), Toast.LENGTH_LONG).show();
-                        }
-                    });
-                }
-            }
-        }).start();
-    }
-
-    private void displayUsersDialog(final UserManager.Snapshot snapshot) {
-        final List<UserManager.User> users = snapshot.users;
-        ListView lv = new ListView(this);
-        lv.setAdapter(new UserAdapter(users));
-        lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                if (position < 0 || position >= users.size()) {
-                    return;
-                }
-                switchToUser(users.get(position));
-            }
-        });
-        lv.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
-            @Override
-            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
-                if (position < 0 || position >= users.size()) {
-                    return true;
-                }
-                confirmDeleteUser(users.get(position));
-                return true;
-            }
-        });
-        new AlertDialog.Builder(this)
-                .setTitle("用户管理（点击切换账号 · 长按用户删除）")
-                .setView(lv)
-                .setPositiveButton("添加用户", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        showAddUserDialog();
-                    }
-                })
-                .setNegativeButton("关闭", null)
-                .show();
-    }
-
-    private class UserAdapter extends BaseAdapter {
-        private final List<UserManager.User> list;
-
-        UserAdapter(List<UserManager.User> list) {
-            this.list = list;
-        }
-
-        @Override
-        public int getCount() {
-            return list.size();
-        }
-
-        @Override
-        public Object getItem(int position) {
-            return list.get(position);
-        }
-
-        @Override
-        public long getItemId(int position) {
-            return position;
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            TextView tv;
-            if (convertView instanceof TextView) {
-                tv = (TextView) convertView;
-            } else {
-                tv = new TextView(MainActivity.this);
-                tv.setBackgroundResource(R.drawable.poster_card_bg);
-                tv.setFocusable(true);
-                tv.setFocusableInTouchMode(true);
-                tv.setPadding(dp(18), dp(14), dp(18), dp(14));
-                tv.setTextSize(18);
-                tv.setTextColor(0xFFFFFFFF);
-            }
-            tv.setText(list.get(position).label());
-            return tv;
-        }
-    }
-
-    private void switchToUser(final UserManager.User user) {
-        if (user.isCurrent) {
-            Toast.makeText(this, "当前已是用户 " + user.username, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        final EditText et = new EditText(this);
-        et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        et.setHint("输入 " + user.username + " 的密码");
-        et.setSingleLine(true);
-        new AlertDialog.Builder(this)
-                .setTitle("切换到用户 " + user.username)
-                .setView(et)
-                .setPositiveButton("登录切换", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        final String password = et.getText().toString();
-                        if (password.length() == 0) {
-                            Toast.makeText(MainActivity.this, "请输入密码", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        doSwitchUser(user.username, password);
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    private void doSwitchUser(final String targetUsername, final String password) {
-        final String oldUsername = client.getSavedUsername();
-        client.configure(client.getBaseUrl(), targetUsername);
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    client.login(targetUsername, password);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            showMain();
-                            refreshAll(true);
-                            Toast.makeText(MainActivity.this, "已切换到用户 " + targetUsername, Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                } catch (final Exception e) {
-                    client.configure(client.getBaseUrl(), oldUsername);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(MainActivity.this, "切换失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()), Toast.LENGTH_LONG).show();
-                        }
-                    });
-                }
-            }
-        }).start();
-    }
-
-    private void confirmDeleteUser(final UserManager.User user) {
-        if (user.isCurrent) {
-            Toast.makeText(this, "不能删除当前登录用户，请先切换到其它账号", Toast.LENGTH_LONG).show();
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("删除用户")
-                .setMessage("确定删除用户「" + user.username + "」吗？该操作不可恢复。")
-                .setPositiveButton("删除", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        doDeleteUser(user.username);
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    private void doDeleteUser(final String username) {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    UserManager.deleteUser(client, username);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(MainActivity.this, "已删除用户 " + username, Toast.LENGTH_SHORT).show();
-                            showUsersDialog();
-                        }
-                    });
-                } catch (final Exception e) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(MainActivity.this, "删除失败：" + UserManager.friendlyError(e, "操作失败"), Toast.LENGTH_LONG).show();
-                        }
-                    });
-                }
-            }
-        }).start();
-    }
-
-    private void showAddUserDialog() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(24), dp(12), dp(24), dp(4));
-        final EditText etName = new EditText(this);
-        etName.setHint("新用户名");
-        etName.setSingleLine(true);
-        final EditText etPwd = new EditText(this);
-        etPwd.setHint("新用户密码");
-        etPwd.setSingleLine(true);
-        etPwd.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        box.addView(etName);
-        box.addView(etPwd);
-        new AlertDialog.Builder(this)
-                .setTitle("添加用户（仅站长/管理员可用）")
-                .setView(box)
-                .setPositiveButton("创建", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        final String name = etName.getText().toString().trim();
-                        final String pwd = etPwd.getText().toString();
-                        if (name.length() == 0 || pwd.length() == 0) {
-                            Toast.makeText(MainActivity.this, "请填写用户名和密码", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    UserManager.addUser(client, name, pwd);
-                                    runOnUiThread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            Toast.makeText(MainActivity.this, "已添加用户 " + name, Toast.LENGTH_SHORT).show();
-                                            showUsersDialog();
-                                        }
-                                    });
-                                } catch (final Exception e) {
-                                    runOnUiThread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            Toast.makeText(MainActivity.this, "添加失败：" + UserManager.friendlyError(e, "操作失败"), Toast.LENGTH_LONG).show();
-                                        }
-                                    });
-                                }
-                            }
-                        }).start();
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    // ==================== 更新与播放 ====================
+    // ==================== 更新 / 账号切换 / 播放 ====================
 
     private void checkUpdate(final boolean interactive) {
         final String current = ApiClient.versionName(this);

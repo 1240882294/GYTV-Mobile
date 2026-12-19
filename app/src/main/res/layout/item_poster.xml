@@ -3,8 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/poster_card_bg"
-    android:clickable="true"
-    android:focusable="true"
+    android:descendantFocusability="blocksDescendants"
     android:orientation="vertical"
     android:padding="4dp">
 

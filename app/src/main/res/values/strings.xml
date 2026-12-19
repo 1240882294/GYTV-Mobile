@@ -21,10 +21,10 @@
     <string name="action_switch_source">选线路</string>
     <string name="title_recent_history">最近观看（云端同步）</string>
     <string name="status_idle">请先登录服务器</string>
-    <string name="action_user_manage">用户</string>
-    <string name="action_user_manage_full">用户管理（切换 / 添加 / 长按删除）</string>
+    <string name="action_user_manage">账号</string>
+    <string name="action_user_manage_full">账号管理（添加 / 切换 / 长按删除）</string>
     <string name="action_choose_episode">选集播放</string>
-    <string name="action_add_user">添加用户</string>
+    <string name="action_add_user">添加账号</string>
     <string name="title_hot_movies">热门电影</string>
     <string name="title_hot_tv">热门剧集</string>
     <string name="title_hot_variety">热门综艺</string>
