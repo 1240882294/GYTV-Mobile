@@ -8,7 +8,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.4.apk`（135,375 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.4/gytv-mobile-V1.5.4.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.4.apk`（135,369 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.4/gytv-mobile-V1.5.4.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
@@ -38,7 +38,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
   - 原因一：`resetGate()` / `startPlayback` 在切换备用源时把 `lastPosSec` 清零；首帧渲染前 `updateProgressUi()` 又用 `player.getCurrentPosition()` 的 0 回写 `lastPosSec`，导致超时 → 切备用源 → 点重试时 `retryPlayback()` 取到 `resume = 0` 从零起播；
   - 原因二：`ticker` 用「`isPlaying()` 且已过 1.5 秒」的墙钟兜底当作已开始渲染，未真正拿到首帧就开始累计 15 秒并 `saveProgress()`，位置仍为 0/极小值时仍可能覆盖旧记录；
   - 修复：新增 `resumeBasePosSec`（本集续播基准）、`userSeeked`、`lastTickPosMs`、`advancedMs`；`resetGate()` 不再清空续播位置，`startPlayback` 显式 `lastPosSec = startPosSec`，`onPrepared` 续播 seek 后设 3 秒位置保护窗口，首帧前禁止把位置回写为更小的值；`ticker` 改为**只在收到 `MEDIA_INFO_VIDEO_RENDERING_START` 首帧后才开始计时**（个别机型不回调时以「播放位置连续前进满 1 秒」兜底，且位置不前进不累计）；`saveProgress()` 增加 `renderingStarted` 门槛，并在未主动拖动且位置明显早于续播基准时拒绝覆盖旧记录。
-- 版本号升至 `V1.5.4`（`versionCode 15`，tag `V1.5.4`，安装包 `gytv-mobile-V1.5.4.apk` 135,375 字节 / SHA256 `00b810f7e28944860de5930c2fb1ff2998f32e3b29f1f3c06c6ea9eedd91afa8`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
+- 版本号升至 `V1.5.4`（`versionCode 15`，tag `V1.5.4`，安装包 `gytv-mobile-V1.5.4.apk` 135,369 字节 / SHA256 `58cf82778525a10cfb4a3eae3e67c50fa375320c1c501c282c61a2e378344efd`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
 
 ## 版本 V1.5.3（锁屏按钮回到左侧垂直居中 + 起播流程提速）
 
