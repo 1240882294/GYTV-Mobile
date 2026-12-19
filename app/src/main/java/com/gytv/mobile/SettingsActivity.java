@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 手机端 V1.5.2 独立设置界面：
- *  - 顶部返回 + 标题；账号与版本卡片（版本号 / 服务器 / 当前账号 / 海报缓存 / 缓冲模式）
+ *  - 顶部返回 + 标题；账号与版本卡片（版本号 / 当前账号 / 海报缓存 / 缓冲模式；V1.5.7 起不再显示服务器地址）
  *  - 功能模块：检查更新、切换缓冲模式、设置海报缓存上限、清理海报缓存
  *  - 页面最下方：退出登录（确认后清除会话并返回登录界面）
  */
@@ -30,7 +30,6 @@ public class SettingsActivity extends Activity {
 
     private ApiClient client;
     private TextView tvVersion;
-    private TextView tvServer;
     private TextView tvAccount;
     private TextView tvCache;
     private TextView tvBuffer;
@@ -49,7 +48,6 @@ public class SettingsActivity extends Activity {
         }
 
         tvVersion = (TextView) findViewById(R.id.tv_version);
-        tvServer = (TextView) findViewById(R.id.tv_server);
         tvAccount = (TextView) findViewById(R.id.tv_account);
         tvCache = (TextView) findViewById(R.id.tv_cache);
         tvBuffer = (TextView) findViewById(R.id.tv_buffer);
@@ -110,9 +108,6 @@ public class SettingsActivity extends Activity {
     private void refreshSummary() {
         if (tvVersion != null) {
             tvVersion.setText(ApiClient.versionName(this));
-        }
-        if (tvServer != null) {
-            tvServer.setText(client.getBaseUrl());
         }
         if (tvAccount != null) {
             String user = client.getSavedUsername();
