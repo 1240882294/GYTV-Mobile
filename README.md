@@ -8,7 +8,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.2.apk`](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.2/gytv-mobile-V1.5.2.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.2.apk`（127,444 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.2/gytv-mobile-V1.5.2.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
@@ -28,7 +28,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 - **锁屏按钮向右移至屏幕中间**：`activity_player.xml` 中 `btn_lock` 的 `layout_gravity` 由 `left|top`（左上角）改为 `top|center_horizontal`（水平居中、距顶 74dp），避开横屏时屏幕左侧（及左侧中部）的挖孔摄像头，同时不再紧贴左上返回键。
 - **设置页删除账号相关入口**：`activity_settings.xml` 移除「切换账号 / 重新登录」（`btn_switch_account`）与「账号管理（添加 / 切换 / 长按删除）」（`btn_users_manage`）两行；`SettingsActivity` 同步删除 `confirmSwitchAccount()`、`showAccountsDialog()` 及其点击监听。保留「退出登录」按钮与首页顶栏的账号管理入口（本机账号列表逻辑不变）。
-- 版本号升至 `V1.5.2`（`versionCode 13`，tag `V1.5.2`，安装包 `gytv-mobile-V1.5.2.apk`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
+- 版本号升至 `V1.5.2`（`versionCode 13`，tag `V1.5.2`，安装包 `gytv-mobile-V1.5.2.apk` 127,444 字节 / SHA256 `1b8e79dbe472dfe4089174607d3deb1c5698492255f20efa7721c58117d80994`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
 
 ## 版本 V1.5.1（播放页锁屏按钮避开挖孔摄像头 + 右上角常显实时网速）
 
