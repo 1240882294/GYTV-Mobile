@@ -25,6 +25,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.view.animation.RotateAnimation;
 import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
 import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -39,7 +40,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 手机端 V1.5.4 播放页（横屏沉浸，Web 播放界面看齐 + 手势）：
+ * 手机端 V1.5.5 播放页（V1.5.5：画面以原视频宽高比完整显示（letterbox / pillarbox），不拉伸、不裁切；
+ * V1.5.4 横屏沉浸，Web 播放界面看齐 + 手势）：
  *  - UI 对齐 Web 端播放器：进入加载动画（Logo/圆环/进度条/「准备就绪，即将开始播放…」）、
  *    顶部标题 + 「播放中：线路 · 清晰度 · 速度 · 首片耗时」、底部玻璃拟态 dock（进度条 + 播放/暂停/上一集/下一集/音量/时间/倍速/选集/线路/设置）、
  *    左侧锁屏、缓冲提示「视频加载中…」、底部上滑面板（选集分组网格 / 线路气泡 / 播放设置）。
@@ -77,9 +79,13 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     private AudioManager audioManager;
 
     // 视图
+    private FrameLayout rootView;
     private SurfaceView surfaceView;
     private SurfaceHolder surfaceHolder;
     private boolean surfaceReady = false;
+    // V1.5.5：以原视频比例显示 —— 记录视频宽高，按播放区域计算最大内接矩形并居中（黑边填充，不拉伸、不裁切）
+    private int videoWidth = 0;
+    private int videoHeight = 0;
     private View gestureLayer;
     private LinearLayout loadingOverlay;
     private ProgressBar loadingBar;
@@ -413,9 +419,20 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     private void bindViews() {
+        rootView = (FrameLayout) findViewById(R.id.root_player);
         surfaceView = (SurfaceView) findViewById(R.id.surface);
         surfaceHolder = surfaceView.getHolder();
         surfaceHolder.addCallback(this);
+        // V1.5.5：播放区域尺寸变化（首帧布局 / 横竖屏切换）时重新按原视频比例适配
+        if (rootView != null) {
+            rootView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                                           int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    applyVideoFitLayout();
+                }
+            });
+        }
         gestureLayer = findViewById(R.id.gesture_layer);
         loadingOverlay = (LinearLayout) findViewById(R.id.loading_overlay);
         loadingBar = (ProgressBar) findViewById(R.id.loading_bar);
@@ -874,6 +891,16 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             player = mp;
             mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
             mp.setDisplay(surfaceHolder);
+            // V1.5.5：拿到视频真实宽高后按原比例裁剪显示区域（默认全屏 Surface 会把画面拉伸铺满，导致视觉上被放大）
+            mp.setOnVideoSizeChangedListener(new MediaPlayer.OnVideoSizeChangedListener() {
+                @Override
+                public void onVideoSizeChanged(MediaPlayer m, int width, int height) {
+                    if (m != player) {
+                        return;
+                    }
+                    applyVideoAspect(m, width, height);
+                }
+            });
             mp.setDataSource(url);
             mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
@@ -883,6 +910,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                     }
                     handler.removeCallbacks(prepareTimeoutRunnable);
                     prepared = true;
+                    // V1.5.5：onVideoSizeChanged 为主路径，onPrepared 再按 getVideoWidth/Height 兜底一次
+                    applyVideoAspect(m, m.getVideoWidth(), m.getVideoHeight());
                     int dur = 0;
                     try {
                         dur = m.getDuration();
@@ -2330,6 +2359,55 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         if (hasFocus) {
             enterImmersiveFullscreen();
         }
+    }
+
+    // ==================== 原视频比例显示（V1.5.5） ====================
+
+    /**
+     * 记录视频原始宽高并按比例适配播放区域；同时显式设置缩放模式为「完整适配（不裁切）」。
+     * 这里不依赖播放器的默认缩放行为（默认会把画面拉伸铺满整个 Surface，宽高比不同的片源看起来被放大），
+     * 而是把 SurfaceView 本身缩到播放区域内与视频等比例的最大矩形并居中，剩余部分由黑色背景填充，
+     * 这样无论机型默认是拉伸还是裁切，画面都严格保持原始比例完整显示。
+     */
+    private void applyVideoAspect(MediaPlayer mp, int width, int height) {
+        if (mp != null && Build.VERSION.SDK_INT >= 16) {
+            try {
+                mp.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT);
+            } catch (Exception ignored) {
+            }
+        }
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        videoWidth = width;
+        videoHeight = height;
+        applyVideoFitLayout();
+    }
+
+    private void applyVideoFitLayout() {
+        if (videoWidth <= 0 || videoHeight <= 0 || rootView == null || surfaceView == null) {
+            return;
+        }
+        int cw = rootView.getWidth();
+        int ch = rootView.getHeight();
+        if (cw <= 0 || ch <= 0) {
+            return;
+        }
+        float scale = Math.min((float) cw / (float) videoWidth, (float) ch / (float) videoHeight);
+        int targetW = Math.max(1, Math.round(videoWidth * scale));
+        int targetH = Math.max(1, Math.round(videoHeight * scale));
+        ViewGroup.LayoutParams lp = surfaceView.getLayoutParams();
+        if (!(lp instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+        FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) lp;
+        if (flp.width == targetW && flp.height == targetH && flp.gravity == Gravity.CENTER) {
+            return;
+        }
+        flp.width = targetW;
+        flp.height = targetH;
+        flp.gravity = Gravity.CENTER;
+        surfaceView.setLayoutParams(flp);
     }
 
     // ==================== 生命周期 ====================
