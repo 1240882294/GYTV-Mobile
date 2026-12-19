@@ -314,9 +314,9 @@
         android:background="@drawable/player_panel_bg"
         android:orientation="vertical"
         android:paddingLeft="16dp"
-        android:paddingTop="10dp"
+        android:paddingTop="8dp"
         android:paddingRight="16dp"
-        android:paddingBottom="14dp"
+        android:paddingBottom="8dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -332,13 +332,13 @@
                 android:layout_weight="1"
                 android:text="选集"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <com.gytv.mobile.GlyphView
                 android:id="@+id/btn_panel_close"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:background="@drawable/player_icon_btn_bg"
                 android:clickable="true"
                 android:focusable="true" />
@@ -349,7 +349,7 @@
             android:id="@+id/panel_episodes_box"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -368,8 +368,8 @@
             <GridView
                 android:id="@+id/gv_episodes"
                 android:layout_width="match_parent"
-                android:layout_height="176dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="80dp"
+                android:layout_marginTop="6dp"
                 android:horizontalSpacing="6dp"
                 android:listSelector="@android:color/transparent"
                 android:numColumns="6"
@@ -383,7 +383,7 @@
             android:id="@+id/panel_routes_box"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -413,9 +413,9 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingLeft="12dp"
-                    android:paddingTop="7dp"
+                    android:paddingTop="5dp"
                     android:paddingRight="12dp"
-                    android:paddingBottom="7dp"
+                    android:paddingBottom="5dp"
                     android:singleLine="true"
                     android:text="搜索所有源并测速"
                     android:textColor="#FFFFFF"
@@ -426,8 +426,8 @@
             <GridView
                 android:id="@+id/gv_routes"
                 android:layout_width="match_parent"
-                android:layout_height="168dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="64dp"
+                android:layout_marginTop="6dp"
                 android:horizontalSpacing="8dp"
                 android:listSelector="@android:color/transparent"
                 android:numColumns="4"
