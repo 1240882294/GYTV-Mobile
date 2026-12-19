@@ -8,7 +8,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.1.apk`](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.1/gytv-mobile-V1.5.1.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.1.apk`（128,061 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.1/gytv-mobile-V1.5.1.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
@@ -28,7 +28,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 - **锁屏按钮避开挖孔屏摄像头**：横屏时部分手机屏幕左侧中部的挖孔摄像头会与 `btn_lock` 重叠；将锁屏按钮由「左侧垂直居中」（`left|center_vertical`，marginLeft 12dp）移至「左上角返回键下方」（`left|top`，marginLeft 12dp / marginTop 74dp），避开左侧中部挖孔区；锁屏后仍常驻可见，提示文案与解锁手势不变。
 - **播放右上角实时网速（纯文字、常显示、无胶囊）**：`activity_player.xml` 最上层新增 `tv_net_speed`（`top|right`，无背景胶囊，12sp 白色加阴影文字）；`PlayerActivity` 每秒用 `TrafficStats.getUidRxBytes(Process.myUid())`（不可用时回退 `getTotalRxBytes()`）计算接收速率，格式化为 `0KB/s` / `512KB/s` / `0.36MB/s` / `2.05MB/s`，位于 `top_bar` 外层，不随控制栏及顶部信息栏自动隐藏；`onResume` 重置采样基线避免误报。
-- 版本号升至 `V1.5.1`（`versionCode 12`，tag `V1.5.1`，安装包 `gytv-mobile-V1.5.1.apk`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
+- 版本号升至 `V1.5.1`（`versionCode 12`，tag `V1.5.1`，安装包 `gytv-mobile-V1.5.1.apk` 128,061 字节 / SHA256 `1283f95df5045f9fb130db2b134b6cb70e414407b417e7d5a31b38991f70171a`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
 
 ## 版本 V1.5.0（Web 风格播放器 UI + 手势控制 + 联想搜索 + 全局动效）
 
