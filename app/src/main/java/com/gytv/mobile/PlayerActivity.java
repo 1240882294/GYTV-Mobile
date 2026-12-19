@@ -40,7 +40,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 手机端 V1.5.5 播放页（V1.5.5：画面以原视频宽高比完整显示（letterbox / pillarbox），不拉伸、不裁切；
+ * 手机端 V1.5.6 播放页（V1.5.6：横滑手势实时显示/更新底部进度条，松手才跳转；线路面板「搜索所有源并测速」按钮移到右侧；
+ * V1.5.5 画面以原视频宽高比完整显示（letterbox / pillarbox），不拉伸、不裁切；
  * V1.5.4 横屏沉浸，Web 播放界面看齐 + 手势）：
  *  - UI 对齐 Web 端播放器：进入加载动画（Logo/圆环/进度条/「准备就绪，即将开始播放…」）、
  *    顶部标题 + 「播放中：线路 · 清晰度 · 速度 · 首片耗时」、底部玻璃拟态 dock（进度条 + 播放/暂停/上一集/下一集/音量/时间/倍速/选集/线路/设置）、
@@ -1178,6 +1179,50 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         }
     }
 
+    // ==================== 横滑手势实时进度条（V1.5.6） ====================
+
+    /** 手势横滑开始：确保控制栏可见、暂停自动隐藏、标记 scrubbing 阻止 ticker 回写进度条 */
+    private void beginGestureSeekPreview() {
+        scrubbing = true;
+        handler.removeCallbacks(autoHideRunnable);
+        if (bottomDock == null || seekBar == null) {
+            return;
+        }
+        if (!controlsVisible || bottomDock.getVisibility() != View.VISIBLE) {
+            showControls(true);
+            handler.removeCallbacks(autoHideRunnable);
+        }
+        // 取消可能残留的隐藏动画，保证进度条立即可见
+        bottomDock.animate().cancel();
+        topBar.animate().cancel();
+        btnLock.animate().cancel();
+        bottomDock.setVisibility(View.VISIBLE);
+        bottomDock.setAlpha(1f);
+        bottomDock.setTranslationY(0f);
+        btnLock.setVisibility(View.VISIBLE);
+        btnLock.setAlpha(1f);
+    }
+
+    /** 拖动中：进度条与时间文本实时跟随手指位置 */
+    private void updateGestureSeekPreview(int targetSec, int durSec) {
+        if (seekBar != null && durSec > 0) {
+            seekBar.setMaxValue(durSec * 1000);
+            seekBar.setProgressValue(targetSec * 1000);
+        }
+        if (tvTime != null) {
+            tvTime.setText(formatTime(targetSec) + " / " + formatTime(durSec));
+        }
+        // 每次移动都续期，避免拖动途中控制栏自动隐藏
+        handler.removeCallbacks(autoHideRunnable);
+    }
+
+    /** 手势取消：结束预览并恢复实际播放进度显示 */
+    private void endGestureSeekPreview() {
+        scrubbing = false;
+        updateProgressUi();
+        scheduleAutoHide();
+    }
+
     private void seekToTarget(int sec) {
         if (player == null || !prepared) {
             return;
@@ -2213,6 +2258,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                         gMode = G_SEEK;
                         gSeekStart = lastPosSec;
                         gSeekTarget = gSeekStart;
+                        // V1.5.6：横滑开始即拉起底部控制栏并显示进度条，拖动过程实时跟随（不自动隐藏）
+                        beginGestureSeekPreview();
                     } else {
                         boolean leftHalf = gDownX < gestureLayer.getWidth() / 2f;
                         gMode = leftHalf ? G_BRIGHTNESS : G_VOLUME;
@@ -2237,12 +2284,11 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                     int target = Math.max(0, Math.min(dur > 1 ? dur - 1 : 0, gSeekStart + delta));
                     gSeekTarget = target;
                     int realDelta = target - gSeekStart;
+                    // V1.5.6：只更新预览进度（进度条 + 时间 + HUD），松手时才真正 seekTo
+                    updateGestureSeekPreview(target, dur);
                     showHud(realDelta >= 0 ? GlyphView.ICON_FF : GlyphView.ICON_REW,
                             (realDelta >= 0 ? "快进 +" : "快退 -") + Math.abs(realDelta) + " 秒",
                             formatTime(target) + " / " + formatTime(dur), 900L);
-                    if (tvTime != null) {
-                        tvTime.setText(formatTime(target) + " / " + formatTime(dur));
-                    }
                 } else if (gMode == G_VOLUME && audioManager != null) {
                     int max = Math.max(1, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
                     int h = Math.max(1, gestureLayer.getHeight());
@@ -2293,11 +2339,15 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                     return true;
                 }
                 if (cancel) {
+                    if (gMode == G_SEEK) {
+                        endGestureSeekPreview();
+                    }
                     gMode = G_NONE;
                     return true;
                 }
                 if (gMode == G_SEEK) {
                     gMode = G_NONE;
+                    scrubbing = false;
                     seekToTarget(gSeekTarget);
                     return true;
                 }
