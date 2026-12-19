@@ -22,6 +22,7 @@
     <string name="title_recent_history">最近观看（云端同步）</string>
     <string name="status_idle">请先登录服务器</string>
     <string name="action_user_manage">用户</string>
+    <string name="action_user_manage_full">用户管理（切换 / 添加 / 长按删除）</string>
     <string name="action_choose_episode">选集播放</string>
     <string name="action_add_user">添加用户</string>
     <string name="title_hot_movies">热门电影</string>
@@ -36,4 +37,15 @@
     <string name="title_search_history">最近搜索（点击直接搜索，长按清空）</string>
     <string name="title_login">登录 GYTV</string>
     <string name="login_subtitle">欢迎回来，请登录您的账号</string>
+    <string name="title_account_version">账号与版本</string>
+    <string name="title_feature_modules">功能模块</string>
+    <string name="label_version">版本号</string>
+    <string name="label_account">当前账号</string>
+    <string name="label_cache">海报缓存</string>
+    <string name="label_buffer">缓冲模式</string>
+    <string name="action_switch_buffer">切换缓冲模式</string>
+    <string name="action_cache_limit">设置海报缓存上限</string>
+    <string name="action_clear_cache">清理海报缓存</string>
+    <string name="action_switch_account">切换账号 / 重新登录</string>
+    <string name="action_logout">退出登录</string>
 </resources>

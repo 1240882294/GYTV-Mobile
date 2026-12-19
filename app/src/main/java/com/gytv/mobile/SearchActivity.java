@@ -61,6 +61,7 @@ public class SearchActivity extends Activity {
         super.onCreate(savedInstanceState);
         client = new ApiClient(this);
         setContentView(R.layout.activity_search);
+        UiInsets.apply(this, findViewById(R.id.root_search));
 
         etQuery = (EditText) findViewById(R.id.et_query);
         tvStatus = (TextView) findViewById(R.id.tv_status);

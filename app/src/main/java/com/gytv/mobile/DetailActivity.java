@@ -81,6 +81,7 @@ public class DetailActivity extends Activity {
         fallbackPoster = safe(getIntent().getStringExtra("poster"));
 
         setContentView(R.layout.activity_detail);
+        UiInsets.apply(this, findViewById(R.id.root_detail));
         tvTitle = (TextView) findViewById(R.id.tv_title);
         tvMeta = (TextView) findViewById(R.id.tv_meta);
         tvRating = (TextView) findViewById(R.id.tv_rating);

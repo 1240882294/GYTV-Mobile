@@ -29,15 +29,19 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GYTV Android 手机 客户端 V1.3.3（V 前缀版本线 / 固定发布签名）
+ * GYTV Android 手机 客户端 V1.3.4（V 前缀版本线 / 固定发布签名）
  *  - 首页：顶栏为应用名 + 搜索框（紧邻设置/用户）；下方为「最近播放 / 热门电影 / 热门剧集 / 热门综艺 / 今日新番」功能按键，
  *    点击按键切换对应入口数据（最近播放走 /api/playrecords，其余走 /api/home），海报以三列网格展示
+ *  - 适配 Android 15 edge-to-edge：根布局追加系统栏安全区内边距，顶栏与功能按键不再被状态栏遮挡
  *  - 登录页固定服务器 https://tv.jypp.top:6433，仅需输入用户名和密码
- *  - 右上角：设置（版本/服务器/账号/海报缓存/缓冲模式、清理缓存、切换账号、检查更新）与用户管理（点击切换 / 长按删除 / 添加）
+ *  - 右上角：设置（进入独立 SettingsActivity 界面：版本/服务器/账号/海报缓存/缓冲模式、检查更新、清理缓存、切换账号、用户管理、退出登录）
+ *    与用户管理（点击切换 / 长按删除 / 添加）
  *  - 海报本地缓存（PosterStore，容量上限自动淘汰最旧海报），最近观看海报自动预取
  *  - 启动自动检查远程更新（/api/ota/check），以后全部通过服务器 OTA 推送
  */
 public class MainActivity extends Activity {
+
+    private static final int REQ_SETTINGS = 1001;
 
     private ApiClient client;
     private View setupPanel;
@@ -45,6 +49,7 @@ public class MainActivity extends Activity {
     private EditText etUsername;
     private EditText etPassword;
     private TextView tvSetupMessage;
+    private String pendingSetupMessage;
     private static final int TAB_RECORDS = 0;
     private static final int TAB_MOVIES = 1;
     private static final int TAB_TV = 2;
@@ -70,6 +75,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         client = new ApiClient(this);
         setContentView(R.layout.activity_main);
+        UiInsets.apply(this, findViewById(R.id.root_main));
 
         setupPanel = findViewById(R.id.setup_panel);
         mainPanel = findViewById(R.id.main_panel);
@@ -129,7 +135,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.btn_settings).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showSettingsDialog();
+                startActivityForResult(new Intent(MainActivity.this, SettingsActivity.class), REQ_SETTINGS);
             }
         });
         findViewById(R.id.btn_users).setOnClickListener(new View.OnClickListener() {
@@ -152,10 +158,26 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_SETTINGS && resultCode == RESULT_OK && data != null) {
+            String message = data.getStringExtra("logout_message");
+            if (message != null && message.length() > 0) {
+                pendingSetupMessage = message;
+            }
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         UpdateManager.retryPendingInstall(this);
-        if (client.hasSession() && mainPanel.getVisibility() == View.VISIBLE) {
+        if (!client.hasSession()) {
+            if (mainPanel.getVisibility() == View.VISIBLE || pendingSetupMessage != null) {
+                showSetup(pendingSetupMessage != null ? pendingSetupMessage : "请登录 GYTV 服务器");
+            }
+            pendingSetupMessage = null;
+        } else if (mainPanel.getVisibility() == View.VISIBLE) {
             refreshAll(true);
         }
         if (!otaChecked) {
@@ -184,11 +206,6 @@ public class MainActivity extends Activity {
     private void showMain() {
         setupPanel.setVisibility(View.GONE);
         mainPanel.setVisibility(View.VISIBLE);
-    }
-
-    private String cacheSummary() {
-        return PosterStore.formatSize(PosterStore.totalBytes(this)) + " / " + PosterStore.count(this)
-                + " 张（上限 " + MobileSettings.posterCacheMb(this) + " MB）";
     }
 
     private void doLogin() {
@@ -484,116 +501,6 @@ public class MainActivity extends Activity {
         intent.putExtra("douban_id", item.fromDouban ? item.id : "");
         intent.putExtra("poster", item.bestPoster());
         startActivity(intent);
-    }
-
-    // ==================== 设置 ====================
-
-    private void showSettingsDialog() {
-        final String bufferLabel = MobileSettings.bufferModeLabel(MobileSettings.bufferMode(this));
-        String details = "版本：" + ApiClient.versionName(this)
-                + "\n服务器：" + client.getBaseUrl()
-                + "\n账号：" + (client.getSavedUsername().length() > 0 ? client.getSavedUsername() : "未登录")
-                + "\n海报缓存：" + cacheSummary()
-                + "\n缓冲模式：" + bufferLabel;
-        final String[] items = new String[] {
-                "切换缓冲模式",
-                "设置海报缓存上限",
-                "清理海报缓存",
-                "切换账号 / 重新登录",
-                "检查更新"
-        };
-        new AlertDialog.Builder(this)
-                .setTitle("设置")
-                .setMessage(details)
-                .setItems(items, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        if (which == 0) {
-                            showBufferModeDialog();
-                        } else if (which == 1) {
-                            showCacheLimitDialog();
-                        } else if (which == 2) {
-                            confirmClearCache();
-                        } else if (which == 3) {
-                            client.clearSession();
-                            showSetup("请重新登录");
-                        } else if (which == 4) {
-                            checkUpdate(true);
-                        }
-                    }
-                })
-                .setNegativeButton("关闭", null)
-                .show();
-    }
-
-    private void showBufferModeDialog() {
-        final String[] modes = new String[] { MobileSettings.BUFFER_STANDARD, MobileSettings.BUFFER_ENHANCED, MobileSettings.BUFFER_MAX };
-        final String[] labels = new String[] {
-                "默认模式（标准缓冲，适合大多数网络）",
-                "增强模式（1.5 倍缓冲，适合普通家庭网络）",
-                "强力模式（3 倍大缓冲，适合不稳定网络）"
-        };
-        int checked = 0;
-        String current = MobileSettings.bufferMode(this);
-        for (int i = 0; i < modes.length; i++) {
-            if (modes[i].equals(current)) {
-                checked = i;
-            }
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("播放缓冲模式")
-                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        MobileSettings.setBufferMode(MainActivity.this, modes[which]);
-                        dialog.dismiss();
-                        Toast.makeText(MainActivity.this, "已切换为" + MobileSettings.bufferModeLabel(modes[which]), Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    private void showCacheLimitDialog() {
-        final int[] choices = MobileSettings.CACHE_MB_CHOICES;
-        final String[] labels = new String[choices.length];
-        int checked = 0;
-        int current = MobileSettings.posterCacheMb(this);
-        for (int i = 0; i < choices.length; i++) {
-            labels[i] = choices[i] + " MB";
-            if (choices[i] == current) {
-                checked = i;
-            }
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("海报缓存上限（超出后自动删除最久未使用的海报）")
-                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        MobileSettings.setPosterCacheMb(MainActivity.this, choices[which]);
-                        PosterStore.trim(MainActivity.this, MobileSettings.posterCacheMaxBytes(MainActivity.this));
-                        dialog.dismiss();
-                        Toast.makeText(MainActivity.this, "海报缓存上限已设为 " + choices[which] + " MB", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    private void confirmClearCache() {
-        new AlertDialog.Builder(this)
-                .setTitle("清理海报缓存")
-                .setMessage("将删除本地已缓存的 " + PosterStore.count(this) + " 张海报（"
-                        + PosterStore.formatSize(PosterStore.totalBytes(this)) + "），下次浏览时会重新下载。")
-                .setPositiveButton("清理", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        PosterStore.clear(MainActivity.this);
-                        Toast.makeText(MainActivity.this, "海报缓存已清空", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
     }
 
     // ==================== 用户管理 ====================

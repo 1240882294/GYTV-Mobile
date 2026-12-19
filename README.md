@@ -4,6 +4,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > **命名规范（防远端推送 / 安装包混淆）**：手机端应用名 `GYTV-V`，版本号、tag、安装包一律以 **V** 开头（如 `V1.3.2`、tag `V1.3.2`、`gytv-mobile-V1.3.2.apk`）；TV 端一律以 **T** 开头（如 `T1.3.1`、`gytv-tv-T1.3.1.apk`）。服务端 OTA 解析兼容 `V`/`T` 前缀。
 
+## 版本 V1.3.4（状态栏适配 + 独立设置界面）
+
+- **修复状态栏遮挡顶栏与功能按键点击不到**：`targetSdk 35` 在 Android 15 上强制 edge-to-edge，根布局内容绘制到状态栏下方；新增 `UiInsets` 统一监听 `WindowInsets`，按系统栏 + 刘海安全区给根布局追加内边距（顶栏下移状态栏高度、底部避开导航条），首页顶栏的搜索框 / 设置 / 用户以及顶部分类按键全部可正常显示与点击；`MainActivity`、`SearchActivity`、`DetailActivity`、`SettingsActivity` 均接入。
+- **设置改为独立界面**：点击首页右上角「设置」进入独立 `SettingsActivity`（不再弹对话框），顶部为「返回 + 设置」标题；上方「账号与版本」卡片展示版本号 / 服务器 / 当前账号 / 海报缓存占用与上限 / 缓冲模式。
+- **功能模块集中到设置页**：`检查更新`、`切换缓冲模式`、`设置海报缓存上限`、`清理海报缓存`、`切换账号 / 重新登录`、`用户管理（切换 / 添加 / 长按删除）` 全部移入设置界面；首页右上角仍保留「用户」快捷入口。
+- **设置页最下方新增「退出登录」**：独立红色按钮，二次确认后清除本地会话并返回首页登录界面（带「已退出登录」提示）；设置页「切换账号 / 重新登录」同样清除会话返回登录页。
+- 版本号升至 `V1.3.4`（`versionCode 8`，tag `V1.3.4`，安装包 `gytv-mobile-V1.3.4.apk`）。仅手机端升级，TV 端 `T1.3.1` 未改动。
+
 ## 版本 V1.3.3（首页改版 / 播放横屏）
 
 - **首页搜索框移至顶栏**：去掉通栏「搜索」大按钮，顶栏改为 `GYTV-V + 搜索框 + 设置 + 用户`；搜索框紧邻设置按钮，点击直接进入搜索页并自动弹出输入法。
@@ -72,10 +80,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.3.3` |
-| `app/build.gradle` → `versionCode` | `7` |
-| Git tag | `V1.3.3` |
-| 安装包命名 | `gytv-mobile-V1.3.3.apk` |
+| `app/build.gradle` → `versionName` | `V1.3.4` |
+| `app/build.gradle` → `versionCode` | `8` |
+| Git tag | `V1.3.4` |
+| 安装包命名 | `gytv-mobile-V1.3.4.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
@@ -108,7 +116,9 @@ gradle :app:assembleRelease
 
 ```
 app/src/main/java/com/gytv/mobile/
-  MainActivity.java      登录 / 首页热门 + 最近观看海报 / 设置 / 用户管理 / 更新入口
+  MainActivity.java      登录 / 首页热门 + 最近观看海报 / 用户管理 / 更新入口
+  SettingsActivity.java  独立设置页（账号与版本 / 检查更新 / 缓冲模式 / 缓存 / 切换账号 / 用户管理 / 退出登录）
+  UiInsets.java          系统栏安全区内边距适配（edge-to-edge 不遮挡顶栏）
   SearchActivity.java    聚合搜索（手机端不启用联想搜索）
   DetailActivity.java    节目信息(演职员/短评) + 剧集列表
   PlayerActivity.java    原生播放 + 择优起播 + 换源 + 15 秒记录防呆 + 缓冲模式
