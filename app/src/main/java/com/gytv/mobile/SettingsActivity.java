@@ -21,9 +21,9 @@ import android.widget.Toast;
 import java.util.List;
 
 /**
- * 手机端 V1.3.5 独立设置界面：
+ * 手机端 V1.5.2 独立设置界面：
  *  - 顶部返回 + 标题；账号与版本卡片（版本号 / 服务器 / 当前账号 / 海报缓存 / 缓冲模式）
- *  - 功能模块：检查更新、切换缓冲模式、设置海报缓存上限、清理海报缓存、切换账号 / 重新登录、账号管理
+ *  - 功能模块：检查更新、切换缓冲模式、设置海报缓存上限、清理海报缓存
  *  - 页面最下方：退出登录（确认后清除会话并返回登录界面）
  */
 public class SettingsActivity extends Activity {
@@ -82,18 +82,6 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 confirmClearCache();
-            }
-        });
-        findViewById(R.id.btn_switch_account).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                confirmSwitchAccount();
-            }
-        });
-        findViewById(R.id.btn_users_manage).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showAccountsDialog();
             }
         });
         findViewById(R.id.btn_logout).setOnClickListener(new View.OnClickListener() {
@@ -266,21 +254,7 @@ public class SettingsActivity extends Activity {
                 .show();
     }
 
-    // ==================== 账号切换 / 退出登录 ====================
-
-    private void confirmSwitchAccount() {
-        new AlertDialog.Builder(this)
-                .setTitle("切换账号 / 重新登录")
-                .setMessage("将退出当前账号并返回登录界面，云端观看记录不会丢失。")
-                .setPositiveButton("确定退出", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        doLogout("请重新登录");
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
+    // ==================== 退出登录 ====================
 
     private void confirmLogout() {
         final String user = client.getSavedUsername();
@@ -298,16 +272,5 @@ public class SettingsActivity extends Activity {
                 })
                 .setNegativeButton("取消", null)
                 .show();
-    }
-
-    // ==================== 账号管理（本机账号） ====================
-
-    private void showAccountsDialog() {
-        AccountManager.showDialog(this, client, new AccountManager.Listener() {
-            @Override
-            public void onAccountSwitched(String username) {
-                refreshSummary();
-            }
-        });
     }
 }

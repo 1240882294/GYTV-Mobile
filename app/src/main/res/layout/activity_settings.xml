@@ -219,16 +219,6 @@
                 style="@style/SettingsAction"
                 android:text="@string/action_clear_cache" />
 
-            <TextView
-                android:id="@+id/btn_switch_account"
-                style="@style/SettingsAction"
-                android:text="@string/action_switch_account" />
-
-            <TextView
-                android:id="@+id/btn_users_manage"
-                style="@style/SettingsAction"
-                android:text="@string/action_user_manage_full" />
-
             <View
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
