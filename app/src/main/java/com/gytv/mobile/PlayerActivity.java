@@ -1,5 +1,6 @@
 package com.gytv.mobile;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
@@ -40,7 +41,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 手机端 V1.5.6 播放页（V1.5.6：横滑手势实时显示/更新底部进度条，松手才跳转；线路面板「搜索所有源并测速」按钮移到右侧；
+ * 手机端 V1.5.9-beta 播放页（V1.5.9-beta：加载页移除 GYTV 绿色方块改为轨道弧段 + 光点脉冲动画、进度条加长至 248dp 并平滑过渡、加载层入场/退场过渡动画；
+ * V1.5.6：横滑手势实时显示/更新底部进度条，松手才跳转；线路面板「搜索所有源并测速」按钮移到右侧；
  * V1.5.5 画面以原视频宽高比完整显示（letterbox / pillarbox），不拉伸、不裁切；
  * V1.5.4 横屏沉浸，Web 播放界面看齐 + 手势）：
  *  - UI 对齐 Web 端播放器：进入加载动画（Logo/圆环/进度条/「准备就绪，即将开始播放…」）、
@@ -104,7 +106,9 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     private GlyphView btnVolume;
     private GlyphView btnSettings;
     private GlyphView btnPanelClose;
-    private GlyphView loadingSpinner;
+    private LoadingAnimView loadingSpinner;
+    private View loadingContent;
+    private ValueAnimator loadingBarAnimator;
     private TextView tvTitle;
     private TextView tvMeta;
     private TextView tvTime;
@@ -439,7 +443,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         loadingBar = (ProgressBar) findViewById(R.id.loading_bar);
         loadingText = (TextView) findViewById(R.id.loading_text);
         loadingSub = (TextView) findViewById(R.id.loading_sub);
-        loadingSpinner = (GlyphView) findViewById(R.id.loading_spinner);
+        loadingSpinner = (LoadingAnimView) findViewById(R.id.loading_spinner);
+        loadingContent = findViewById(R.id.loading_content);
         bufferingBox = (LinearLayout) findViewById(R.id.buffering_box);
         bufferingSpinner = (GlyphView) findViewById(R.id.buffering_spinner);
         topBar = (LinearLayout) findViewById(R.id.top_bar);
@@ -491,12 +496,10 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         btnVolume.setIcon(GlyphView.ICON_VOLUME);
         btnSettings.setIcon(GlyphView.ICON_GEAR);
         btnPanelClose.setIcon(GlyphView.ICON_CLOSE);
-        loadingSpinner.setIcon(GlyphView.ICON_LOADING);
-        loadingSpinner.setIconColor(0xFF22C55E);
+        loadingSpinner.start();
         bufferingSpinner.setIcon(GlyphView.ICON_LOADING);
         bufferingSpinner.setIconColor(0xFF06B6D4);
         hudIcon.setIcon(GlyphView.ICON_PLAY);
-        startRotate(loadingSpinner);
         startRotate(bufferingSpinner);
 
         btnBack.setOnClickListener(new View.OnClickListener() {
@@ -762,7 +765,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                             loadingSub.setText(message);
                         }
                         if (loadingBar != null && loadingVisible) {
-                            loadingBar.setProgress(Math.min(66, loadingBar.getProgress() + 12));
+                            setLoadingProgress(Math.min(66, loadingBar.getProgress() + 12));
                         }
                         if (tvMeta != null) {
                             tvMeta.setText(message);
@@ -802,7 +805,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                             showLoadFailed("没有找到可用播放线路", "请切换其它片源或点击重试");
                             return;
                         }
-                        loadingBar.setProgress(72);
+                        setLoadingProgress(72);
                         if (loadingSub != null && loadingVisible) {
                             loadingSub.setText("线路已就绪，正在起播…");
                         }
@@ -1077,7 +1080,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             loadingSub.setText(tip.length() > 0 ? tip + " · 点击此处重试" : "点击此处重试");
         }
         if (loadingBar != null) {
-            loadingBar.setProgress(0);
+            setLoadingProgress(0);
         }
         if (tvMeta != null) {
             tvMeta.setText(tip.length() > 0 ? title + "：" + tip : title);
@@ -1960,6 +1963,35 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         handler.postDelayed(hudHideRunnable, durationMs);
     }
 
+    /** 进度条平滑过渡：避免 35 → 47 → 59 的跳动生硬感（V1.5.9-beta） */
+    private void setLoadingProgress(final int target) {
+        if (loadingBar == null) {
+            return;
+        }
+        final int value = Math.max(0, Math.min(100, target));
+        if (loadingBarAnimator != null) {
+            loadingBarAnimator.cancel();
+            loadingBarAnimator = null;
+        }
+        int current = loadingBar.getProgress();
+        if (Math.abs(value - current) <= 1) {
+            loadingBar.setProgress(value);
+            return;
+        }
+        loadingBarAnimator = ValueAnimator.ofInt(current, value);
+        loadingBarAnimator.setDuration(240L);
+        loadingBarAnimator.setInterpolator(new DecelerateInterpolator());
+        loadingBarAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                if (loadingBar != null) {
+                    loadingBar.setProgress((Integer) animation.getAnimatedValue());
+                }
+            }
+        });
+        loadingBarAnimator.start();
+    }
+
     private void showLoading(String title, String sub) {
         loadingVisible = true;
         handler.removeCallbacks(autoHideRunnable);
@@ -1973,14 +2005,39 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             loadingSub.setText(sub);
         }
         if (loadingBar != null) {
-            loadingBar.setProgress(35);
+            setLoadingProgress(35);
         }
         loadFailed = false;
         if (loadingOverlay != null) {
+            boolean appearing = loadingOverlay.getVisibility() != View.VISIBLE;
             loadingOverlay.animate().cancel();
             loadingOverlay.setClickable(false);
             loadingOverlay.setVisibility(View.VISIBLE);
-            loadingOverlay.setAlpha(1f);
+            if (appearing) {
+                // 入场过渡：整层淡入 + 内容轻微上浮放大
+                loadingOverlay.setAlpha(0f);
+                loadingOverlay.animate().alpha(1f).setDuration(220L).start();
+                if (loadingContent != null) {
+                    loadingContent.animate().cancel();
+                    loadingContent.setAlpha(0f);
+                    loadingContent.setScaleX(0.92f);
+                    loadingContent.setScaleY(0.92f);
+                    loadingContent.setTranslationY(dp(14));
+                    loadingContent.animate()
+                            .alpha(1f)
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .translationY(0f)
+                            .setDuration(340L)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                }
+            } else {
+                loadingOverlay.setAlpha(1f);
+            }
+            if (loadingSpinner != null) {
+                loadingSpinner.start();
+            }
         }
     }
 
@@ -1992,15 +2049,33 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         if (loadingOverlay == null) {
             return;
         }
-        loadingOverlay.animate().alpha(0f).setDuration(220).withEndAction(new Runnable() {
+        loadingOverlay.animate().cancel();
+        loadingOverlay.animate().alpha(0f).setDuration(240L).withEndAction(new Runnable() {
             @Override
             public void run() {
                 if (!loadingVisible) {
                     loadingOverlay.setVisibility(View.GONE);
                 }
                 loadingOverlay.setAlpha(1f);
+                if (loadingContent != null) {
+                    loadingContent.setAlpha(1f);
+                    loadingContent.setScaleX(1f);
+                    loadingContent.setScaleY(1f);
+                    loadingContent.setTranslationY(0f);
+                }
             }
         }).start();
+        // 退场过渡：内容轻微放大上移淡出，衔接视频画面
+        if (loadingContent != null) {
+            loadingContent.animate().cancel();
+            loadingContent.animate()
+                    .alpha(0f)
+                    .scaleX(1.08f)
+                    .scaleY(1.08f)
+                    .translationY(-dp(10))
+                    .setDuration(240L)
+                    .start();
+        }
     }
 
     private void showBuffering(boolean show) {

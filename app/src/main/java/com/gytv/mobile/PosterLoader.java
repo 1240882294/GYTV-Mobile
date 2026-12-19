@@ -63,6 +63,49 @@ final class PosterLoader {
         });
     }
 
+    /** 异步取一张海报位图（不复用 ImageView），主线程回调；失败时 bitmap 为 null。 */
+    interface BitmapCallback {
+        void onBitmap(Bitmap bitmap);
+    }
+
+    static void loadBitmap(Context context, final ApiClient client, String url,
+                           final int reqWidth, final int reqHeight, final BitmapCallback callback) {
+        if (callback == null) {
+            return;
+        }
+        final Context app = context.getApplicationContext();
+        final String normalized = PosterStore.normalizeUrl(client, url);
+        if (normalized.length() == 0) {
+            MAIN.post(new Runnable() {
+                @Override
+                public void run() {
+                    callback.onBitmap(null);
+                }
+            });
+            return;
+        }
+        POOL.execute(new Runnable() {
+            @Override
+            public void run() {
+                File file = PosterStore.getCached(app, normalized);
+                if (file == null) {
+                    try {
+                        file = PosterStore.fetch(app, client, normalized);
+                    } catch (Exception e) {
+                        file = null;
+                    }
+                }
+                final Bitmap bitmap = PosterStore.decode(file, reqWidth, reqHeight);
+                MAIN.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        callback.onBitmap(bitmap);
+                    }
+                });
+            }
+        });
+    }
+
     static void prefetch(Context context, ApiClient client, String url) {
         final Context app = context.getApplicationContext();
         final String normalized = PosterStore.normalizeUrl(client, url);

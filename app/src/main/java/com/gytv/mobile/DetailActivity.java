@@ -2,6 +2,7 @@ package com.gytv.mobile;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Outline;
 import android.os.Bundle;
 import android.text.Layout;
@@ -27,8 +28,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 手机端影片详情页 V1.5.8-beta（热门海报 / 搜索结果进入）：
- *  - 顶部：返回 + 片名 + 片源/年份/集数/地区/类型等简要信息
+ * 手机端影片详情页 V1.5.9-beta（热门海报 / 搜索结果进入）：
+ *  - 顶部头图（参考图样式）：模糊海报背景 + 暗化渐变 + 返回 + 竖版小海报 + 片名/年份·类型·时长/金色评分，随整页滚动
  *  - 内容顺序：详细介绍（默认 4 行，可展开全文 / 收起）→ 演员信息（左右滑动圆形头像 + 姓名）
  *    → 继续播放 / 从头播放 / 收藏（读取 /api/playrecords 定位上次观看集数与进度，点击直接进入播放页）
  *    → 上次看到 第 N 集 · 时间 → 选集（每 50 集一组折叠，5 列网格）→ 精彩短评
@@ -57,6 +58,10 @@ public class DetailActivity extends Activity {
 
     private TextView tvTitle;
     private TextView tvMeta;
+    private TextView tvRating;
+    private BlurBackdropView heroBackdrop;
+    private ImageView ivPosterCard;
+    private String lastBackdropUrl = "";
     private TextView tvSummary;
     private TextView tvSummaryToggle;
     private TextView tvStatus;
@@ -115,6 +120,9 @@ public class DetailActivity extends Activity {
 
         tvTitle = (TextView) findViewById(R.id.tv_title);
         tvMeta = (TextView) findViewById(R.id.tv_meta);
+        tvRating = (TextView) findViewById(R.id.tv_rating);
+        heroBackdrop = (BlurBackdropView) findViewById(R.id.hero_backdrop);
+        ivPosterCard = (ImageView) findViewById(R.id.iv_poster_card);
         tvSummary = (TextView) findViewById(R.id.tv_summary);
         tvSummaryToggle = (TextView) findViewById(R.id.tv_summary_toggle);
         tvStatus = (TextView) findViewById(R.id.tv_status);
@@ -134,12 +142,24 @@ public class DetailActivity extends Activity {
         tvTitle.setText(fallbackTitle);
         tvMeta.setText("");
 
-        findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
+        GlyphView btnBack = (GlyphView) findViewById(R.id.btn_back);
+        btnBack.setIcon(GlyphView.ICON_BACK);
+        btnBack.setIconColor(0xFFFFFFFF);
+        btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
             }
         });
+        final float posterRadius = 11f * getResources().getDisplayMetrics().density;
+        ivPosterCard.setClipToOutline(true);
+        ivPosterCard.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), posterRadius);
+            }
+        });
+        renderPosterUi();
         tvSummaryToggle.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -420,11 +440,45 @@ public class DetailActivity extends Activity {
         }
         updateSummaryText(summary);
 
+        renderPosterUi();
         renderCastAvatars();
         renderComments();
         renderMeta();
         refreshWatchUi();
         refreshFavoriteUi();
+    }
+
+    /** 顶部背景海报 + 竖版小海报：优先详情接口 poster，其次节目信息，其次首页传入的海报 */
+    private void renderPosterUi() {
+        String poster = "";
+        if (detailPoster.length() > 0) {
+            poster = detailPoster;
+        } else if (info != null && info.bestPoster().length() > 0) {
+            poster = info.bestPoster();
+        } else if (fallbackPoster.length() > 0) {
+            poster = fallbackPoster;
+        }
+        if (poster.length() == 0) {
+            return;
+        }
+        if (ivPosterCard != null) {
+            PosterLoader.load(this, client, poster, ivPosterCard, dp(220), dp(300));
+        }
+        if (heroBackdrop != null && !poster.equals(lastBackdropUrl)) {
+            lastBackdropUrl = poster;
+            final String requestUrl = poster;
+            PosterLoader.loadBitmap(this, client, requestUrl, dp(140), dp(200), new PosterLoader.BitmapCallback() {
+                @Override
+                public void onBitmap(final Bitmap bitmap) {
+                    if (bitmap == null || isFinishing() || heroBackdrop == null) {
+                        return;
+                    }
+                    if (requestUrl.equals(lastBackdropUrl)) {
+                        heroBackdrop.setBitmap(bitmap);
+                    }
+                }
+            });
+        }
     }
 
     private void updateSummaryText(String text) {
@@ -627,33 +681,42 @@ public class DetailActivity extends Activity {
         }
     }
 
+    /** 顶部信息行（参考图：年份 · 类型 · 时长；评分单列金色展示） */
     private void renderMeta() {
         StringBuilder meta = new StringBuilder();
-        if (detailSourceName.length() > 0) {
-            meta.append("片源：").append(detailSourceName);
-        }
         String year = detailYear.length() > 0 && !"unknown".equals(detailYear) ? detailYear : fallbackYear;
         if (year.length() > 0 && !"unknown".equals(year)) {
-            appendMeta(meta, year);
-        }
-        if (episodes.size() > 0) {
-            appendMeta(meta, "共 " + episodes.size() + " 集");
+            meta.append(year);
         }
         if (info != null) {
-            if (info.rating.length() > 0) {
-                appendMeta(meta, "评分 " + info.rating);
-            }
-            if (!info.countries.isEmpty()) {
-                appendMeta(meta, info.countries.get(0));
-            }
             if (!info.genres.isEmpty()) {
-                appendMeta(meta, info.genres.get(0));
+                StringBuilder genres = new StringBuilder();
+                for (int i = 0; i < info.genres.size() && i < 3; i++) {
+                    if (genres.length() > 0) {
+                        genres.append(" / ");
+                    }
+                    genres.append(info.genres.get(i));
+                }
+                appendMeta(meta, genres.toString());
+            } else if (!info.countries.isEmpty()) {
+                appendMeta(meta, info.countries.get(0));
             }
             if (!info.durations.isEmpty()) {
                 appendMeta(meta, info.durations.get(0));
             }
         }
+        if (meta.length() == 0 && episodes.size() > 0) {
+            appendMeta(meta, "共 " + episodes.size() + " 集");
+        }
         tvMeta.setText(meta.toString());
+        if (tvRating != null) {
+            if (info != null && info.rating.length() > 0) {
+                tvRating.setText("★ " + info.rating);
+                tvRating.setVisibility(View.VISIBLE);
+            } else {
+                tvRating.setVisibility(View.GONE);
+            }
+        }
     }
 
     private static void appendMeta(StringBuilder meta, String value) {
@@ -905,6 +968,7 @@ public class DetailActivity extends Activity {
                             }
                             requestFavoritesIfNeeded();
                             refreshFavoriteUi();
+                            renderPosterUi();
                             renderMeta();
                             refreshWatchUi();
                             if (urls.isEmpty()) {

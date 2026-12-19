@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Outline;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,9 +13,9 @@ import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ImageView;
@@ -59,7 +61,11 @@ public class MainActivity extends Activity {
 
     private GridView gvContent;
     private TextView tvEmpty;
-    private Button[] tabButtons;
+    private TextView[] tabButtons;
+    private TextView tvSectionTitle;
+    private TextView tvSectionCount;
+    private TextView tvSectionTip;
+    private ViewOutlineProvider posterClipProvider;
     private int activeTab = TAB_RECORDS;
     private PosterGridAdapter gridAdapter;
     private final List<GridEntry> gridItems = new ArrayList<GridEntry>();
@@ -87,12 +93,34 @@ public class MainActivity extends Activity {
         tvEmpty = (TextView) findViewById(R.id.tv_empty);
         gridAdapter = new PosterGridAdapter();
         gvContent.setAdapter(gridAdapter);
-        tabButtons = new Button[] {
-                (Button) findViewById(R.id.tab_records),
-                (Button) findViewById(R.id.tab_movies),
-                (Button) findViewById(R.id.tab_tv),
-                (Button) findViewById(R.id.tab_variety),
-                (Button) findViewById(R.id.tab_bangumi)
+        tvSectionTitle = (TextView) findViewById(R.id.tv_section_title);
+        tvSectionCount = (TextView) findViewById(R.id.tv_section_count);
+        tvSectionTip = (TextView) findViewById(R.id.tv_section_tip);
+        tabButtons = new TextView[] {
+                (TextView) findViewById(R.id.tab_records),
+                (TextView) findViewById(R.id.tab_movies),
+                (TextView) findViewById(R.id.tab_tv),
+                (TextView) findViewById(R.id.tab_variety),
+                (TextView) findViewById(R.id.tab_bangumi)
+        };
+        GlyphView brandGlyph = (GlyphView) findViewById(R.id.brand_glyph);
+        brandGlyph.setIcon(GlyphView.ICON_PLAY);
+        brandGlyph.setIconColor(0xFF052A18);
+        GlyphView searchIcon = (GlyphView) findViewById(R.id.iv_search_icon);
+        searchIcon.setIcon(GlyphView.ICON_SEARCH);
+        searchIcon.setIconColor(0xFF8FA3B6);
+        GlyphView settingsBtn = (GlyphView) findViewById(R.id.btn_settings);
+        settingsBtn.setIcon(GlyphView.ICON_GEAR);
+        settingsBtn.setIconColor(0xFFE5EDF5);
+        GlyphView usersBtn = (GlyphView) findViewById(R.id.btn_users);
+        usersBtn.setIcon(GlyphView.ICON_USER);
+        usersBtn.setIconColor(0xFFE5EDF5);
+        final float posterRadius = 13f * getResources().getDisplayMetrics().density;
+        posterClipProvider = new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), posterRadius);
+            }
         };
         for (int i = 0; i < tabButtons.length; i++) {
             final int index = i;
@@ -322,6 +350,8 @@ public class MainActivity extends Activity {
         String title = "";
         String meta = "";
         String poster = "";
+        String rate = "";
+        int progress = -1;
         WatchRecord record;
         HomeRepository.Item item;
     }
@@ -334,14 +364,15 @@ public class MainActivity extends Activity {
         for (int i = 0; i < tabButtons.length; i++) {
             boolean selected = i == index;
             tabButtons[i].setBackgroundResource(selected ? R.drawable.tab_selected_bg : R.drawable.tab_bg);
-            tabButtons[i].setTextColor(selected ? 0xFFFFFFFF : 0xFFD7E1EC);
+            tabButtons[i].setTextColor(selected ? 0xFF052E1A : 0xFFC7D2DE);
+            tabButtons[i].setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
         }
         if (index != TAB_RECORDS && homePage == null && !loadingHome) {
             loadHome(true);
         }
         renderActiveTab();
-        final Button selected = tabButtons[index];
-        selected.animate().scaleX(1.08f).scaleY(1.08f).setDuration(110).withEndAction(new Runnable() {
+        final TextView selected = tabButtons[index];
+        selected.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110).withEndAction(new Runnable() {
             @Override
             public void run() {
                 selected.animate().scaleX(1f).scaleY(1f).setDuration(140).start();
@@ -365,8 +396,9 @@ public class MainActivity extends Activity {
                 if (r.totalEpisodes > 1) {
                     meta.append(" / 共 ").append(r.totalEpisodes).append(" 集");
                 }
+                int percent = -1;
                 if (r.totalTime > 0) {
-                    int percent = (int) Math.min(100, r.playTime * 100 / Math.max(1, r.totalTime));
+                    percent = (int) Math.min(100, r.playTime * 100 / Math.max(1, r.totalTime));
                     meta.append(" · ").append(percent).append("%");
                 }
                 if (r.sourceName != null && r.sourceName.length() > 0) {
@@ -375,6 +407,7 @@ public class MainActivity extends Activity {
                 entry.meta = meta.toString();
                 entry.poster = r.cover;
                 entry.record = r;
+                entry.progress = percent;
                 gridItems.add(entry);
             }
             showEmpty(gridItems.isEmpty(), getString(R.string.tip_no_records));
@@ -408,6 +441,7 @@ public class MainActivity extends Activity {
                     }
                     entry.meta = meta.toString();
                     entry.poster = item.bestPoster();
+                    entry.rate = item.rate == null ? "" : item.rate;
                     entry.item = item;
                     gridItems.add(entry);
                 }
@@ -415,7 +449,51 @@ public class MainActivity extends Activity {
             String tip = (homePage == null && loadingHome) ? "正在加载…" : "暂无数据";
             showEmpty(gridItems.isEmpty(), tip);
         }
+        updateSectionHeader();
         gridAdapter.notifyDataSetChanged();
+    }
+
+    /** 栏目标题行：栏目名 + 数量徽标 + 右侧提示语 */
+    private void updateSectionHeader() {
+        String title;
+        String tip;
+        switch (activeTab) {
+            case TAB_MOVIES:
+                title = getString(R.string.title_hot_movies);
+                tip = "高分佳片 · 每日更新";
+                break;
+            case TAB_TV:
+                title = getString(R.string.title_hot_tv);
+                tip = "热播好剧 · 一次看爽";
+                break;
+            case TAB_VARIETY:
+                title = getString(R.string.title_hot_variety);
+                tip = "下饭综艺 · 实时热播";
+                break;
+            case TAB_BANGUMI:
+                title = getString(R.string.title_bangumi);
+                tip = "新番速递 · 追番不迷路";
+                break;
+            default:
+                title = getString(R.string.title_recent_play);
+                tip = "接着上次继续看";
+                break;
+        }
+        if (tvSectionTitle != null) {
+            tvSectionTitle.setText(title);
+        }
+        if (tvSectionTip != null) {
+            tvSectionTip.setText(tip);
+        }
+        if (tvSectionCount != null) {
+            int count = gridItems.size();
+            if (count > 0) {
+                tvSectionCount.setText(count + (activeTab == TAB_RECORDS ? " 条" : " 部"));
+                tvSectionCount.setVisibility(View.VISIBLE);
+            } else {
+                tvSectionCount.setVisibility(View.GONE);
+            }
+        }
     }
 
     private void showEmpty(boolean empty, String text) {
@@ -456,7 +534,34 @@ public class MainActivity extends Activity {
             ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
             tvTitle.setText(entry.title);
             tvMeta.setText(entry.meta);
-            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, dp(104), dp(144));
+            View posterBox = card.findViewById(R.id.poster_box);
+            if (posterClipProvider != null) {
+                posterBox.setClipToOutline(true);
+                posterBox.setOutlineProvider(posterClipProvider);
+            }
+            TextView tvRate = (TextView) card.findViewById(R.id.tv_poster_rate);
+            if (entry.rate != null && entry.rate.length() > 0) {
+                tvRate.setText("★ " + entry.rate);
+                tvRate.setVisibility(View.VISIBLE);
+            } else {
+                tvRate.setVisibility(View.GONE);
+            }
+            View progressTrack = card.findViewById(R.id.poster_progress_track);
+            View progressFill = card.findViewById(R.id.poster_progress_fill);
+            View progressRest = card.findViewById(R.id.poster_progress_rest);
+            if (entry.progress >= 0) {
+                progressTrack.setVisibility(View.VISIBLE);
+                int percent = Math.max(0, Math.min(100, entry.progress));
+                LinearLayout.LayoutParams fillLp = (LinearLayout.LayoutParams) progressFill.getLayoutParams();
+                fillLp.weight = percent;
+                progressFill.setLayoutParams(fillLp);
+                LinearLayout.LayoutParams restLp = (LinearLayout.LayoutParams) progressRest.getLayoutParams();
+                restLp.weight = 100 - percent;
+                progressRest.setLayoutParams(restLp);
+            } else {
+                progressTrack.setVisibility(View.GONE);
+            }
+            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, dp(108), dp(150));
             UiAnim.pressScale(card);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override
