@@ -4,6 +4,22 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > **命名规范（防远端推送 / 安装包混淆）**：手机端应用名 `GYTV-V`，版本号、tag、安装包一律以 **V** 开头（如 `V1.3.2`、tag `V1.3.2`、`gytv-mobile-V1.3.2.apk`）；TV 端一律以 **T** 开头（如 `T1.3.1`、`gytv-tv-T1.3.1.apk`）。服务端 OTA 解析兼容 `V`/`T` 前缀。
 
+## ⬇️ 下载安装包（Android 手机端）
+
+> 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
+>
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.3.4.apk`（94,567 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.4/gytv-mobile-V1.3.4.apk)
+>
+> 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
+
+| 版本 | 安装包 |
+| --- | --- |
+| **V1.3.4（最新）** | [gytv-mobile-V1.3.4.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.4/gytv-mobile-V1.3.4.apk) |
+| V1.3.3 | [gytv-mobile-V1.3.3.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.3/gytv-mobile-V1.3.3.apk) |
+| V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
+
+> TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
 ## 版本 V1.3.4（状态栏适配 + 独立设置界面）
 
 - **修复状态栏遮挡顶栏与功能按键点击不到**：`targetSdk 35` 在 Android 15 上强制 edge-to-edge，根布局内容绘制到状态栏下方；新增 `UiInsets` 统一监听 `WindowInsets`，按系统栏 + 刘海安全区给根布局追加内边距（顶栏下移状态栏高度、底部避开导航条），首页顶栏的搜索框 / 设置 / 用户以及顶部分类按键全部可正常显示与点击；`MainActivity`、`SearchActivity`、`DetailActivity`、`SettingsActivity` 均接入。
