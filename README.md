@@ -2,6 +2,15 @@
 
 GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离：独立仓库、独立版本线、独立包名（`com.gytv.mobile`）、独立签名密钥、零共享代码、零共享依赖。
 
+> **命名规范（防远端推送 / 安装包混淆）**：手机端应用名 `GYTV-V`，版本号、tag、安装包一律以 **V** 开头（如 `V1.3.2`、tag `V1.3.2`、`gytv-mobile-V1.3.2.apk`）；TV 端一律以 **T** 开头（如 `T1.3.1`、`gytv-tv-T1.3.1.apk`）。服务端 OTA 解析兼容 `V`/`T` 前缀。
+
+## 版本 V1.3.2（手机端命名规范：V 前缀版本线）
+
+- **版本号 / 应用名以 V 开头**：`versionName` 由 `1.3.1` 调整为 `V1.3.2`（`versionCode 6`，tag `V1.3.2`），应用名改为 `GYTV-V`，安装包命名为 `gytv-mobile-V1.3.2.apk`；版本提示文案去掉额外的 `v` 前缀，直接显示 `V1.3.2`。
+- **构建工作流**：仅响应 `V*` tag 发布 Release，资产名取 tag 原值（`gytv-mobile-V1.3.2.apk`），发布前继续校验固定签名证书 `CN=GYTV Mobile`。
+- **与 TV 端完全独立**：TV 端在 `GYTV-TV` 仓库单独维护 T 开头版本线（当前 `T1.3.1`），两端版本号、tag、安装包、签名密钥互不共用；哪个端有问题只改哪个端。
+- 其余功能与 v1.3.1 一致；手机端固定签名密钥沿用 `CN=GYTV Mobile`，已装 v1.3.1 的用户可直接覆盖升级至 V1.3.2（签名一致）。
+
 ## 版本 v1.3.1（仅修复手机端：固定发布签名，解决 OTA「签名不一致」）
 
 - **问题原因**：此前 release 构建使用 `signingConfigs.debug`，GitHub Actions 每次构建都会生成一把新的临时调试密钥，导致每个版本的签名证书都不同，覆盖安装 / OTA 升级时系统提示「更新包与已安装应用的签名不一致」。
@@ -54,29 +63,31 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 | 位置 | 当前值 |
 | --- | --- |
-| `app/build.gradle` → `versionName` | `1.3.1` |
-| `app/build.gradle` → `versionCode` | `5` |
-| Git tag | `v1.3.1` |
+| 应用名 | `GYTV-V` |
+| `app/build.gradle` → `versionName` | `V1.3.2` |
+| `app/build.gradle` → `versionCode` | `6` |
+| Git tag | `V1.3.2` |
+| 安装包命名 | `gytv-mobile-V1.3.2.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
-TV 端在 `GYTV-TV` 仓库独立维护自己的 `versionName` / `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
+TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
 
 ## 云端构建环境
 
 `.github/workflows/build.yml` 在 GitHub Actions 的 Ubuntu runner 上自动准备：JDK 17 + Android SDK（platform 35 / build-tools 35.0.0）+ Gradle 8.9，产出 `app-release.apk`：
 
 - push 到 `main` / `pull_request`：仅构建并上传 artifact
-- push tag `v*`（例如 `v1.3.1`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-<version>.apk`
+- push tag `V*`（例如 `V1.3.2`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-V<version>.apk`
 - 发布签名：工作流从 Secrets 解码固定发布密钥库后签名，并校验发布包证书为 `CN=GYTV Mobile`；未配置密钥的临时构建会回退调试签名（不会用于 tag 发布）
 
-发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag v1.3.1 && git push origin v1.3.1`（手机端版本号只由手机端自己递增）。
+发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag V1.3.2 && git push origin V1.3.2`（手机端版本号只由手机端自己递增）。
 
 ## 与服务端对接
 
 - 服务端仓库：`1240882294/GYTV`（API 参考见 `docs/API.md`，OTA 见 `docs/OTA.md`，播放链路见 `docs/PLAYBACK.md`）
 - 登录：`POST /api/login`（`{username,password}`），保存 `Set-Cookie: auth=...`，后续请求带 `Cookie: auth=<value>`
 - 搜索/详情追加 `adfilter=server` 强制走服务端去广告代理
-- 版本检查只认 `platform=mobile`；手机端安装包只发布在本仓库 Release 中，资产名 `gytv-mobile-<version>.apk`
+- 版本检查只认 `platform=mobile`；手机端安装包只发布在本仓库 Release 中，资产名 `gytv-mobile-V<version>.apk`
 
 ## 本地构建
 

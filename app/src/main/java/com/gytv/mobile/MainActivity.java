@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * GYTV Android 手机 客户端 v1.3.1（固定发布签名，独立版本线）
+ * GYTV Android 手机 客户端 V1.3.2（V 前缀版本线 / 固定发布签名）
  *  - 首页：最近观看 + 热门电影 / 热门剧集 / 热门综艺 / 新番放送（/api/home），顶栏仅保留 设置/用户 + 醒目搜索按钮
  *  - 登录页固定服务器 https://tv.jypp.top:6433，仅需输入用户名和密码
  *  - 右上角：设置（版本/服务器/账号/海报缓存/缓冲模式、清理缓存、切换账号、检查更新）与用户管理（点击切换 / 长按删除 / 添加）
@@ -403,7 +403,7 @@ public class MainActivity extends Activity {
 
     private void showSettingsDialog() {
         final String bufferLabel = MobileSettings.bufferModeLabel(MobileSettings.bufferMode(this));
-        String details = "版本：v" + ApiClient.versionName(this)
+        String details = "版本：" + ApiClient.versionName(this)
                 + "\n服务器：" + client.getBaseUrl()
                 + "\n账号：" + (client.getSavedUsername().length() > 0 ? client.getSavedUsername() : "未登录")
                 + "\n海报缓存：" + cacheSummary()
@@ -783,7 +783,7 @@ public class MainActivity extends Activity {
                         } else if (interactive) {
                             Toast.makeText(MainActivity.this,
                                     latestVersion.length() == 0 ? "服务器上还没有手机端安装包"
-                                            : "当前已是最新版本 v" + latestVersion,
+                                            : "当前已是最新版本 " + latestVersion,
                                     Toast.LENGTH_LONG).show();
                         }
                     }
