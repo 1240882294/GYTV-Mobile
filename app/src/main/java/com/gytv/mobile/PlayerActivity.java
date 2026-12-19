@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.net.TrafficStats;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -39,7 +40,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 手机端 V1.5.0 播放页（横屏沉浸，Web 播放界面看齐 + 手势）：
+ * 手机端 V1.5.1 播放页（横屏沉浸，Web 播放界面看齐 + 手势）：
  *  - UI 对齐 Web 端播放器：进入加载动画（Logo/圆环/进度条/「准备就绪，即将开始播放…」）、
  *    顶部标题 + 「播放中：线路 · 清晰度 · 速度 · 首片耗时」、底部玻璃拟态 dock（进度条 + 播放/暂停/上一集/下一集/音量/时间/倍速/选集/线路/设置）、
  *    左侧锁屏、缓冲提示「视频加载中…」、底部上滑面板（选集分组网格 / 换源 / 播放设置）。
@@ -52,6 +53,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     private static final long MIN_WATCH_MS = 15000L;
     private static final long COMMIT_INTERVAL_MS = 15000L;
     private static final long AUTO_HIDE_MS = 3500L;
+    private static final long NET_SPEED_INTERVAL_MS = 900L;
 
     private static final int PANEL_NONE = 0;
     private static final int PANEL_EPISODES = 1;
@@ -93,6 +95,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     private TextView tvTitle;
     private TextView tvMeta;
     private TextView tvTime;
+    private TextView tvNetSpeed;
     private TextView btnSpeed;
     private TextView btnEpisodes;
     private TextView btnSource;
@@ -154,6 +157,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
 
     // UI 状态
     private boolean controlsVisible = false;
+    private long lastNetRxBytes = -1L;
+    private long lastNetTimeMs = 0L;
     private boolean locked = false;
     private int panelMode = PANEL_NONE;
     private boolean scrubbing = false;
@@ -251,6 +256,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         public void run() {
             handler.postDelayed(this, 500L);
             try {
+                updateNetSpeed();
                 if (player == null || !prepared) {
                     return;
                 }
@@ -341,6 +347,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         tvTitle = (TextView) findViewById(R.id.tv_title);
         tvMeta = (TextView) findViewById(R.id.tv_meta);
         tvTime = (TextView) findViewById(R.id.tv_time);
+        tvNetSpeed = (TextView) findViewById(R.id.tv_net_speed);
         btnBack = (GlyphView) findViewById(R.id.btn_back);
         btnLock = (GlyphView) findViewById(R.id.btn_lock);
         btnPlay = (GlyphView) findViewById(R.id.btn_play);
@@ -1681,6 +1688,61 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         return String.format(Locale.ROOT, "%02d:%02d", m, s);
     }
 
+    // ==================== 实时网速（右上角常显纯文字） ====================
+
+    private void updateNetSpeed() {
+        if (tvNetSpeed == null) {
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        long rx = currentRxBytes();
+        if (lastNetRxBytes < 0 || lastNetTimeMs == 0 || now < lastNetTimeMs) {
+            lastNetRxBytes = rx;
+            lastNetTimeMs = now;
+            return;
+        }
+        long dt = now - lastNetTimeMs;
+        if (dt < NET_SPEED_INTERVAL_MS) {
+            return;
+        }
+        long delta = rx - lastNetRxBytes;
+        if (delta < 0) {
+            delta = 0;
+        }
+        double bps = delta * 1000.0 / (double) dt;
+        tvNetSpeed.setText(formatNetSpeed(bps));
+        lastNetRxBytes = rx;
+        lastNetTimeMs = now;
+    }
+
+    private static long currentRxBytes() {
+        long rx = TrafficStats.UNSUPPORTED;
+        try {
+            rx = TrafficStats.getUidRxBytes(android.os.Process.myUid());
+        } catch (Throwable ignored) {
+        }
+        if (rx == TrafficStats.UNSUPPORTED || rx < 0) {
+            try {
+                rx = TrafficStats.getTotalRxBytes();
+            } catch (Throwable ignored) {
+            }
+        }
+        return rx < 0 ? 0 : rx;
+    }
+
+    private static String formatNetSpeed(double bytesPerSec) {
+        if (bytesPerSec >= 1024.0 * 1024.0) {
+            return String.format(Locale.ROOT, "%.2fMB/s", bytesPerSec / (1024.0 * 1024.0));
+        }
+        if (bytesPerSec >= 1024.0) {
+            return String.format(Locale.ROOT, "%.0fKB/s", bytesPerSec / 1024.0);
+        }
+        if (bytesPerSec >= 100.0) {
+            return String.format(Locale.ROOT, "%.1fKB/s", bytesPerSec / 1024.0);
+        }
+        return "0KB/s";
+    }
+
     // ==================== 手势 ====================
 
     private final class GestureListener implements View.OnTouchListener {
@@ -1935,6 +1997,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         } catch (Exception ignored) {
         }
         pausedByLifecycle = false;
+        lastNetTimeMs = 0L;
         updateVolumeButton();
     }
 
