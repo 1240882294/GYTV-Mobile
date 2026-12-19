@@ -63,16 +63,16 @@ final class MobileSettings {
         return "默认";
     }
 
-    /** 探测超时：默认 6s / 增强约 1.5 倍 / 强力约 2 倍 */
+    /** 探测超时：压缩起播等待，默认 3.5s / 增强 4.5s / 强力 5.5s（并发探测，整体截止） */
     static int probeTimeoutMs(Context context) {
         String mode = bufferMode(context);
         if (BUFFER_ENHANCED.equals(mode)) {
-            return 7500;
+            return 4500;
         }
         if (BUFFER_MAX.equals(mode)) {
-            return 9000;
+            return 5500;
         }
-        return 6000;
+        return 3500;
     }
 
     /** 播放失败后切到下一线路前的等待时间：默认 400ms / 增强 700ms / 强力 1200ms */

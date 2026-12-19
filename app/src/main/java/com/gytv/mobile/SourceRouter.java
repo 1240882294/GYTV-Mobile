@@ -2,6 +2,7 @@ package com.gytv.mobile;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -12,22 +13,28 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 原生端「从云端记录起步 + 择优线路」实现：
- *   1. /api/detail 取当前源剧集地址；
- *   2. /api/search 聚合其它源，筛选同标题同年份的候选；
- *   3. 并发调用 /api/playback/probe 获取 证据等级/启动耗时/速度/延迟；
+ * 原生端「从云端记录起步 + 择优线路」实现（V1.5.3 提速版）：
+ *   1. /api/detail 取当前源剧集地址，同时并行发起 /api/search 聚合其它源；
+ *   2. 并发调用 /api/playback/probe 获取 证据等级/启动耗时/速度/延迟；
+ *   3. 探测采用「整体截止时间 + 早停」：已有可播线路后再收集约 0.7s 即结束，
+ *      超时线路立即取消并保留原地址兜底，不再逐条累加等待；
  *   4. 按服务端同款规则排序（src/lib/player/source-ranking.ts），返回最佳线路与候选列表。
  */
 final class SourceRouter {
 
     private static final int MAX_ROUTES = 6;
-    private static final int PROBE_TIMEOUT_MS = 6000; // 旧版调用默认值；实际由 MobileSettings 按缓冲模式传入
+    private static final int PROBE_TIMEOUT_MS = 3500; // 旧版默认值；实际由 MobileSettings 按缓冲模式传入
+    private static final long SEARCH_WAIT_MS = 3000L; // 并行搜索最多等待时间，超时则放弃其它源直接用当前源
+    private static final long PROBE_SLACK_MS = 1500L; // 探测 HTTP 超时 / 整体截止的额外余量
+    private static final long PROBE_GRACE_MS = 700L;  // 已有可播线路后再等待其它线路返回的时间
 
     static final class Route {
         String source;
@@ -46,6 +53,10 @@ final class SourceRouter {
         boolean savedSource;
 
         String label() {
+            return label(true);
+        }
+
+        String label(boolean withStatus) {
             StringBuilder sb = new StringBuilder();
             sb.append(sourceName == null || sourceName.length() == 0 ? source : sourceName);
             if (quality != null && quality.length() > 0 && !"未知".equals(quality)) {
@@ -57,10 +68,12 @@ final class SourceRouter {
             if (startupTimeMs > 0) {
                 sb.append(" · 首片").append(startupTimeMs).append("ms");
             }
-            if (hasError || "failed".equals(status)) {
-                sb.append(" · 不可用");
-            } else if (savedSource) {
-                sb.append(" · 上次观看源");
+            if (withStatus) {
+                if (hasError || "failed".equals(status)) {
+                    sb.append(" · 不可用");
+                } else if (savedSource) {
+                    sb.append(" · 上次观看源");
+                }
             }
             return sb.toString();
         }
@@ -145,11 +158,25 @@ final class SourceRouter {
             @Override
             public void run() {
                 final Result result = new Result();
+                ExecutorService searchPool = null;
                 try {
                     postProgress(main, callback, "读取剧集信息…");
-                    JSONObject detail = client.getJson(
-                            "/api/detail?source=" + ApiClient.enc(source)
-                                    + "&id=" + ApiClient.enc(id) + "&adfilter=server");
+                    final String keyword = pickKeyword(searchTitle, fallbackTitle);
+                    Future<JSONObject> searchFuture = null;
+                    if (keyword.length() > 0) {
+                        searchPool = Executors.newSingleThreadExecutor();
+                        final String searchPath = "/api/search?q=" + ApiClient.enc(keyword)
+                                + "&adfilter=server";
+                        searchFuture = searchPool.submit(new Callable<JSONObject>() {
+                            @Override
+                            public JSONObject call() throws Exception {
+                                return client.getJson(searchPath, (int) SEARCH_WAIT_MS + 500);
+                            }
+                        });
+                    }
+
+                    JSONObject detail = client.getJson("/api/detail?source=" + ApiClient.enc(source)
+                            + "&id=" + ApiClient.enc(id) + "&adfilter=server");
                     result.title = detail.optString("title", fallbackTitle == null ? "" : fallbackTitle);
                     result.year = detail.optString("year", fallbackYear == null ? "" : fallbackYear);
                     result.cover = detail.optString("poster", "");
@@ -168,19 +195,38 @@ final class SourceRouter {
                     saved.id = id;
                     saved.episodeUrl = episodes.optString(target - 1, "");
                     saved.savedSource = true;
+                    saved.playbackUrl = saved.episodeUrl;
                     result.routes.add(saved);
 
                     postProgress(main, callback, "聚合其它片源…");
                     try {
-                        List<Route> extra = searchCandidates(client, result.title, result.year, target, source);
-                        for (Route r : extra) {
-                            if (result.routes.size() >= MAX_ROUTES) {
-                                break;
+                        JSONObject search = null;
+                        if (searchFuture != null) {
+                            try {
+                                search = searchFuture.get(SEARCH_WAIT_MS, TimeUnit.MILLISECONDS);
+                            } catch (Exception ignored) {
+                                // 搜索超时/失败：直接使用当前源，避免拖慢起播
                             }
-                            result.routes.add(r);
+                        } else if (result.title != null && result.title.trim().length() > 0) {
+                            search = client.getJson("/api/search?q=" + ApiClient.enc(result.title.trim())
+                                    + "&adfilter=server", (int) SEARCH_WAIT_MS + 500);
+                        }
+                        if (search != null) {
+                            List<Route> extra = parseCandidates(search, result.title, keyword,
+                                    result.year, target, source);
+                            for (Route r : extra) {
+                                if (result.routes.size() >= MAX_ROUTES) {
+                                    break;
+                                }
+                                result.routes.add(r);
+                            }
                         }
                     } catch (Exception ignored) {
                         // 聚合失败时仍使用云端记录的原播放源
+                    } finally {
+                        if (searchFuture != null) {
+                            searchFuture.cancel(true);
+                        }
                     }
 
                     postProgress(main, callback, "测速择优（" + result.routes.size() + " 条线路）…");
@@ -192,34 +238,63 @@ final class SourceRouter {
                             return compareRoutes(a, b);
                         }
                     });
-                    if (!result.routes.isEmpty()) {
-                        result.best = result.routes.get(0);
-                        if (result.best.playbackUrl == null || result.best.playbackUrl.length() == 0) {
-                            result.best.playbackUrl = result.best.episodeUrl;
+                    Route best = null;
+                    for (Route r : result.routes) {
+                        if (!r.hasError && !"failed".equals(r.status)) {
+                            best = r;
+                            break;
                         }
                     }
+                    if (best == null) {
+                        for (Route r : result.routes) {
+                            if (r.savedSource) {
+                                best = r;
+                                break;
+                            }
+                        }
+                    }
+                    if (best == null && !result.routes.isEmpty()) {
+                        best = result.routes.get(0);
+                    }
+                    if (best != null && (best.playbackUrl == null || best.playbackUrl.length() == 0)) {
+                        best.playbackUrl = best.episodeUrl;
+                    }
+                    result.best = best;
                 } catch (Exception e) {
                     result.error = e.getMessage() == null ? "加载失败" : e.getMessage();
+                } finally {
+                    if (searchPool != null) {
+                        searchPool.shutdownNow();
+                    }
                 }
                 postDone(main, callback, result);
             }
         }).start();
     }
 
-    private static List<Route> searchCandidates(ApiClient client, String title, String year,
-                                                int targetEpisode, String savedSource) throws Exception {
+    private static String pickKeyword(String searchTitle, String fallbackTitle) {
+        if (searchTitle != null && searchTitle.trim().length() > 0) {
+            return searchTitle.trim();
+        }
+        if (fallbackTitle != null && fallbackTitle.trim().length() > 0) {
+            return fallbackTitle.trim();
+        }
+        return "";
+    }
+
+    private static List<Route> parseCandidates(JSONObject search, String title, String altTitle,
+                                               String year, int targetEpisode, String savedSource) {
         List<Route> list = new ArrayList<Route>();
-        String query = title == null ? "" : title.trim();
-        if (query.length() == 0) {
+        if (search == null) {
             return list;
         }
-        JSONObject search = client.getJson("/api/search?q=" + ApiClient.enc(query) + "&adfilter=server");
         JSONArray results = search.optJSONArray("results");
         if (results == null) {
             return list;
         }
-        String normTitle = WatchRecord.normalizeTitle(title);
-        String normYear = WatchRecord.normalizeYear(year);
+        String normTitle = WatchRecord.normalizeTitle(title == null ? "" : title);
+        String normAlt = WatchRecord.normalizeTitle(altTitle == null ? "" : altTitle);
+        String normYear = WatchRecord.normalizeYear(year == null ? "" : year);
         Set<String> seenSources = new HashSet<String>();
         seenSources.add(savedSource);
         for (int i = 0; i < results.length() && list.size() < MAX_ROUTES - 1; i++) {
@@ -236,9 +311,8 @@ final class SourceRouter {
             if (normResultTitle.length() == 0) {
                 continue;
             }
-            boolean titleMatch = normResultTitle.equals(normTitle)
-                    || normResultTitle.contains(normTitle)
-                    || normTitle.contains(normResultTitle);
+            boolean titleMatch = titleCompatible(normResultTitle, normTitle)
+                    || (normAlt.length() > 0 && titleCompatible(normResultTitle, normAlt));
             if (!titleMatch) {
                 continue;
             }
@@ -259,27 +333,69 @@ final class SourceRouter {
             route.sourceName = item.optString("source_name", rSource);
             route.id = item.optString("id", "");
             route.episodeUrl = url;
+            route.playbackUrl = url;
             seenSources.add(rSource);
             list.add(route);
         }
         return list;
     }
 
+    private static boolean titleCompatible(String a, String b) {
+        if (a.length() == 0 || b.length() == 0) {
+            return false;
+        }
+        return a.equals(b) || a.contains(b) || b.contains(a);
+    }
+
     private static void probeAll(final ApiClient client, final List<Route> routes,
                                  final int probeTimeoutMs) {
-        ExecutorService pool = Executors.newFixedThreadPool(Math.min(3, Math.max(1, routes.size())));
-        List<Future<?>> futures = new ArrayList<Future<?>>();
-        for (final Route route : routes) {
-            futures.add(pool.submit(new Runnable() {
-                @Override
-                public void run() {
-                    probeOne(client, route, probeTimeoutMs);
-                }
-            }));
+        if (routes.isEmpty()) {
+            return;
         }
-        for (Future<?> f : futures) {
+        for (Route r : routes) {
+            if (r.playbackUrl == null || r.playbackUrl.length() == 0) {
+                r.playbackUrl = r.episodeUrl;
+            }
+        }
+        int threads = Math.min(3, routes.size());
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        ExecutorCompletionService<Route> ecs = new ExecutorCompletionService<Route>(pool);
+        for (final Route route : routes) {
+            ecs.submit(new Callable<Route>() {
+                @Override
+                public Route call() {
+                    probeOne(client, route, probeTimeoutMs);
+                    return route;
+                }
+            });
+        }
+        long deadline = SystemClock.elapsedRealtime() + probeTimeoutMs + PROBE_SLACK_MS;
+        long graceDeadline = 0L;
+        int remaining = routes.size();
+        while (remaining > 0) {
+            long now = SystemClock.elapsedRealtime();
+            long limit = (graceDeadline > 0 && graceDeadline < deadline) ? graceDeadline : deadline;
+            long wait = limit - now;
+            if (wait <= 0) {
+                break;
+            }
+            Future<Route> f;
             try {
-                f.get(probeTimeoutMs + 6000L, TimeUnit.MILLISECONDS);
+                f = ecs.poll(wait, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            if (f == null) {
+                break;
+            }
+            remaining--;
+            try {
+                Route done = f.get();
+                if (done != null && graceDeadline == 0L && tier(done) <= 1) {
+                    // 已有可播放线路：其余线路最多再等 PROBE_GRACE_MS，避免被慢线路拖住
+                    graceDeadline = SystemClock.elapsedRealtime() + PROBE_GRACE_MS;
+                }
             } catch (Exception ignored) {
             }
         }
@@ -291,7 +407,8 @@ final class SourceRouter {
             JSONObject p = client.getJson(
                     "/api/playback/probe?url=" + ApiClient.enc(route.episodeUrl)
                             + "&source=" + ApiClient.enc(route.source)
-                            + "&timeoutMs=" + probeTimeoutMs);
+                            + "&timeoutMs=" + probeTimeoutMs,
+                    probeTimeoutMs + (int) PROBE_SLACK_MS);
             String playback = p.optString("playbackUrl", "");
             if (playback.length() == 0) {
                 playback = p.optString("resolvedUrl", "");
@@ -313,7 +430,9 @@ final class SourceRouter {
             route.hasError = true;
             route.status = "failed";
             route.failureKind = "network";
-            route.playbackUrl = route.episodeUrl;
+            if (route.playbackUrl == null || route.playbackUrl.length() == 0) {
+                route.playbackUrl = route.episodeUrl;
+            }
         }
     }
 

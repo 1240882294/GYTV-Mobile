@@ -80,9 +80,9 @@ final class ApiClient {
     static String versionName(Context context) {
         try {
             PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            return info.versionName == null ? "V1.5.2" : info.versionName;
+            return info.versionName == null ? "V1.5.3" : info.versionName;
         } catch (Exception e) {
-            return "V1.5.2";
+            return "V1.5.3";
         }
     }
 
@@ -141,7 +141,11 @@ final class ApiClient {
     }
 
     JSONObject getJson(String path) throws Exception {
-        ApiResponse r = request("GET", path, null, 15000);
+        return getJson(path, 15000);
+    }
+
+    JSONObject getJson(String path, int timeoutMs) throws Exception {
+        ApiResponse r = request("GET", path, null, Math.max(1000, timeoutMs));
         if (r.code == 401) {
             throw new ApiException(401, "登录已过期，请重新登录");
         }

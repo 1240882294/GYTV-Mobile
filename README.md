@@ -2,19 +2,19 @@
 
 GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离：独立仓库、独立版本线、独立包名（`com.gytv.mobile`）、独立签名密钥、零共享代码、零共享依赖。
 
-> **命名与版本线规范（防远端推送 / 安装包混淆）**：手机端应用名 `GYTV-V`，版本线固定为 **`V1.x.y`**，版本号、tag、安装包一律以 **V** 开头（如 `V1.5.2`、tag `V1.5.2`、`gytv-mobile-V1.5.2.apk`）；TV 端版本线为 **`T2.x.y`**（自 `T2.0.0` 起，如 `gytv-tv-T2.1.0.apk`）。**两端数字段不重叠**（手机 `1.x` / TV `2.x`），服务端 OTA 强制只认本端前缀 `V*`/`T*`，资产必须精确为 `gytv-mobile-<tag>.apk` / `gytv-tv-<tag>.apk`，历史 `v1.x` 旧调试签名 Release 不参与 OTA。
+> **命名与版本线规范（防远端推送 / 安装包混淆）**：手机端应用名 `GYTV-V`，版本线固定为 **`V1.x.y`**，版本号、tag、安装包一律以 **V** 开头（如 `V1.5.3`、tag `V1.5.3`、`gytv-mobile-V1.5.3.apk`）；TV 端版本线为 **`T2.x.y`**（自 `T2.0.0` 起，如 `gytv-tv-T2.1.0.apk`）。**两端数字段不重叠**（手机 `1.x` / TV `2.x`），服务端 OTA 强制只认本端前缀 `V*`/`T*`，资产必须精确为 `gytv-mobile-<tag>.apk` / `gytv-tv-<tag>.apk`，历史 `v1.x` 旧调试签名 Release 不参与 OTA。
 
 ## ⬇️ 下载安装包（Android 手机端）
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.2.apk`（127,444 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.2/gytv-mobile-V1.5.2.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.3.apk`](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.3/gytv-mobile-V1.5.3.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.2（最新）** | [gytv-mobile-V1.5.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.2/gytv-mobile-V1.5.2.apk) |\n| V1.5.1 | [gytv-mobile-V1.5.1.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.1/gytv-mobile-V1.5.1.apk) |
+| **V1.5.3（最新）** | [gytv-mobile-V1.5.3.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.3/gytv-mobile-V1.5.3.apk) |\n| V1.5.2 | [gytv-mobile-V1.5.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.2/gytv-mobile-V1.5.2.apk) |\n| V1.5.1 | [gytv-mobile-V1.5.1.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.1/gytv-mobile-V1.5.1.apk) |
 | V1.5.0 | [gytv-mobile-V1.5.0.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.0/gytv-mobile-V1.5.0.apk) |
 | V1.4.0 | [gytv-mobile-V1.4.0.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.4.0/gytv-mobile-V1.4.0.apk) |
 | V1.3.5 | [gytv-mobile-V1.3.5.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.5/gytv-mobile-V1.3.5.apk) |
@@ -23,6 +23,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.3（锁屏按钮回到左侧垂直居中 + 起播流程提速）
+
+- **锁屏按钮位置**：`activity_player.xml` 中 `btn_lock` 改为 `layout_gravity="left|center_vertical"`、`layout_marginLeft="12dp"`（左侧垂直居中，即用户截图绿圈位置），不再位于屏幕顶部中央。
+- **起播流程提速**：
+  - `SourceRouter`：`/api/detail` 与 `/api/search` 改为**并行**发起（搜索最多等待 3 秒，超时直接使用当前源，不再阻塞起播）；候选解析兼容搜索词与详情标题双重匹配；
+  - 线路探测 `probeAll` 改为**并发 + 整体截止时间**（`probeTimeoutMs + 1.5s`），并加入**早停**：一旦已有可播线路，其余线路最多再等 0.7 秒即结束，超时任务立即取消；
+  - 每条线路预置原地址兜底 `playbackUrl = episodeUrl`；最佳线路选择改为「未失败线路 → 上次观看源 → 第一条」，保证超时也能起播；
+  - 探测超时从 6s / 7.5s / 9s 压缩为 **3.5s / 4.5s / 5.5s**（默认 / 增强 / 强力模式），`ApiClient.getJson` 新增带超时参数的重载；
+  - `PlayerActivity`：`prepareAsync` 增加 **10 秒**起播超时（备用线路 6 秒），超时或播放报错自动释放并切换下一条线路（`failoverSeq` 防重复切换）；全部线路不可用时退出加载遮罩并显示「所有线路均不可用 · 点击屏幕重试」，点击屏幕即可重新加载线路；加载失败遮罩支持点击重试；播放状态文案不再对已起播的回退线路显示「不可用」。
+- 版本号升至 `V1.5.3`（`versionCode 14`，tag `V1.5.3`，安装包 `gytv-mobile-V1.5.3.apk`）。仅手机端升级，TV 端 `GYTV-TV` 保持 `T2.2.0` 未改动，服务端保持 `v2.3.4`。
 
 ## 版本 V1.5.2（锁屏按钮移至屏幕水平居中 + 设置页精简账号入口）
 
@@ -146,10 +157,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.5.2`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionName` | `V1.5.3`（手机端固定 `V1.x.y`） |
 | `app/build.gradle` → `versionCode` | `11` |
-| Git tag | `V1.5.2` |
-| 安装包命名 | `gytv-mobile-V1.5.2.apk` |
+| Git tag | `V1.5.3` |
+| 安装包命名 | `gytv-mobile-V1.5.3.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
@@ -159,10 +170,10 @@ TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `version
 `.github/workflows/build.yml` 在 GitHub Actions 的 Ubuntu runner 上自动准备：JDK 17 + Android SDK（platform 35 / build-tools 35.0.0）+ Gradle 8.9，产出 `app-release.apk`：
 
 - push 到 `main` / `pull_request`：仅构建并上传 artifact
-- push tag `V*`（例如 `V1.5.2`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-V<version>.apk`
+- push tag `V*`（例如 `V1.5.3`）：构建后自动创建 GitHub Release，并上传资产 `gytv-mobile-V<version>.apk`
 - 发布签名：工作流从 Secrets 解码固定发布密钥库后签名，并校验发布包证书为 `CN=GYTV Mobile`；未配置密钥的临时构建会回退调试签名（不会用于 tag 发布）
 
-发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag V1.5.2 && git push origin V1.5.2`（手机端版本号只由手机端自己递增）。
+发布步骤：修改 `app/build.gradle` 的 `versionName`/`versionCode` → 提交 → `git tag V1.5.3 && git push origin V1.5.3`（手机端版本号只由手机端自己递增）。
 
 ## 与服务端对接
 

@@ -97,13 +97,13 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 锁屏按钮：水平居中、顶部偏下，向右移避开横屏时屏幕左侧的挖孔摄像头 -->
+    <!-- 锁屏按钮：左侧垂直居中（用户指定位置），避开顶部/左侧上方的挖孔区域 -->
     <com.gytv.mobile.GlyphView
         android:id="@+id/btn_lock"
         android:layout_width="42dp"
         android:layout_height="42dp"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="74dp"
+        android:layout_gravity="left|center_vertical"
+        android:layout_marginLeft="12dp"
         android:background="@drawable/player_lock_bg"
         android:clickable="true"
         android:focusable="true"
