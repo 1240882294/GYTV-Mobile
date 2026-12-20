@@ -8,13 +8,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.7.apk`（136,263 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.7/gytv-mobile-V1.5.7.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.12.apk`（172,433 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.7（最新）** | [gytv-mobile-V1.5.7.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.7/gytv-mobile-V1.5.7.apk) | 设置页移除「服务器地址」显示；播放页锁屏图标继续向右移（marginLeft 24dp→48dp）；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.12（最新）** | [gytv-mobile-V1.5.12.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk) | 正式版：首页海报卡片内缩留边不被圆角裁切 + 详情页改版（模糊海报头图/折叠简介/圆头像演员/金色继续播放/收藏/分段选集 8 列/上次看到定位）+ 播放页新加载动画 + 横滑 HUD 实时进度条 + 账号管理弹窗重做 + 设置退出按钮去红；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.7 | [gytv-mobile-V1.5.7.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.7/gytv-mobile-V1.5.7.apk) | 设置页移除「服务器地址」显示；播放页锁屏图标继续向右移（marginLeft 24dp→48dp）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.6 | [gytv-mobile-V1.5.6.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.6/gytv-mobile-V1.5.6.apk) | 线路面板「搜索所有源并测速」按钮移到右侧；横滑手势实时显示并跟随底部进度条 |
 | V1.5.5 | [gytv-mobile-V1.5.5.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.5/gytv-mobile-V1.5.5.apk) | 播放画面按原视频比例完整显示（letterbox / pillarbox），不拉伸不裁切 |
 | V1.5.4 | [gytv-mobile-V1.5.4.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.4/gytv-mobile-V1.5.4.apk) |
@@ -29,6 +30,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.12（正式版：海报卡片防裁切 + 详情页/播放页/账号弹窗全面改版）
+
+- **本轮修复（海报不再被圆角卡片裁切）**：
+  - 首页海报卡片（`item_poster.xml` + `MainActivity`）根布局增加 6dp 内缩留边，圆角 14dp 裁剪只作用于卡片背景与留边区域，海报四边四角均完整显示在圆角以内；海报区高度改按「卡片内宽 - 12dp」的 2:3 计算（`fitCenter`），不再因容器比例差异被裁切或拉伸；
+  - 详情页小海报框改为 84×126dp（2:3）并使用 `fitCenter`（原 `centerCrop` 会裁掉 2:3 海报上下边缘）；搜索结果海报改为 60×90dp + `fitCenter`。
+- **本版还包含 V1.5.8-beta ~ V1.5.12-beta 全部测试版改动**：详情页改版（模糊海报头图 + 小海报 + 金色评分 + 4 行折叠简介「展开全文」+ 横向圆头像演员 + 金色继续播放/从头播放/收藏 + 上次看到第 N 集自动定位 + 分段选集标签 8 列网格 + 评论卡片）、播放页 dock 子菜单高度减半、播放页加载动画重做（圆环旋转/绿色进度条/过渡动画，去除 GYTV 方块）、主界面美化（品牌 Logo + 胶囊搜索框 + 圆形按钮 + 胶囊分区 Tab + 栏目标题行 + 6 列/3 列卡片网格 + 评分徽章 + 底部观看进度条）、线路气泡面板防裁切、横滑快进/快退 HUD 实时进度条（`hudShowing` 保持可见 + 168×5dp 绿色进度条随目标时间更新）、账号管理/切换深色弹窗重做、设置页退出登录按钮去红。
+- **版本与发布**：`V1.5.12`（`versionCode 24`，tag `V1.5.12`，正式版已推送 GitHub；安装包 `gytv-mobile-V1.5.12.apk` 172,433 字节 / SHA256 `4edddc5b9b674b624b3936ef6a83e13be11808b0f588aaf0be83295872684c0c`，固定发布签名 `CN=GYTV Mobile`）。`V1.5.7` 回滚快照保留于 `/workspace/rollback/V1.5.7-official/`，新版回滚快照见 `/workspace/rollback/V1.5.12-official/`。
 
 ## 版本 V1.5.7（设置页移除服务器地址 + 播放页锁图标继续右移）
 
@@ -201,10 +210,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.5.7`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionName` | `V1.5.12`（手机端固定 `V1.x.y`） |
 | `app/build.gradle` → `versionCode` | `18` |
-| Git tag | `V1.5.7` |
-| 安装包命名 | `gytv-mobile-V1.5.7.apk` |
+| Git tag | `V1.5.12` |
+| 安装包命名 | `gytv-mobile-V1.5.12.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
