@@ -8,13 +8,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.15.apk`（177,447 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.15/gytv-mobile-V1.5.15.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.16.apk`（177,787 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.16/gytv-mobile-V1.5.16.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.15（最新）** | [gytv-mobile-V1.5.15.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.15/gytv-mobile-V1.5.15.apk) | 首页「最近播放」长按海报弹出确认框删除观看记录（`DELETE /api/playrecords?key=`，成功即时移除并刷新网格计数）；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.16（最新）** | [gytv-mobile-V1.5.16.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.16/gytv-mobile-V1.5.16.apk) | 最近播放海报优先从服务端持久化地址加载（解析 `cover_server`，`/api/playrecords/poster` 服务端已保存海报直接命中，失败自动回退原始 `cover`）；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.15 | [gytv-mobile-V1.5.15.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.15/gytv-mobile-V1.5.15.apk) | 首页「最近播放」长按海报弹出确认框删除观看记录（`DELETE /api/playrecords?key=`，成功即时移除并刷新网格计数）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.14 | [gytv-mobile-V1.5.14.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.14/gytv-mobile-V1.5.14.apk) | 修复首次搜索总提示“搜索失败”、第二次才能搜到：`/api/search` 聚合请求超时 15s→45s + 超时/5xx 自动重试一次 + 请求序号防串结果 + 明确错误提示；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.13 | [gytv-mobile-V1.5.13.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.13/gytv-mobile-V1.5.13.apk) | 搜索页新增与 Web 一致的「聚合」开关（默认开启：相关性过滤 + 同名同年按标题/年份/类型分组 + 播放源列表/集数统计，点击聚合卡片按片名+年份优选播放源；关闭查看全部原始片源），搜索结果均展示海报；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.12 | [gytv-mobile-V1.5.12.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk) | 正式版：首页海报卡片内缩留边不被圆角裁切 + 详情页改版（模糊海报头图/折叠简介/圆头像演员/金色继续播放/收藏/分段选集 8 列/上次看到定位）+ 播放页新加载动画 + 横滑 HUD 实时进度条 + 账号管理弹窗重做 + 设置退出按钮去红；固定发布签名 `CN=GYTV Mobile` |
@@ -33,6 +34,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.16（最近播放海报优先从服务端持久化地址加载）
+
+- **需求**：换新设备后首次进入首页「最近播放」时，海报需要逐张向原图床/图片代理回源，加载时间特别长；要求把各用户观看记录海报保存到服务端，新设备直接从服务端获取。
+- **客户端实现**：
+  - `WatchRecord` 解析 `/api/playrecords` 新增的 `cover_server` 字段并新增 `preferredCover()`：优先返回服务端海报地址 `/api/playrecords/poster?key=<key>&v=<cover版本>`，服务端未返回时回退原 `cover`（兼容旧服务端）；
+  - 最近播放网格渲染与 `prefetchRecordPosters` 后台预取改用 `preferredCover()`；
+  - `PosterLoader.load` 新增 `fallbackUrl` 重载：服务端海报请求失败/为空时自动回退加载原始 `cover`，本地 `PosterStore` 磁盘 LRU 缓存策略不变。
+- **配合服务端（v2.3.5）**：`/api/playrecords` 保存记录时异步抓取海报落盘、读取列表时后台回填历史记录海报，新增 `GET /api/playrecords/poster` 直接返回服务端已保存图片（按用户鉴权，默认持久化目录 `.cache/playrecord-posters`）；删除记录同步清理对应海报文件。
+- **实测**（Android 5.1.1 模拟器 + 本地 mock，清空 App 本地海报缓存模拟新设备，mock 令原始 `/poster/` 延迟 6 秒）：手机端启动后仅请求 `/api/playrecords/poster?...`（1 秒内返回，原图床 `/poster/` 请求 0 次），3 张海报正常显示；将服务端海报接口模拟为 404 后，客户端自动回退请求原始 `/poster/` 且 3 张海报仍正常显示。真实 Next 服务端 v2.3.5 联调通过：POST 记录后海报落盘并命中、GET 列表带 `cover_server`、未登录 401、DELETE 后文件清理且海报接口返回 404。
+- **版本与发布**：`V1.5.16`（`versionCode 28`，tag `V1.5.16`，安装包 `gytv-mobile-V1.5.16.apk` 177,787 字节 / SHA256 `cde4cfe6d644e2b7d634d27328e9397f003d05ff72b5412951c56f5ed715ea02`，固定发布签名 `CN=GYTV Mobile`），已推送 GitHub Actions 发布 Release 供 OTA；发布前回滚标签 `rollback-V1.5.15-official`，新版回滚快照见 `/workspace/rollback/V1.5.16-official/`。
 
 ## 版本 V1.5.15（最近播放长按海报弹出确认框删除观看记录）
 
@@ -246,10 +258,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.5.15`（手机端固定 `V1.x.y`） |
-| `app/build.gradle` → `versionCode` | `27` |
-| Git tag | `V1.5.15` |
-| 安装包命名 | `gytv-mobile-V1.5.15.apk` |
+| `app/build.gradle` → `versionName` | `V1.5.16`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionCode` | `28` |
+| Git tag | `V1.5.16` |
+| 安装包命名 | `gytv-mobile-V1.5.16.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
