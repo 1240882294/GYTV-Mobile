@@ -8,13 +8,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.13.apk`（175,421 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.13/gytv-mobile-V1.5.13.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.14.apk`（176,104 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.14/gytv-mobile-V1.5.14.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.13（最新）** | [gytv-mobile-V1.5.13.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.13/gytv-mobile-V1.5.13.apk) | 搜索页新增与 Web 一致的「聚合」开关（默认开启：相关性过滤 + 同名同年按标题/年份/类型分组 + 播放源列表/集数统计，点击聚合卡片按片名+年份优选播放源；关闭查看全部原始片源），搜索结果均展示海报；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.14（最新）** | [gytv-mobile-V1.5.14.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.14/gytv-mobile-V1.5.14.apk) | 修复首次搜索总提示“搜索失败”、第二次才能搜到：`/api/search` 聚合请求超时 15s→45s + 超时/5xx 自动重试一次 + 请求序号防串结果 + 明确错误提示；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.13 | [gytv-mobile-V1.5.13.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.13/gytv-mobile-V1.5.13.apk) | 搜索页新增与 Web 一致的「聚合」开关（默认开启：相关性过滤 + 同名同年按标题/年份/类型分组 + 播放源列表/集数统计，点击聚合卡片按片名+年份优选播放源；关闭查看全部原始片源），搜索结果均展示海报；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.12 | [gytv-mobile-V1.5.12.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk) | 正式版：首页海报卡片内缩留边不被圆角裁切 + 详情页改版（模糊海报头图/折叠简介/圆头像演员/金色继续播放/收藏/分段选集 8 列/上次看到定位）+ 播放页新加载动画 + 横滑 HUD 实时进度条 + 账号管理弹窗重做 + 设置退出按钮去红；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.7 | [gytv-mobile-V1.5.7.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.7/gytv-mobile-V1.5.7.apk) | 设置页移除「服务器地址」显示；播放页锁屏图标继续向右移（marginLeft 24dp→48dp）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.6 | [gytv-mobile-V1.5.6.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.6/gytv-mobile-V1.5.6.apk) | 线路面板「搜索所有源并测速」按钮移到右侧；横滑手势实时显示并跟随底部进度条 |
@@ -31,6 +32,18 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.14（修复首次搜索总提示“搜索失败”，第二次才能搜到）
+
+- **问题现象**：手机端与 TV 端搜索页第 1 次搜索都会显示“搜索失败”，再次搜索才能返回结果。
+- **原因**：`/api/search` 需要服务端并发聚合全部可用片源，首次冷请求遇到慢源时经常超过 15 秒；搜索页复用普通接口 15 秒读超时且没有重试，第 1 次请求在客户端超时被当作失败，而服务端/CDN 缓存完成后第 2 次很快返回，表现为“第一次失败、第二次成功”。
+- **修复**：
+  - 搜索页 `/api/search` 单独使用 45 秒超时；详情页 `resolveByTitle` 按片名搜索同步改为 45 秒；
+  - 超时/网络异常/5xx/408/429 自动重试一次（30 秒超时、间隔 600ms），重试时状态栏提示“首次搜索响应较慢，正在自动重试…”；401/403/404 不重试；
+  - 增加请求序号 `searchSeq`，多次点击或重试时丢弃过期响应，避免旧结果覆盖新结果；
+  - 超时、登录过期给出明确提示（“服务器聚合片源超时，请检查网络后重试”/“登录已过期，请重新登录”）。
+- **实测**（Android 5.1.1 模拟器 + 本地 mock，`santi` → 三体）：mock 令首次 `/api/search` 延迟 18 秒（超过旧 15 秒超时）时，手机端第 1 次点击搜索直接成功显示 3 组聚合结果；mock 令首次返回 HTTP 500 时，TV 端自动重试并成功显示结果。
+- **版本与发布**：`V1.5.14`（`versionCode 26`，tag `V1.5.14`，安装包 `gytv-mobile-V1.5.14.apk` 176,104 字节 / SHA256 `da1741ef81b2fe795cd68e61166fb0bfd666cc40630954a1d7b8c2f448aaa7b6`，固定发布签名 `CN=GYTV Mobile`），已推送 GitHub Actions 发布 Release 供 OTA；发布前回滚点 `/workspace/rollback/V1.5.13-official/`，新版回滚快照见 `/workspace/rollback/V1.5.14-official/`。
 
 ## 版本 V1.5.13（搜索页新增与 Web 端一致的聚合按钮 + 搜索结果海报）
 
@@ -222,10 +235,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.5.12`（手机端固定 `V1.x.y`） |
-| `app/build.gradle` → `versionCode` | `18` |
-| Git tag | `V1.5.12` |
-| 安装包命名 | `gytv-mobile-V1.5.12.apk` |
+| `app/build.gradle` → `versionName` | `V1.5.14`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionCode` | `26` |
+| Git tag | `V1.5.14` |
+| 安装包命名 | `gytv-mobile-V1.5.14.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
