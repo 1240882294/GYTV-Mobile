@@ -8,13 +8,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.17.apk`（180,563 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.17/gytv-mobile-V1.5.17.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.18.apk`（180,987 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.17（最新）** | [gytv-mobile-V1.5.17.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.17/gytv-mobile-V1.5.17.apk) | 公共/用户分层本地海报固化 + 首页公共数据本地快照，修复切换账号后栏目切换海报不刷新（公共海报落公共目录全账号共用，最近播放海报按用户隔离目录固化，内存位图缓存 + 会话代次防串号）；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.18（最新）** | [gytv-mobile-V1.5.18.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk) | 修复从热门电影/热门剧集海报进入详情页卡死、闪退及显示大段原始 JSON「乱码」：JSON 响应上限 2MB→16MB、超限不再静默截断而抛简短错误；解析异常不再携带原始响应体，错误提示统一清洗并限制显示行数；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.17 | [gytv-mobile-V1.5.17.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.17/gytv-mobile-V1.5.17.apk) | 公共/用户分层本地海报固化 + 首页公共数据本地快照，修复切换账号后栏目切换海报不刷新（公共海报落公共目录全账号共用，最近播放海报按用户隔离目录固化，内存位图缓存 + 会话代次防串号）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.16 | [gytv-mobile-V1.5.16.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.16/gytv-mobile-V1.5.16.apk) | 最近播放海报优先从服务端持久化地址加载（解析 `cover_server`，`/api/playrecords/poster` 服务端已保存海报直接命中，失败自动回退原始 `cover`）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.15 | [gytv-mobile-V1.5.15.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.15/gytv-mobile-V1.5.15.apk) | 首页「最近播放」长按海报弹出确认框删除观看记录（`DELETE /api/playrecords?key=`，成功即时移除并刷新网格计数）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.14 | [gytv-mobile-V1.5.14.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.14/gytv-mobile-V1.5.14.apk) | 修复首次搜索总提示“搜索失败”、第二次才能搜到：`/api/search` 聚合请求超时 15s→45s + 超时/5xx 自动重试一次 + 请求序号防串结果 + 明确错误提示；固定发布签名 `CN=GYTV Mobile` |
@@ -35,6 +36,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.18（修复海报进入详情页卡死/闪退/原始 JSON 乱码）
+
+- **问题现象**：在热门电影、热门剧集等栏目从海报进入详情页后，页面卡死、闪退并出现大段“乱码”；重新打开应用再次进入仍复现，且重进后海报加载很慢。
+- **根因**：部分源站详情接口的剧集地址列表很大，`/api/detail` 响应超过 2MB；`ApiClient.readText` 上限为 2MB 且超限时只 `break` 静默截断，截断后的 JSON 触发 Android `JSONException`，其 `getMessage()` 会附带整段原始响应体；`DetailActivity` 将异常原文直接 `setText` 到 `tvStatus`，巨大 `TextView` 导致布局卡死/内存溢出闪退，界面显示的即截断的原始 JSON。
+- **实现**：
+  - `ApiClient`：新增 `MAX_JSON_BYTES = 16MB` 与 `readTextStrict`（超过上限抛简短 `ApiException(413, "服务器返回数据过大")`，不再静默截断）；`getJson`/`postJson`/`deleteJson` 统一经 `parseJsonObject` 解析，解析失败只抛「服务器返回数据格式异常」；新增 `describeError` 去除换行并限制 120 字符；
+  - `DetailActivity`：`/api/detail` 请求超时提升至 30 秒；`postStatus` 增加 `cleanStatus`（单行、最多 160 字符）；详情页 `tv_status` 布局增加 `maxLines=4` + `ellipsize=end`；
+  - 详情、搜索、播放、登录、收藏/删除、首页/记录加载、线路发现等界面错误提示统一改用 `ApiClient.describeError`，彻底避免原始响应体/异常堆栈直接上屏。
+- **实测**（Android 5.1.1 模拟器 + 本地 mock，详情响应 >2MB）：从热门电影海报进入详情正常显示标题、海报、简介、演员与播放按钮，无原始 JSON、无卡死无闪退；返回与再次进入正常。
+- **版本与发布**：`V1.5.18`（`versionCode 30`，tag `V1.5.18`，安装包 `gytv-mobile-V1.5.18.apk` 180,987 字节 / SHA256 `7de170313fa20d863c8a39063cc3e4898df7de8a4893ac2ee938a3abbea12061`，固定发布签名 `CN=GYTV Mobile`），已推送 GitHub Actions 发布 Release 供 OTA（main 构建 `50585835269`、tag 发布 `50585837463` 均 success）；发布前回滚标签 `rollback-V1.5.17-official`，新版回滚快照见 `/workspace/rollback/V1.5.18-official/`。
 
 ## 版本 V1.5.17（公共/用户分层本地海报固化 + 首页公共数据快照，修复切换账号后栏目切换海报不刷新）
 
@@ -272,10 +284,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.5.17`（手机端固定 `V1.x.y`） |
-| `app/build.gradle` → `versionCode` | `29` |
-| Git tag | `V1.5.17` |
-| 安装包命名 | `gytv-mobile-V1.5.17.apk` |
+| `app/build.gradle` → `versionName` | `V1.5.18`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionCode` | `30` |
+| Git tag | `V1.5.18` |
+| 安装包命名 | `gytv-mobile-V1.5.18.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
