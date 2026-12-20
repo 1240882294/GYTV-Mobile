@@ -941,7 +941,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                     try {
                         m.start();
                     } catch (Exception e) {
-                        tvMeta.setText("起播失败：" + e.getMessage());
+                        tvMeta.setText("起播失败：" + ApiClient.describeError(e, "未知错误"));
                         showBuffering(false);
                         return;
                     }
@@ -1030,7 +1030,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             handler.removeCallbacks(prepareTimeoutRunnable);
             handler.postDelayed(prepareTimeoutRunnable, initial ? PREPARE_TIMEOUT_MS : PREPARE_RETRY_TIMEOUT_MS);
         } catch (Exception e) {
-            tvMeta.setText("播放初始化失败：" + (e.getMessage() == null ? "未知错误" : e.getMessage()));
+            tvMeta.setText("播放初始化失败：" + ApiClient.describeError(e, "未知错误"));
             releasePlayer();
             postFailover(MobileSettings.failoverDelayMs(this));
         }

@@ -268,7 +268,7 @@ final class SourceRouter {
                     }
                     result.best = best;
                 } catch (Exception e) {
-                    result.error = e.getMessage() == null ? "加载失败" : e.getMessage();
+                    result.error = ApiClient.describeError(e, "加载失败");
                 } finally {
                     if (searchPool != null) {
                         searchPool.shutdownNow();
@@ -400,7 +400,7 @@ final class SourceRouter {
                     }
                     result.best = best;
                 } catch (Exception e) {
-                    result.error = e.getMessage() == null ? "搜索测速失败" : e.getMessage();
+                    result.error = ApiClient.describeError(e, "搜索测速失败");
                 }
                 postDone(main, callback, result);
             }

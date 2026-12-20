@@ -662,8 +662,7 @@ public class SearchActivity extends Activity {
         if (e instanceof ApiClient.ApiException && ((ApiClient.ApiException) e).code == 401) {
             return "登录已过期，请重新登录";
         }
-        String msg = e.getMessage();
-        return msg == null || msg.length() == 0 ? "网络错误" : msg;
+        return ApiClient.describeError(e, "网络错误");
     }
 
     private void runSearch() {

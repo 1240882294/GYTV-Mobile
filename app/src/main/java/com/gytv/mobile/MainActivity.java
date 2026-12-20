@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            tvSetupMessage.setText("登录失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()));
+                            tvSetupMessage.setText("登录失败：" + ApiClient.describeError(e, "网络错误"));
                         }
                     });
                 }
@@ -360,7 +360,7 @@ public class MainActivity extends Activity {
                             loadingRecords = false;
                             handleAuthExpired(e);
                             if (!silent) {
-                                Toast.makeText(MainActivity.this, "加载观看记录失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this, "加载观看记录失败：" + ApiClient.describeError(e, "网络错误"), Toast.LENGTH_SHORT).show();
                             }
                         }
                     });
@@ -721,7 +721,7 @@ public class MainActivity extends Activity {
                                 renderActiveTab();
                             }
                             if (!silent) {
-                                Toast.makeText(MainActivity.this, "加载首页热门失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this, "加载首页热门失败：" + ApiClient.describeError(e, "网络错误"), Toast.LENGTH_SHORT).show();
                             }
                         }
                     });
@@ -858,7 +858,7 @@ public class MainActivity extends Activity {
                         public void run() {
                             handleAuthExpired(e);
                             Toast.makeText(MainActivity.this,
-                                    "删除失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()),
+                                    "删除失败：" + ApiClient.describeError(e, "网络错误"),
                                     Toast.LENGTH_SHORT).show();
                         }
                     });
