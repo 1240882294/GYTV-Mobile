@@ -8,14 +8,15 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.20.apk`（192,882 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.20/gytv-mobile-V1.5.20.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.21.apk`（196,108 字节，本地构建待发布）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ✅ 发布状态：V1.5.20（含 V1.5.19 海报优化与本地运行日志）已推送 main / tag `V1.5.20`，GitHub Actions 构建并发布 Release（main 运行 `50591922384`、tag 运行 `50591922457` 均 success；Release 非草稿、非预发布）；安装包 192,882 字节 / SHA256 `e517f2a1ce211a4ea6fa76c179ffdef4c841ac7b0e19f7bcb0481a55350c71a6`，固定发布签名 `CN=GYTV Mobile`。V1.5.19 未单独发布，改动随 V1.5.20 交付；回滚标签 `rollback-V1.5.19-official` / `rollback-V1.5.18-official` 已推送。
+> 🟡 发布状态：V1.5.21 本地正式签名构建与 Android 5.1.1 模拟器端到端实测已通过；安装包 196,108 字节 / SHA256 `297507e672a7623fea18708aa8fae322cdeadf1214345f5ce403547a1158afe3`，固定发布签名 `CN=GYTV Mobile`（versionCode 33 / versionName V1.5.21）；本地 tag `V1.5.21`、回滚标签 `rollback-V1.5.20-official` 已创建，GitHub Actions 构建与 Release 发布待重新提供写入权限 PAT 后执行。线上最新仍为 V1.5.20（192,882 字节 / SHA256 `e517f2a1ce211a4ea6fa76c179ffdef4c841ac7b0e19f7bcb0481a55350c71a6`）。
 
 | 版本 | 安装包 |
 | --- | --- |
+| **V1.5.21（本地构建，待发布）** | [gytv-mobile-V1.5.21.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk) | 起播流水线化（detail 返回即探测当前源、搜索并行）；沿用上次线路可用提前结束、不可用自动等待其它候选并回退；已知线路全失败自动补搜其它片源；补齐失败路径日志；主界面配置变化不重建防重复请求；固定发布签名 `CN=GYTV Mobile` |
 | **V1.5.20（线上最新）** | [gytv-mobile-V1.5.20.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.20/gytv-mobile-V1.5.20.apk) | 自动下一集/选集沿用当前线路 + 最近播放/继续播放优先沿用上次线路；含 V1.5.19 冷启动/首次切账号主界面海报黑屏优化与本地运行日志；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.18 | [gytv-mobile-V1.5.18.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk) | 修复从热门电影/热门剧集海报进入详情页卡死、闪退及显示大段原始 JSON「乱码」：JSON 响应上限 2MB→16MB、超限不再静默截断而抛简短错误；解析异常不再携带原始响应体，错误提示统一清洗并限制显示行数；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.17 | [gytv-mobile-V1.5.17.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.17/gytv-mobile-V1.5.17.apk) | 公共/用户分层本地海报固化 + 首页公共数据本地快照，修复切换账号后栏目切换海报不刷新（公共海报落公共目录全账号共用，最近播放海报按用户隔离目录固化，内存位图缓存 + 会话代次防串号）；固定发布签名 `CN=GYTV Mobile` |
@@ -39,6 +40,23 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.21（起播流水线化：detail 返回即探测当前源 + 沿用线路不可用自动回退 + 全线路失败自动补搜其它片源；本地构建完成，GitHub 待发布）
+
+- **问题现象**（V1.5.20 真实运行日志，Android 16）：打开最近播放后起播慢 6.7~8.6s（detail ~1s → `/api/search` 3.5s 超时 → `/api/playback/probe` 5s 超时串行叠加）；修改线路参数后若沿用上一条线路无法起播，会直接提示所有线路不可用/报错；从播放页返回主界面时 `MainActivity` 连续两次 `onCreate` + `onResume`，首页/记录/更新接口与海报预热重复请求；`prepareTimeoutRunnable / onError / tryNextRoute / showPlaybackError / 重试` 等失败路径无日志无法排查。
+- **实现**：
+  - `SourceRouter.find`（流水线）：`/api/search?...&budgetMs=2500` 与 `/api/detail` 并行，detail 返回立即探测当前源（日志「detail就绪 第N集 立即探测当前源 source=… 并行搜索=true」）；搜索返回后新候选追加到同一完成队列并发探测；沿用上次线路探测可用立即提前结束等待（「沿用上次线路可用 … 提前结束等待」），不可用继续等待其它候选并按测速择优回退（「上次线路不可用 … 继续等待其它候选」）；探测 HTTP 超时 = 线路预算 + 800ms，取消后静默被中断探测的失败日志；`searchAllAndProbe` 同步带 `budgetMs`；
+  - `PlayerActivity`：`startPlayback` 改为首帧渲染确认后才 `rememberRoute`（错误线路不再污染本机记忆）；起播超时 / `onError` / `onPrepared start` 异常 / 初始化异常统一走 `tryNextRoute` 切备用线路；已知线路全部失败时每集自动补搜一次其它片源（`autoFallbackSearch` → `searchAllAndProbe`），有新可用线路则切换起播，否则提示「所有线路均不可用」；补齐「起播超时 / 播放失败 onError / 起播失败(onPrepared start) / 切换备用线路 / 自动补搜 / 自动补搜无结果 / 所有线路均不可用 / 点击重试 / 首帧渲染 / 加载线路失败」日志；
+  - `MainActivity`：清单增加 `configChanges`（orientation/screenSize/keyboardHidden/screenLayout/smallestScreenSize/uiMode/density/fontScale）防止旋转或从播放页返回时重建，新增 `onDestroy finishing=… changingConfigurations=…` 日志；
+  - 配套服务端 v2.3.7：`/api/search` 默认 3s 总预算（到点返回 partial + 完整 60s / partial 8s 聚合缓存），`/api/playback/probe` 整体预算到点返回 `status=partial` 不判死线路。
+- **实测**（Android 5.1.1 模拟器 + 本地 mock，账号 alice，正式签名 V1.5.21 包）：
+  - 搜索挂起 8s：打开《三体》第 2 集沿用上次线路 alpha，detail 151ms、探测 119ms，「沿用上次线路可用 … 提前结束等待」→ 起播约 0.7s；搜索 3.5s 超时发生在起播之后，不再阻塞起播；
+  - 沿用线路探测失败（`gamma_probe_fail`）：「上次线路不可用 -> gamma … 继续等待其它候选」→ 并行搜索新增 5 候选、6 源并发探测 446ms → 按测速择优 mock 起播；
+  - 沿用线路视频 404：起播超时后「切换备用线路 -> alpha/Alpha源」→「首帧渲染 第2集 source=alpha 已确认线路并记住」；
+  - 全部线路失败（`all_fail`）：依次尝试 6 条线路后「已知线路均已尝试，自动补搜其它片源」仅触发一次、「自动补搜后仍无未尝试的可用线路」→「所有线路均不可用」提示，点击屏幕重试记录「点击重试」；不再循环补搜；
+  - 全部探测挂起 12s（`probe_hang`）：客户端按探测预算（HTTP 4.3s）超时后兜底起播，整体约 4.8s 不再等满 12s；
+  - 旋转与播放返回主界面：`MainActivity onCreate` 仅 1 次、返回后 `onResume` 1 次，无重建、无重复首页/记录请求；正常早停无 `InterruptedIOException` 噪音日志；自动下一集第 3 集继续沿用 mock 线路。
+- **版本与发布**：`V1.5.21`（`versionCode 33`，tag `V1.5.21`，提交 `07b758b`）本地正式签名构建完成（`apksigner` 校验 `CN=GYTV Mobile`，`aapt` 校验包名 `com.gytv.mobile`、versionCode 33、versionName `V1.5.21`、minSdk 21 / targetSdk 35），安装包 `gytv-mobile-V1.5.21.apk` 196,108 字节 / SHA256 `297507e672a7623fea18708aa8fae322cdeadf1214345f5ce403547a1158afe3`；快照 `/workspace/rollback/V1.5.21-official/`，回滚标签 `rollback-V1.5.20-official`、`rollback-V1.5.19-official`、`rollback-V1.5.18-official`；GitHub 推送 / Actions 构建 / Release 发布待重新提供写入权限 PAT 后完成。
 
 ## 版本 V1.5.20（自动下一集/选集沿用当前线路 + 最近播放优先沿用上次线路；含 V1.5.19 海报优化与本地运行日志，已发布 GitHub Release）
 
