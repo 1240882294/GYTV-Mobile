@@ -198,17 +198,11 @@
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
-            <!-- 最下面：退出登录 -->
-            <Button
+            <!-- 最下面：退出登录（与上方功能模块按钮同款配色，不使用红色高亮） -->
+            <TextView
                 android:id="@+id/btn_logout"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/btn_danger_bg"
-                android:text="@string/action_logout"
-                android:textAllCaps="false"
-                android:textColor="#FCA5A5"
-                android:textSize="15sp" />
+                style="@style/SettingsAction"
+                android:text="@string/action_logout" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
