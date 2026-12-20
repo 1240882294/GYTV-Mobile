@@ -8,13 +8,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.12.apk`（172,433 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.13.apk`（175,421 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.13/gytv-mobile-V1.5.13.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.12（最新）** | [gytv-mobile-V1.5.12.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk) | 正式版：首页海报卡片内缩留边不被圆角裁切 + 详情页改版（模糊海报头图/折叠简介/圆头像演员/金色继续播放/收藏/分段选集 8 列/上次看到定位）+ 播放页新加载动画 + 横滑 HUD 实时进度条 + 账号管理弹窗重做 + 设置退出按钮去红；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.13（最新）** | [gytv-mobile-V1.5.13.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.13/gytv-mobile-V1.5.13.apk) | 搜索页新增与 Web 一致的「聚合」开关（默认开启：相关性过滤 + 同名同年按标题/年份/类型分组 + 播放源列表/集数统计，点击聚合卡片按片名+年份优选播放源；关闭查看全部原始片源），搜索结果均展示海报；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.12 | [gytv-mobile-V1.5.12.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk) | 正式版：首页海报卡片内缩留边不被圆角裁切 + 详情页改版（模糊海报头图/折叠简介/圆头像演员/金色继续播放/收藏/分段选集 8 列/上次看到定位）+ 播放页新加载动画 + 横滑 HUD 实时进度条 + 账号管理弹窗重做 + 设置退出按钮去红；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.7 | [gytv-mobile-V1.5.7.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.7/gytv-mobile-V1.5.7.apk) | 设置页移除「服务器地址」显示；播放页锁屏图标继续向右移（marginLeft 24dp→48dp）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.6 | [gytv-mobile-V1.5.6.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.6/gytv-mobile-V1.5.6.apk) | 线路面板「搜索所有源并测速」按钮移到右侧；横滑手势实时显示并跟随底部进度条 |
 | V1.5.5 | [gytv-mobile-V1.5.5.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.5/gytv-mobile-V1.5.5.apk) | 播放画面按原视频比例完整显示（letterbox / pillarbox），不拉伸不裁切 |
@@ -30,6 +31,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.13（搜索页新增与 Web 端一致的聚合按钮 + 搜索结果海报）
+
+- **需求**：搜索页缺少 Web 端同款聚合能力，希望新增「聚合」按钮并复用 Web 端相同的聚合功能（搜索结果均显示海报）。
+- **实现（与 Web `src/app/search/page.tsx` 相同规则）**：
+  - 搜索页状态行右侧新增「聚合：开 / 聚合：关」按钮，默认开启（持久化至 `default_aggregate_search`，与 Web 默认 `defaultAggregateSearch=true` 一致），点击即切换，无需重新搜索；
+  - 聚合模式先做相关性过滤：标题包含搜索词（含服务端返回的 `normalizedQuery` 简繁转换词）或标题按顺序包含关键词全部字符；再按「标题（去空格）- 年份 - 类型（1 集为电影，否则剧集）」分组并保持首次出现顺序；
+  - 组内统计与 Web 相同：集数取出现次数最多的非零集数、播放源按出现顺序去重、豆瓣 ID 取出现次数最多的有效值，海报取组内首个有效地址；
+  - 聚合卡片展示海报、标题、`年份 · N 个播放源 · 共 X 集` 与 `播放源：…` 列表；点击后携带片名/年份/海报进入详情页，由详情页按片名聚合匹配并优选播放源（对应 Web `prefer=true`）；
+  - 关闭聚合后展示全部原始结果（每条含海报缩略图、来源、年份、清晰度、备注与集数），点击按指定源与 ID 进入详情。
+- **版本与发布**：`V1.5.13`（`versionCode 25`，tag `V1.5.13`，安装包 `gytv-mobile-V1.5.13.apk` 175,421 字节 / SHA256 `8b19ea34b4e6d2fd33279d4d7fe3e5f87823615d1262060cf1cb1083e6cf9f11`，固定发布签名 `CN=GYTV Mobile`），已推送 GitHub Actions 发布 Release 供 OTA；发布前回滚点保留 `/workspace/rollback/V1.5.12-official/`，新版回滚快照见 `/workspace/rollback/V1.5.13-official/`。
 
 ## 版本 V1.5.12（正式版：海报卡片防裁切 + 详情页/播放页/账号弹窗全面改版）
 
