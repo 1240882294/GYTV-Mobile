@@ -2,18 +2,24 @@ package com.gytv.mobile;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
@@ -476,7 +482,7 @@ public class MainActivity extends Activity {
                 break;
             default:
                 title = getString(R.string.title_recent_play);
-                tip = "接着上次继续看";
+                tip = "长按海报可删除记录";
                 break;
         }
         if (tvSectionTitle != null) {
@@ -586,6 +592,17 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+            card.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    // 最近播放海报长按弹出删除观看记录确认框
+                    if (entry.record != null) {
+                        confirmDeleteRecord(entry.record);
+                        return true;
+                    }
+                    return false;
+                }
+            });
             return card;
         }
     }
@@ -678,6 +695,94 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    // ==================== 删除观看记录（长按海报） ====================
+
+    /** 长按最近播放海报：弹出深色确认框，确认后调用 DELETE /api/playrecords?key= 删除记录。 */
+    private void confirmDeleteRecord(final WatchRecord record) {
+        if (record == null || record.key == null || record.key.length() == 0 || isFinishing()) {
+            return;
+        }
+        View content = getLayoutInflater().inflate(R.layout.dialog_account_confirm, null, false);
+        final Dialog dialog = new Dialog(this, R.style.AppDialog);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(content);
+        dialog.setCanceledOnTouchOutside(true);
+        ((TextView) content.findViewById(R.id.tv_confirm_title)).setText("删除观看记录");
+        ((TextView) content.findViewById(R.id.tv_confirm_message)).setText(
+                "确定删除《" + record.title + "》的观看记录吗？\n\n删除后该片将从「最近播放」中移除，无法恢复。");
+        ((TextView) content.findViewById(R.id.btn_confirm_ok)).setText("删除");
+        View cancel = content.findViewById(R.id.btn_confirm_cancel);
+        View ok = content.findViewById(R.id.btn_confirm_ok);
+        UiAnim.pressScale(cancel);
+        UiAnim.pressScale(ok);
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                deleteRecord(record);
+            }
+        });
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+            window.setGravity(Gravity.CENTER);
+            WindowManager.LayoutParams lp = window.getAttributes();
+            lp.dimAmount = 0.68f;
+            window.setAttributes(lp);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        }
+        View card = content;
+        if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
+            card = ((ViewGroup) content).getChildAt(0);
+        }
+        UiAnim.popIn(card);
+    }
+
+    private void deleteRecord(final WatchRecord record) {
+        final String key = record.key;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    client.deleteJson("/api/playrecords?key=" + ApiClient.enc(key));
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            for (int i = records.size() - 1; i >= 0; i--) {
+                                WatchRecord r = records.get(i);
+                                if (key.equals(r.key)) {
+                                    records.remove(i);
+                                }
+                            }
+                            if (activeTab == TAB_RECORDS) {
+                                renderActiveTab();
+                            }
+                            Toast.makeText(MainActivity.this, "已删除观看记录", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            handleAuthExpired(e);
+                            Toast.makeText(MainActivity.this,
+                                    "删除失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+            }
+        }).start();
     }
 
     private void openRecord(WatchRecord record) {

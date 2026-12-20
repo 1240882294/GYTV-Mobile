@@ -80,9 +80,9 @@ final class ApiClient {
     static String versionName(Context context) {
         try {
             PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            return info.versionName == null ? "V1.5.14" : info.versionName;
+            return info.versionName == null ? "V1.5.15" : info.versionName;
         } catch (Exception e) {
-            return "V1.5.14";
+            return "V1.5.15";
         }
     }
 
@@ -162,6 +162,20 @@ final class ApiClient {
         }
         if (r.code < 200 || r.code >= 300) {
             throw new ApiException(r.code, extractError(r.body, "请求失败(" + r.code + ")"));
+        }
+        return new JSONObject(r.body);
+    }
+
+    JSONObject deleteJson(String path) throws Exception {
+        ApiResponse r = request("DELETE", path, null, 15000);
+        if (r.code == 401) {
+            throw new ApiException(401, "登录已过期，请重新登录");
+        }
+        if (r.code < 200 || r.code >= 300) {
+            throw new ApiException(r.code, extractError(r.body, "删除失败(" + r.code + ")"));
+        }
+        if (r.body == null || r.body.trim().length() == 0) {
+            return new JSONObject();
         }
         return new JSONObject(r.body);
     }
