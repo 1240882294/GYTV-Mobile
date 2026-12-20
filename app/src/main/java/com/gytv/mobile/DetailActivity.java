@@ -1120,7 +1120,7 @@ public class DetailActivity extends Activity {
         if (title == null || title.trim().length() == 0) {
             return null;
         }
-        JSONObject search = client.getJson("/api/search?q=" + ApiClient.enc(title.trim()) + "&adfilter=server");
+        JSONObject search = client.getJson("/api/search?q=" + ApiClient.enc(title.trim()) + "&adfilter=server", 45000);
         JSONArray results = search.optJSONArray("results");
         if (results == null) {
             return null;
