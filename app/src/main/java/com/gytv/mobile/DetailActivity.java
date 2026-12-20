@@ -392,6 +392,7 @@ public class DetailActivity extends Activity {
         intent.putExtra("episode_index", Math.max(1, episodeIndex));
         intent.putExtra("play_time", Math.max(0, playTime));
         intent.putExtra("search_title", record.searchTitle.length() > 0 ? record.searchTitle : titleForRecord());
+        intent.putExtra("prefer_route", true);
         startActivity(intent);
         overridePendingTransition(R.anim.page_in, R.anim.page_out);
     }
