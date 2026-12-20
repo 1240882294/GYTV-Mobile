@@ -341,8 +341,9 @@ public class MainActivity extends Activity {
         List<String> urls = new ArrayList<String>();
         for (int i = 0; i < records.size() && i < 24; i++) {
             WatchRecord r = records.get(i);
-            if (r.cover != null && r.cover.length() > 0) {
-                urls.add(r.cover);
+            String cover = r.preferredCover();
+            if (cover != null && cover.length() > 0) {
+                urls.add(cover);
             }
         }
         if (!urls.isEmpty()) {
@@ -356,6 +357,8 @@ public class MainActivity extends Activity {
         String title = "";
         String meta = "";
         String poster = "";
+        /** 服务端海报加载失败时回退的原始 cover */
+        String fallbackPoster = "";
         String rate = "";
         int progress = -1;
         WatchRecord record;
@@ -411,7 +414,8 @@ public class MainActivity extends Activity {
                     meta.append(" · ").append(r.sourceName);
                 }
                 entry.meta = meta.toString();
-                entry.poster = r.cover;
+                entry.poster = r.preferredCover();
+                entry.fallbackPoster = r.cover;
                 entry.record = r;
                 entry.progress = percent;
                 gridItems.add(entry);
@@ -579,7 +583,8 @@ public class MainActivity extends Activity {
             } else {
                 progressTrack.setVisibility(View.GONE);
             }
-            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, posterWidth, posterHeight);
+            PosterLoader.load(MainActivity.this, client, entry.poster, entry.fallbackPoster,
+                    ivPoster, posterWidth, posterHeight);
             UiAnim.pressScale(card);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override

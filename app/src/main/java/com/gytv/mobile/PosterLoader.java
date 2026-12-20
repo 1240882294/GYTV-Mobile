@@ -24,11 +24,25 @@ final class PosterLoader {
 
     static void load(final Context context, final ApiClient client, final String url,
                      final ImageView target, final int reqWidth, final int reqHeight) {
+        load(context, client, url, null, target, reqWidth, reqHeight);
+    }
+
+    /**
+     * 加载海报：优先 url（观看记录为服务端保存地址 cover_server），失败/为空时回退 fallbackUrl（原始 cover）。
+     */
+    static void load(final Context context, final ApiClient client, final String url,
+                     final String fallbackUrl,
+                     final ImageView target, final int reqWidth, final int reqHeight) {
         final Context app = context.getApplicationContext();
         if (target == null) {
             return;
         }
-        final String normalized = PosterStore.normalizeUrl(client, url);
+        String primary = PosterStore.normalizeUrl(client, url);
+        final String normalizedFallback = PosterStore.normalizeUrl(client, fallbackUrl);
+        if (primary.length() == 0) {
+            primary = normalizedFallback;
+        }
+        final String normalized = primary;
         target.setTag(normalized);
         if (normalized.length() == 0) {
             target.setImageDrawable(null);
@@ -44,6 +58,17 @@ final class PosterLoader {
                         file = PosterStore.fetch(app, client, normalized);
                     } catch (Exception e) {
                         file = null;
+                    }
+                }
+                if (file == null && normalizedFallback.length() > 0
+                        && !normalizedFallback.equals(normalized)) {
+                    file = PosterStore.getCached(app, normalizedFallback);
+                    if (file == null) {
+                        try {
+                            file = PosterStore.fetch(app, client, normalizedFallback);
+                        } catch (Exception e) {
+                            file = null;
+                        }
                     }
                 }
                 final Bitmap bitmap = PosterStore.decode(file, reqWidth, reqHeight);
