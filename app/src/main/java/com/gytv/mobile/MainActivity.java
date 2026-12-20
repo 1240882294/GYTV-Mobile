@@ -235,6 +235,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        AppLog.i("Main", "onDestroy finishing=" + isFinishing()
+                + " changingConfigurations=" + isChangingConfigurations());
+        super.onDestroy();
+    }
+
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
