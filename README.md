@@ -8,13 +8,14 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.14.apk`（176,104 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.14/gytv-mobile-V1.5.14.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.15.apk`（177,447 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.15/gytv-mobile-V1.5.15.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.14（最新）** | [gytv-mobile-V1.5.14.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.14/gytv-mobile-V1.5.14.apk) | 修复首次搜索总提示“搜索失败”、第二次才能搜到：`/api/search` 聚合请求超时 15s→45s + 超时/5xx 自动重试一次 + 请求序号防串结果 + 明确错误提示；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.15（最新）** | [gytv-mobile-V1.5.15.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.15/gytv-mobile-V1.5.15.apk) | 首页「最近播放」长按海报弹出确认框删除观看记录（`DELETE /api/playrecords?key=`，成功即时移除并刷新网格计数）；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.14 | [gytv-mobile-V1.5.14.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.14/gytv-mobile-V1.5.14.apk) | 修复首次搜索总提示“搜索失败”、第二次才能搜到：`/api/search` 聚合请求超时 15s→45s + 超时/5xx 自动重试一次 + 请求序号防串结果 + 明确错误提示；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.13 | [gytv-mobile-V1.5.13.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.13/gytv-mobile-V1.5.13.apk) | 搜索页新增与 Web 一致的「聚合」开关（默认开启：相关性过滤 + 同名同年按标题/年份/类型分组 + 播放源列表/集数统计，点击聚合卡片按片名+年份优选播放源；关闭查看全部原始片源），搜索结果均展示海报；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.12 | [gytv-mobile-V1.5.12.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.12/gytv-mobile-V1.5.12.apk) | 正式版：首页海报卡片内缩留边不被圆角裁切 + 详情页改版（模糊海报头图/折叠简介/圆头像演员/金色继续播放/收藏/分段选集 8 列/上次看到定位）+ 播放页新加载动画 + 横滑 HUD 实时进度条 + 账号管理弹窗重做 + 设置退出按钮去红；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.7 | [gytv-mobile-V1.5.7.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.7/gytv-mobile-V1.5.7.apk) | 设置页移除「服务器地址」显示；播放页锁屏图标继续向右移（marginLeft 24dp→48dp）；固定发布签名 `CN=GYTV Mobile` |
@@ -32,6 +33,16 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.15（最近播放长按海报弹出确认框删除观看记录）
+
+- **需求**：手机端首页「最近播放」界面长按海报弹出操作，删除该条观看记录。
+- **实现**：
+  - 首页海报卡片新增 `OnLongClickListener`：仅「最近播放」卡片长按弹出深色圆角确认框「删除观看记录 / 确定删除《片名》的观看记录吗？/ 取消 · 删除」，热门栏目卡片长按不响应；
+  - `ApiClient` 新增 `deleteJson`（`DELETE /api/playrecords?key=<URL 编码 source+id>`）；确认后调用接口删除，成功后立即从本地列表移除该记录并刷新网格与顶部计数，提示「已删除观看记录」；失败（含登录过期）保留记录并提示「删除失败：…」；
+  - 最近播放栏目标题右侧提示语改为「长按海报可删除记录」。
+- **实测**（Android 5.1.1 模拟器 + 本地 mock）：长按第一张海报弹出确认框，点「删除」后请求 `DELETE /api/playrecords?key=mock%2B3001` 返回成功，列表即时由 3 条变为 2 条并提示「已删除观看记录」，服务端 `GET /api/playrecords` 已无该记录。
+- **版本与发布**：`V1.5.15`（`versionCode 27`，tag `V1.5.15`，安装包 `gytv-mobile-V1.5.15.apk` 177,447 字节 / SHA256 `287a91f9ed49203a4efc57b713e6ab1269771e2f97550c2dc01ad25c166dacf9`，固定发布签名 `CN=GYTV Mobile`），已推送 GitHub Actions 发布 Release 供 OTA；发布前回滚标签 `rollback-V1.5.14-official`，新版回滚快照见 `/workspace/rollback/V1.5.15-official/`。
 
 ## 版本 V1.5.14（修复首次搜索总提示“搜索失败”，第二次才能搜到）
 
@@ -235,10 +246,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.5.14`（手机端固定 `V1.x.y`） |
-| `app/build.gradle` → `versionCode` | `26` |
-| Git tag | `V1.5.14` |
-| 安装包命名 | `gytv-mobile-V1.5.14.apk` |
+| `app/build.gradle` → `versionName` | `V1.5.15`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionCode` | `27` |
+| Git tag | `V1.5.15` |
+| 安装包命名 | `gytv-mobile-V1.5.15.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
