@@ -124,6 +124,9 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     private GlyphView hudIcon;
     private TextView hudText;
     private TextView hudSub;
+    private View hudProgressTrack;
+    private View hudProgressFill;
+    private boolean hudShowing = false; // V1.5.12：HUD 当前处于展示态，连续手势更新时不再反复重置入场动画（避免一直透明）
     private View panelScrim;
     private LinearLayout panelSheet;
     private TextView tvPanelTitle;
@@ -232,8 +235,10 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         @Override
         public void run() {
             if (hudBox == null || hudBox.getVisibility() != View.VISIBLE) {
+                hudShowing = false;
                 return;
             }
+            hudShowing = false;
             hudBox.animate().alpha(0f).setDuration(180).withEndAction(new Runnable() {
                 @Override
                 public void run() {
@@ -469,6 +474,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         hudIcon = (GlyphView) findViewById(R.id.hud_icon);
         hudText = (TextView) findViewById(R.id.hud_text);
         hudSub = (TextView) findViewById(R.id.hud_sub);
+        hudProgressTrack = findViewById(R.id.hud_progress_track);
+        hudProgressFill = findViewById(R.id.hud_progress_fill);
         panelScrim = findViewById(R.id.panel_scrim);
         panelSheet = (LinearLayout) findViewById(R.id.panel_sheet);
         tvPanelTitle = (TextView) findViewById(R.id.tv_panel_title);
@@ -1250,7 +1257,9 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         if (tvTime != null) {
             tvTime.setText(formatTime(target) + " / " + formatTime(dur));
         }
-        showHud(GlyphView.ICON_FF, "已跳转到 " + formatTime(target), formatTime(target) + " / " + formatTime(dur), 800L);
+        float progress = dur > 0 ? Math.max(0f, Math.min(1f, target / (float) dur)) : -1f;
+        showHudInternal(GlyphView.ICON_FF, "已跳转到 " + formatTime(target),
+                formatTime(target) + " / " + formatTime(dur), 800L, progress);
         scheduleAutoHide();
     }
 
@@ -1946,6 +1955,21 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     private void showHud(int icon, String text, String sub, long durationMs) {
+        showHudInternal(icon, text, sub, durationMs, -1f);
+    }
+
+    /** V1.5.12：横滑快进/快退专用 HUD，附带屏幕中央实时进度条（progress 0~1） */
+    private void showSeekHud(int deltaSec, int targetSec, int durSec, long durationMs) {
+        float progress = durSec > 0 ? Math.max(0f, Math.min(1f, targetSec / (float) durSec)) : 0f;
+        showHudInternal(deltaSec >= 0 ? GlyphView.ICON_FF : GlyphView.ICON_REW,
+                (deltaSec >= 0 ? "快进 +" : "快退 -") + Math.abs(deltaSec) + " 秒",
+                formatTime(targetSec) + " / " + formatTime(durSec), durationMs, progress);
+    }
+
+    /**
+     * @param progress 0~1 时在 HUD 内显示实时进度条；<0 时隐藏进度条
+     */
+    private void showHudInternal(int icon, String text, String sub, long durationMs, float progress) {
         if (hudBox == null) {
             return;
         }
@@ -1958,12 +1982,38 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         } else {
             hudSub.setVisibility(View.GONE);
         }
+        if (hudProgressTrack != null && hudProgressFill != null) {
+            if (progress >= 0f) {
+                hudProgressTrack.setVisibility(View.VISIBLE);
+                int trackW = hudProgressTrack.getWidth();
+                if (trackW <= 0) {
+                    trackW = dp(168);
+                }
+                int fillW = Math.max(dp(3), Math.round(trackW * Math.max(0f, Math.min(1f, progress))));
+                ViewGroup.LayoutParams lp = hudProgressFill.getLayoutParams();
+                if (lp != null) {
+                    lp.width = fillW;
+                    hudProgressFill.setLayoutParams(lp);
+                }
+            } else {
+                hudProgressTrack.setVisibility(View.GONE);
+            }
+        }
         hudBox.setVisibility(View.VISIBLE);
-        hudBox.animate().cancel();
-        hudBox.setAlpha(0f);
-        hudBox.setScaleX(0.92f);
-        hudBox.setScaleY(0.92f);
-        hudBox.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(120).start();
+        if (hudShowing) {
+            // 已经展示中：只更新内容，不再重播 alpha 0→1 放大动画（否则连续 MOVE 事件会把 HUD 一直压在透明态）
+            hudBox.animate().cancel();
+            hudBox.setAlpha(1f);
+            hudBox.setScaleX(1f);
+            hudBox.setScaleY(1f);
+        } else {
+            hudShowing = true;
+            hudBox.animate().cancel();
+            hudBox.setAlpha(0f);
+            hudBox.setScaleX(0.92f);
+            hudBox.setScaleY(0.92f);
+            hudBox.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(120).start();
+        }
         handler.postDelayed(hudHideRunnable, durationMs);
     }
 
@@ -2365,9 +2415,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                     int realDelta = target - gSeekStart;
                     // V1.5.6：只更新预览进度（进度条 + 时间 + HUD），松手时才真正 seekTo
                     updateGestureSeekPreview(target, dur);
-                    showHud(realDelta >= 0 ? GlyphView.ICON_FF : GlyphView.ICON_REW,
-                            (realDelta >= 0 ? "快进 +" : "快退 -") + Math.abs(realDelta) + " 秒",
-                            formatTime(target) + " / " + formatTime(dur), 900L);
+                    // V1.5.12：屏幕中央 HUD 附带实时进度条，拖动过程中持续可见
+                    showSeekHud(realDelta, target, dur, 900L);
                 } else if (gMode == G_VOLUME && audioManager != null) {
                     int max = Math.max(1, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
                     int h = Math.max(1, gestureLayer.getHeight());

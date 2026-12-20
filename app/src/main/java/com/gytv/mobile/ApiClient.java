@@ -80,9 +80,9 @@ final class ApiClient {
     static String versionName(Context context) {
         try {
             PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            return info.versionName == null ? "V1.5.11-beta" : info.versionName;
+            return info.versionName == null ? "V1.5.12-beta" : info.versionName;
         } catch (Exception e) {
-            return "V1.5.11-beta";
+            return "V1.5.12-beta";
         }
     }
 

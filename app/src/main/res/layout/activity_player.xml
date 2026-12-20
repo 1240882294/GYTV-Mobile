@@ -296,6 +296,22 @@
             android:textColor="#CBD5E1"
             android:textSize="11sp"
             android:visibility="gone" />
+
+        <!-- V1.5.12：横滑快进/快退时在屏幕中央 HUD 内实时显示进度条 -->
+        <FrameLayout
+            android:id="@+id/hud_progress_track"
+            android:layout_width="168dp"
+            android:layout_height="5dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/player_hud_track_bg"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/hud_progress_fill"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/player_hud_fill_bg" />
+        </FrameLayout>
     </LinearLayout>
 
     <!-- 底部面板（选集 / 换源 / 播放设置） -->
