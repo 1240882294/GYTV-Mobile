@@ -8,16 +8,16 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.18.apk`（180,987 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.20.apk`（192,882 字节）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.20/gytv-mobile-V1.5.20.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ⚠️ 发布状态：V1.5.19 / V1.5.20 已完成本地正式签名构建与模拟器实测，但当前 GitHub 连接器令牌只有只读权限（`git push` 403 / API `Resource not accessible by integration`），尚未推送 main/tag 与 GitHub Release；下方下载入口仍为线上最新已发布版 V1.5.18。本地包位于 `/workspace/APK/gytv-mobile-V1.5.20.apk`（上一构建 V1.5.19：`gytv-mobile-V1.5.19.apk`）。
+> ✅ 发布状态：V1.5.20（含 V1.5.19 海报优化与本地运行日志）已推送 main / tag `V1.5.20`，GitHub Actions 构建并发布 Release（main 运行 `50591922384`、tag 运行 `50591922457` 均 success；Release 非草稿、非预发布）；安装包 192,882 字节 / SHA256 `e517f2a1ce211a4ea6fa76c179ffdef4c841ac7b0e19f7bcb0481a55350c71a6`，固定发布签名 `CN=GYTV Mobile`。V1.5.19 未单独发布，改动随 V1.5.20 交付；回滚标签 `rollback-V1.5.19-official` / `rollback-V1.5.18-official` 已推送。
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.20（本地构建，待发布）** | `gytv-mobile-V1.5.20.apk` | 自动下一集/选集沿用当前线路 + 最近播放/继续播放优先沿用上次线路；含 V1.5.19 冷启动/首次切账号主界面海报黑屏优化与本地运行日志；固定发布签名 `CN=GYTV Mobile` |
-| **V1.5.18（线上最新）** | [gytv-mobile-V1.5.18.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk) | 修复从热门电影/热门剧集海报进入详情页卡死、闪退及显示大段原始 JSON「乱码」：JSON 响应上限 2MB→16MB、超限不再静默截断而抛简短错误；解析异常不再携带原始响应体，错误提示统一清洗并限制显示行数；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.20（线上最新）** | [gytv-mobile-V1.5.20.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.20/gytv-mobile-V1.5.20.apk) | 自动下一集/选集沿用当前线路 + 最近播放/继续播放优先沿用上次线路；含 V1.5.19 冷启动/首次切账号主界面海报黑屏优化与本地运行日志；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.18 | [gytv-mobile-V1.5.18.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk) | 修复从热门电影/热门剧集海报进入详情页卡死、闪退及显示大段原始 JSON「乱码」：JSON 响应上限 2MB→16MB、超限不再静默截断而抛简短错误；解析异常不再携带原始响应体，错误提示统一清洗并限制显示行数；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.17 | [gytv-mobile-V1.5.17.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.17/gytv-mobile-V1.5.17.apk) | 公共/用户分层本地海报固化 + 首页公共数据本地快照，修复切换账号后栏目切换海报不刷新（公共海报落公共目录全账号共用，最近播放海报按用户隔离目录固化，内存位图缓存 + 会话代次防串号）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.16 | [gytv-mobile-V1.5.16.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.16/gytv-mobile-V1.5.16.apk) | 最近播放海报优先从服务端持久化地址加载（解析 `cover_server`，`/api/playrecords/poster` 服务端已保存海报直接命中，失败自动回退原始 `cover`）；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.15 | [gytv-mobile-V1.5.15.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.15/gytv-mobile-V1.5.15.apk) | 首页「最近播放」长按海报弹出确认框删除观看记录（`DELETE /api/playrecords?key=`，成功即时移除并刷新网格计数）；固定发布签名 `CN=GYTV Mobile` |
@@ -40,7 +40,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
 
-## 版本 V1.5.20（自动下一集/选集沿用当前线路 + 最近播放优先沿用上次线路；含 V1.5.19 海报优化与本地运行日志，本地构建待发布）
+## 版本 V1.5.20（自动下一集/选集沿用当前线路 + 最近播放优先沿用上次线路；含 V1.5.19 海报优化与本地运行日志，已发布 GitHub Release）
 
 - **需求**：视频播放结束自动下一集时继续沿用之前的线路；从「最近播放」界面观看影片时也优先使用上一次线路（同时保留 V1.5.19 的主界面海报优化与日志功能）。
 - **实现**：
@@ -49,7 +49,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
   - `SourceRouter.find` 新增 `preferSavedSource` 重载：传入源（上次线路）探测可用时优先选择该源，`hasError/failed` 不可用时才回退到按测速排序的最优线路；`AppLog` 记录「线路选择 / 起播线路 / 自动播放下一集」等关键日志便于排查。
 - **实测**（Android 5.1.1 模拟器 + 本地 mock，账号 alice）：从最近播放打开《三体》恢复本机记忆 `gamma`（id=4001），日志「优先沿用上次线路 -> gamma」「线路选择 第3集 best=gamma 共6条 沿用=true」（mock 源测速更快仍优先 gamma）；选集第 2 集起播 gamma，播完自动下一集日志「自动播放下一集 第3集 沿用线路=gamma/gamma源」→ 第 3 集仍以 `source=gamma&id=4001` 请求详情/探测并起播 gamma；线路面板 gamma 气泡标「当前 · 上次源」。
 - **同时包含 V1.5.19（未单独发布，随本版交付）**：`PosterLoader/PosterStore` 分层线程池（磁盘命中 `DISK_POOL(3)`、网络下载 `NET_POOL(6)`、后台预取 `PREFETCH_POOL(2)`）+ 冷启动首页快照后立即 `prefetchHomePosters` + HTTP 成功读完响应保留连接复用，修复冷启动/首次切换账号主界面海报约 30 秒黑屏；新增本地运行日志 `files/logs/gytv.log`（512KB 轮转 `.1`、崩溃捕获、设置页「运行日志（查看 / 复制 / 清空）」弹窗）。
-- **版本与构建**：`V1.5.20`（`versionCode 32`，本地 tag `V1.5.20`，提交 `32eea8e`，安装包 `gytv-mobile-V1.5.20.apk` 192,868 字节 / SHA256 `ee5fc318ff23bedbffa8d223ca2397a9e7cb83331e5d510a20bff100eee177f8`，固定发布签名 `CN=GYTV Mobile`）；V1.5.19 快照 `/workspace/rollback/V1.5.19-official/`，V1.5.20 快照 `/workspace/rollback/V1.5.20-official/`；**GitHub 推送与 Release 尚未完成（连接器令牌只读），待写入权限恢复后补推 main / tag / Release。**
+- **版本与发布**：`V1.5.20`（`versionCode 32`，tag `V1.5.20`，提交 `32eea8e`）已推送 GitHub，Actions 运行 main `50591922384`、tag `50591922457` 均 success，Release `V1.5.20` 已发布（非草稿、非预发布），资产 `gytv-mobile-V1.5.20.apk` 192,882 字节 / SHA256 `e517f2a1ce211a4ea6fa76c179ffdef4c841ac7b0e19f7bcb0481a55350c71a6`（`apksigner` 校验 `CN=GYTV Mobile`，`aapt` 校验包名 `com.gytv.mobile`、versionCode 32、versionName `V1.5.20`、minSdk 21 / targetSdk 35）；本地同源码构建 192,868 字节 / SHA256 `ee5fc318ff23bedbffa8d223ca2397a9e7cb83331e5d510a20bff100eee177f8`，仅签名块/构建元数据差异，交付包与 Release 资产一致；发布前回滚标签 `rollback-V1.5.19-official` / `rollback-V1.5.18-official` 已推送，快照 `/workspace/rollback/V1.5.19-official/`、`/workspace/rollback/V1.5.20-official/` 保留。
 
 ## 版本 V1.5.18（修复海报进入详情页卡死/闪退/原始 JSON 乱码）
 
@@ -298,10 +298,10 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | 位置 | 当前值 |
 | --- | --- |
 | 应用名 | `GYTV-V` |
-| `app/build.gradle` → `versionName` | `V1.5.18`（手机端固定 `V1.x.y`） |
-| `app/build.gradle` → `versionCode` | `30` |
-| Git tag | `V1.5.18` |
-| 安装包命名 | `gytv-mobile-V1.5.18.apk` |
+| `app/build.gradle` → `versionName` | `V1.5.20`（手机端固定 `V1.x.y`） |
+| `app/build.gradle` → `versionCode` | `32` |
+| Git tag | `V1.5.20` |
+| 安装包命名 | `gytv-mobile-V1.5.20.apk` |
 | 发布签名证书 | `CN=GYTV Mobile`（SHA-256 `5A:C1:7C:99:20:29:42:7E:7E:85:0A:3D:F4:CF:2C:98:10:05:6E:E9:D8:39:3C:43:41:D5:7C:2E:3B:5B:DD:7E`） |
 
 TV 端在 `GYTV-TV` 仓库独立维护自己的应用名（`GYTV-T`）/ `versionName`（`T` 开头）/ `versionCode` / tag / 签名密钥，两端互不约束、互不共用：哪个端出问题只改哪个端并只在该端升版本，不再两端一起改同一个版本号。
