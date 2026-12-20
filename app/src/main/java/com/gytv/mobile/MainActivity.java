@@ -535,7 +535,7 @@ public class MainActivity extends Activity {
             tvTitle.setText(entry.title);
             tvMeta.setText(entry.meta);
             if (posterClipProvider != null) {
-                // 圆角裁剪加在整张卡片上：海报顶部随卡片圆角，底部不再被裁成圆角
+                // 圆角裁剪加在整张卡片上；卡片内缩 6dp 留边，海报四角完整落在圆角内不被裁切
                 card.setClipToOutline(true);
                 card.setOutlineProvider(posterClipProvider);
             }
@@ -544,7 +544,8 @@ public class MainActivity extends Activity {
                     ? gvContent.getWidth()
                     : getResources().getDisplayMetrics().widthPixels - dp(24);
             int colWidth = Math.max(dp(80), (gridWidth - dp(16)) / 3);
-            int posterHeight = Math.round(colWidth * 1.5f);
+            int posterWidth = Math.max(dp(60), colWidth - dp(12));
+            int posterHeight = Math.round(posterWidth * 1.5f);
             ViewGroup.LayoutParams boxLp = posterBox.getLayoutParams();
             if (boxLp != null && boxLp.height != posterHeight) {
                 boxLp.height = posterHeight;
@@ -572,7 +573,7 @@ public class MainActivity extends Activity {
             } else {
                 progressTrack.setVisibility(View.GONE);
             }
-            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, colWidth, posterHeight);
+            PosterLoader.load(MainActivity.this, client, entry.poster, ivPoster, posterWidth, posterHeight);
             UiAnim.pressScale(card);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override

@@ -539,7 +539,7 @@ public class SearchActivity extends Activity {
             TextView meta = (TextView) v.findViewById(R.id.tv_item_meta);
             ImageView poster = (ImageView) v.findViewById(R.id.iv_search_poster);
             title.setText(item.title);
-            PosterLoader.load(SearchActivity.this, client, item.poster, poster, dp(64), dp(90));
+            PosterLoader.load(SearchActivity.this, client, item.poster, poster, dp(60), dp(90));
             StringBuilder sb = new StringBuilder();
             sb.append(item.sourceName);
             if (item.year != null && item.year.length() > 0 && !"unknown".equals(item.year)) {
