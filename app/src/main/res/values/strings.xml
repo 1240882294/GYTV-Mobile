@@ -48,6 +48,7 @@
     <string name="action_switch_buffer">切换缓冲模式</string>
     <string name="action_cache_limit">设置海报缓存上限</string>
     <string name="action_clear_cache">清理海报缓存</string>
+    <string name="action_logs">运行日志（查看 / 复制 / 清空）</string>
     <string name="action_switch_account">切换账号 / 重新登录</string>
     <string name="action_logout">退出登录</string>
 </resources>

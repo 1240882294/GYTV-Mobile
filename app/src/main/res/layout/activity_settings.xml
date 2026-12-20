@@ -193,6 +193,11 @@
                 style="@style/SettingsAction"
                 android:text="@string/action_clear_cache" />
 
+            <TextView
+                android:id="@+id/btn_logs"
+                style="@style/SettingsAction"
+                android:text="@string/action_logs" />
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="0dp"

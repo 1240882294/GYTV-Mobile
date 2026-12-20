@@ -88,6 +88,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AppLog.init(this, ApiClient.versionName(this));
         client = new ApiClient(this);
         setContentView(R.layout.activity_main);
         UiInsets.apply(this, findViewById(R.id.root_main));
@@ -169,6 +170,7 @@ public class MainActivity extends Activity {
                 AccountManager.showDialog(MainActivity.this, client, new AccountManager.Listener() {
                     @Override
                     public void onAccountSwitched(String username) {
+                        AppLog.i("Session", "账号切换完成 -> " + username);
                         if (client.hasSession()) {
                             // 切换账号：清空上一账号的内存记录并递增会话代次，公共缓存继续复用
                             beginSessionChange();
@@ -181,9 +183,15 @@ public class MainActivity extends Activity {
             }
         });
 
-        PosterStore.trim(this, MobileSettings.posterCacheMaxBytes(this));
+        PosterStore.trimAsync(this, MobileSettings.posterCacheMaxBytes(this));
         // 公共首页数据（热门电影/剧集/综艺/新番）同一份数据所有账号共用：先读本地固化快照秒开
         homePage = HomeRepository.loadLocal(this);
+        AppLog.i("Main", "onCreate user=" + client.getSavedUsername() + " session=" + client.hasSession()
+                + " 本地首页快照=" + pageSummary(homePage));
+        if (homePage != null) {
+            // 冷启动先从快照提前预热公共海报，等用户切到热门栏目时尽量直接磁盘命中
+            prefetchHomePosters(homePage);
+        }
 
         if (client.hasSession()) {
             showMain();
@@ -209,6 +217,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        AppLog.i("Main", "onResume session=" + client.hasSession() + " mainVisible="
+                + (mainPanel != null && mainPanel.getVisibility() == View.VISIBLE) + " tab=" + tabName(activeTab));
         UpdateManager.retryPendingInstall(this);
         if (!client.hasSession()) {
             if (mainPanel.getVisibility() == View.VISIBLE || pendingSetupMessage != null) {
@@ -269,6 +279,7 @@ public class MainActivity extends Activity {
             public void run() {
                 try {
                     client.login(username, password);
+                    AppLog.i("Session", "登录成功 user=" + username);
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -282,6 +293,7 @@ public class MainActivity extends Activity {
                         }
                     });
                 } catch (final Exception e) {
+                    AppLog.w("Session", "登录失败 user=" + username + ": " + ApiClient.describeError(e, "网络错误"));
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -305,11 +317,35 @@ public class MainActivity extends Activity {
      *  - 公共首页数据从本地快照恢复（所有账号共用），最近播放海报按新账号自己的目录读取
      */
     private void beginSessionChange() {
+        AppLog.i("Session", "会话重置 -> user=" + client.getSavedUsername() + " gen=" + (sessionGeneration + 1));
         sessionGeneration++;
         loadingRecords = false;
         loadingHome = false;
         records.clear();
         homePage = HomeRepository.loadLocal(this);
+    }
+
+    private static String pageSummary(HomeRepository.Page page) {
+        if (page == null) {
+            return "无";
+        }
+        return "电影" + page.hotMovies.size() + "/剧集" + page.hotTvShows.size()
+                + "/综艺" + page.hotVarietyShows.size() + "/新番" + page.bangumiToday.size();
+    }
+
+    private static String tabName(int tab) {
+        switch (tab) {
+            case TAB_MOVIES:
+                return "热门电影";
+            case TAB_TV:
+                return "热门剧集";
+            case TAB_VARIETY:
+                return "热门综艺";
+            case TAB_BANGUMI:
+                return "今日新番";
+            default:
+                return "最近播放";
+        }
     }
 
     private void handleAuthExpired(Exception e) {
@@ -329,12 +365,15 @@ public class MainActivity extends Activity {
         }
         loadingRecords = true;
         final int seq = sessionGeneration;
+        final long startAt = System.currentTimeMillis();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
                     final JSONObject root = client.getJson("/api/playrecords");
                     final List<WatchRecord> parsed = WatchRecord.parseAll(root);
+                    AppLog.i("Home", "观看记录 " + parsed.size() + " 条 "
+                            + (System.currentTimeMillis() - startAt) + "ms");
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -351,6 +390,9 @@ public class MainActivity extends Activity {
                         }
                     });
                 } catch (final Exception e) {
+                    AppLog.w("Home", "加载观看记录失败 "
+                            + (System.currentTimeMillis() - startAt) + "ms: "
+                            + ApiClient.describeError(e, "网络错误"));
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -380,6 +422,7 @@ public class MainActivity extends Activity {
         }
         if (!urls.isEmpty()) {
             // 最近播放海报按当前账号固化到各自本地目录
+            AppLog.i("Home", "预热最近播放海报 " + urls.size() + " 张 user=" + client.getSavedUsername());
             PosterStore.prefetchUserRecords(getApplicationContext(), client,
                     client.getSavedUsername(), urls, 16);
         }
@@ -396,6 +439,7 @@ public class MainActivity extends Activity {
         collectPosterUrls(page.hotVarietyShows, urls);
         collectPosterUrls(page.bangumiToday, urls);
         if (!urls.isEmpty()) {
+            AppLog.i("Home", "预热首页海报 " + urls.size() + " 张");
             PosterStore.prefetchRecent(getApplicationContext(), client, urls, 30);
         }
     }
@@ -432,6 +476,7 @@ public class MainActivity extends Activity {
             return;
         }
         activeTab = index;
+        AppLog.i("Main", "切换栏目 -> " + tabName(index));
         for (int i = 0; i < tabButtons.length; i++) {
             boolean selected = i == index;
             tabButtons[i].setBackgroundResource(selected ? R.drawable.tab_selected_bg : R.drawable.tab_bg);
@@ -528,6 +573,7 @@ public class MainActivity extends Activity {
             showEmpty(gridItems.isEmpty(), tip);
         }
         updateSectionHeader();
+        AppLog.i("Main", "渲染栏目 " + tabName(activeTab) + " " + gridItems.size() + " 项");
         gridAdapter.notifyDataSetChanged();
     }
 
@@ -689,11 +735,14 @@ public class MainActivity extends Activity {
         }
         loadingHome = true;
         final int seq = sessionGeneration;
+        final long startAt = System.currentTimeMillis();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
                     final HomeRepository.Page page = HomeRepository.fetch(MainActivity.this, client, 20);
+                    AppLog.i("Home", "首页刷新成功 " + (System.currentTimeMillis() - startAt) + "ms "
+                            + pageSummary(page));
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -709,6 +758,8 @@ public class MainActivity extends Activity {
                         }
                     });
                 } catch (final Exception e) {
+                    AppLog.w("Home", "首页刷新失败 " + (System.currentTimeMillis() - startAt) + "ms: "
+                            + ApiClient.describeError(e, "网络错误"));
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {

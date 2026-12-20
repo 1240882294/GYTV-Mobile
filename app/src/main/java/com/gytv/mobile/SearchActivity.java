@@ -102,6 +102,8 @@ public class SearchActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AppLog.init(this, ApiClient.versionName(this));
+        AppLog.i("Search", "打开搜索页");
         client = new ApiClient(this);
         setContentView(R.layout.activity_search);
         UiInsets.apply(this, findViewById(R.id.root_search));
@@ -682,6 +684,8 @@ public class SearchActivity extends Activity {
         } catch (Exception ignored) {
         }
         final int seq = ++searchSeq;
+        final long searchStartAt = System.currentTimeMillis();
+        AppLog.i("Search", "开始搜索 q=" + q);
         tvStatus.setText("正在聚合搜索所有片源（首次聚合可能稍慢，请稍候）…");
         rawItems.clear();
         items.clear();
@@ -724,6 +728,9 @@ public class SearchActivity extends Activity {
                                 }
                             }
                         }
+                        AppLog.i("Search", "搜索成功 \"" + q + "\" 结果 " + parsed.size() + " 条 "
+                                + (System.currentTimeMillis() - searchStartAt) + "ms"
+                                + (attempt > 0 ? " 重试=1" : ""));
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
@@ -769,6 +776,8 @@ public class SearchActivity extends Activity {
                     }
                 }
                 final Exception e = lastError;
+                AppLog.w("Search", "搜索失败 \"" + q + "\" "
+                        + (System.currentTimeMillis() - searchStartAt) + "ms: " + describeSearchError(e));
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {

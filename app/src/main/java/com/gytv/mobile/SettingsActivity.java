@@ -2,19 +2,26 @@ package com.gytv.mobile;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -39,6 +46,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AppLog.init(this, ApiClient.versionName(this));
         client = new ApiClient(this);
         setContentView(R.layout.activity_settings);
         UiInsets.apply(this, findViewById(R.id.root_settings));
@@ -80,6 +88,12 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 confirmClearCache();
+            }
+        });
+        findViewById(R.id.btn_logs).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showLogsDialog();
             }
         });
         findViewById(R.id.btn_logout).setOnClickListener(new View.OnClickListener() {
@@ -247,6 +261,76 @@ public class SettingsActivity extends Activity {
                 })
                 .setNegativeButton("取消", null)
                 .show();
+    }
+
+    // ==================== 运行日志 ====================
+
+    private void showLogsDialog() {
+        final View content = getLayoutInflater().inflate(R.layout.dialog_logs, null, false);
+        final Dialog dialog = new Dialog(this, R.style.AppDialog);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(content);
+        dialog.setCanceledOnTouchOutside(true);
+
+        final TextView tvContent = (TextView) content.findViewById(R.id.tv_logs_content);
+        final TextView tvPath = (TextView) content.findViewById(R.id.tv_logs_path);
+        final ScrollView scroll = (ScrollView) content.findViewById(R.id.scroll_logs);
+        final Runnable refresh = new Runnable() {
+            @Override
+            public void run() {
+                tvContent.setText(AppLog.readTail(SettingsActivity.this));
+                tvPath.setText(AppLog.logDirPath(SettingsActivity.this) + "/gytv.log · "
+                        + PosterStore.formatSize(AppLog.logSize(SettingsActivity.this)));
+                scroll.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        scroll.fullScroll(View.FOCUS_DOWN);
+                    }
+                });
+            }
+        };
+        refresh.run();
+
+        content.findViewById(R.id.btn_logs_copy).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean ok = AppLog.copyToClipboard(SettingsActivity.this,
+                        AppLog.readTail(SettingsActivity.this));
+                Toast.makeText(SettingsActivity.this,
+                        ok ? "日志已复制到剪贴板" : "复制失败", Toast.LENGTH_SHORT).show();
+            }
+        });
+        content.findViewById(R.id.btn_logs_clear).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AppLog.clear(SettingsActivity.this);
+                refresh.run();
+                Toast.makeText(SettingsActivity.this, "日志已清空", Toast.LENGTH_SHORT).show();
+            }
+        });
+        content.findViewById(R.id.btn_logs_close).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+            window.setGravity(Gravity.CENTER);
+            WindowManager.LayoutParams lp = window.getAttributes();
+            lp.dimAmount = 0.68f;
+            window.setAttributes(lp);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        }
+        View card = content;
+        if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
+            card = ((ViewGroup) content).getChildAt(0);
+        }
+        UiAnim.popIn(card);
     }
 
     // ==================== 退出登录 ====================
