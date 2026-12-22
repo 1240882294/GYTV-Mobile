@@ -107,6 +107,10 @@ public class SearchActivity extends Activity {
         client = new ApiClient(this);
                 setContentView(R.layout.activity_search);
         LiquidBackdropDrawable.apply(findViewById(R.id.root_search));
+        LiquidGlass.circle(findViewById(R.id.btn_back), LiquidGlassDrawable.STYLE_GLASS, 3f, true);
+        LiquidGlass.apply(findViewById(R.id.et_query), 22f, LiquidGlassDrawable.STYLE_GLASS, 4f, true);
+        LiquidGlass.apply(findViewById(R.id.btn_do_search), 20f, LiquidGlassDrawable.STYLE_BLUE, 3f, true);
+        LiquidGlass.apply(findViewById(R.id.btn_aggregate), 20f, LiquidGlassDrawable.STYLE_TEAL, 3f, false);
         UiInsets.apply(this, findViewById(R.id.root_search));
 
         etQuery = (EditText) findViewById(R.id.et_query);

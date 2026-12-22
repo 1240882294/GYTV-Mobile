@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
                 (TextView) findViewById(R.id.tab_variety),
                 (TextView) findViewById(R.id.tab_bangumi)
         };
+        applyLiquidGlass();
         GlyphView brandGlyph = (GlyphView) findViewById(R.id.brand_glyph);
         brandGlyph.setIcon(GlyphView.ICON_PLAY);
         brandGlyph.setIconColor(0xFF052A18);
@@ -487,7 +488,8 @@ public class MainActivity extends Activity {
         AppLog.i("Main", "切换栏目 -> " + tabName(index));
         for (int i = 0; i < tabButtons.length; i++) {
             boolean selected = i == index;
-            tabButtons[i].setBackgroundResource(selected ? R.drawable.tab_selected_bg : R.drawable.tab_bg);
+            LiquidGlass.apply(tabButtons[i], 18f, LiquidGlassDrawable.STYLE_TEAL, 2f, false);
+            tabButtons[i].setSelected(selected);
             tabButtons[i].setTextColor(selected ? 0xFF052E1A : 0xFFC7D2DE);
             tabButtons[i].setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
         }
@@ -638,6 +640,22 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** V1.5.23-beta：液态悬浮玻璃 — 顶栏搜索胶囊、圆形按钮、分区 Tab、登录面板与主按钮 */
+    private void applyLiquidGlass() {
+        LiquidGlass.apply(findViewById(R.id.btn_search_box), 22f, LiquidGlassDrawable.STYLE_GLASS, 5f, true);
+        LiquidGlass.circle(findViewById(R.id.btn_settings), LiquidGlassDrawable.STYLE_GLASS, 4f, true);
+        LiquidGlass.circle(findViewById(R.id.btn_users), LiquidGlassDrawable.STYLE_GLASS, 4f, true);
+        for (TextView tab : tabButtons) {
+            LiquidGlass.apply(tab, 18f, LiquidGlassDrawable.STYLE_TEAL, 2f, false);
+        }
+        LiquidGlass.apply(findViewById(R.id.setup_panel), 24f, LiquidGlassDrawable.STYLE_GLASS, 12f, true);
+        LiquidGlass.apply(findViewById(R.id.btn_login), 12f, LiquidGlassDrawable.STYLE_BLUE, 4f, true);
+        if (gvContent != null) {
+            gvContent.setClipChildren(false);
+            gvContent.setClipToPadding(false);
+        }
+    }
+
     private class PosterGridAdapter extends BaseAdapter {
         @Override
         public int getCount() {
@@ -659,6 +677,7 @@ public class MainActivity extends Activity {
             View card = convertView;
             if (card == null) {
                 card = LayoutInflater.from(MainActivity.this).inflate(R.layout.item_poster, parent, false);
+                LiquidGlass.apply(card, 16f, LiquidGlassDrawable.STYLE_GLASS, 4f, false);
             }
             final GridEntry entry = gridItems.get(position);
             TextView tvTitle = (TextView) card.findViewById(R.id.tv_poster_title);

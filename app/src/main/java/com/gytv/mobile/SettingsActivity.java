@@ -50,6 +50,13 @@ public class SettingsActivity extends Activity {
         client = new ApiClient(this);
                 setContentView(R.layout.activity_settings);
         LiquidBackdropDrawable.apply(findViewById(R.id.root_settings));
+        LiquidGlass.circle(findViewById(R.id.btn_back), LiquidGlassDrawable.STYLE_GLASS, 3f, true);
+        LiquidGlass.apply(findViewById(R.id.settings_card), 22f, LiquidGlassDrawable.STYLE_GLASS, 8f, true);
+        int[] glassRows = {R.id.btn_check_update, R.id.btn_buffer_mode, R.id.btn_cache_limit,
+                R.id.btn_clear_cache, R.id.btn_logs, R.id.btn_logout};
+        for (int id : glassRows) {
+            LiquidGlass.apply(findViewById(id), 16f, LiquidGlassDrawable.STYLE_GLASS, 3f, false);
+        }
         UiInsets.apply(this, findViewById(R.id.root_settings));
         LinearLayout rootSettings = (LinearLayout) findViewById(R.id.root_settings);
         for (int i = 0; i < rootSettings.getChildCount(); i++) {

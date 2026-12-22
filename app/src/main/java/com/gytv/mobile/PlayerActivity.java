@@ -437,6 +437,13 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
 
                 setContentView(R.layout.activity_player);
         LiquidBackdropDrawable.apply(findViewById(R.id.loading_overlay));
+        View glassDock = findViewById(R.id.bottom_dock);
+        if (glassDock instanceof ViewGroup && ((ViewGroup) glassDock).getChildCount() > 0) {
+            LiquidGlass.apply(((ViewGroup) glassDock).getChildAt(0), 24f, LiquidGlassDrawable.STYLE_GLASS, 8f, true);
+        }
+        LiquidGlass.apply(findViewById(R.id.panel_sheet), 26f, LiquidGlassDrawable.STYLE_GLASS, 10f, true);
+        LiquidGlass.apply(findViewById(R.id.top_bar), 24f, LiquidGlassDrawable.STYLE_GLASS, 4f, true);
+        LiquidGlass.circle(findViewById(R.id.btn_lock), LiquidGlassDrawable.STYLE_GLASS, 3f, true);
         bindViews();
         setupUi();
         initBrightness();
@@ -1735,7 +1742,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             }
             final int ep = position + 1;
             tv.setText(String.valueOf(ep));
-            tv.setBackgroundResource(R.drawable.player_ep_bg);
+            LiquidGlass.apply(tv, 12f, LiquidGlassDrawable.STYLE_GOLD_SOFT, 2f, false);
             tv.setSelected(ep == episodeIndex);
             tv.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -1963,6 +1970,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             View v = convertView;
             if (v == null) {
                 v = getLayoutInflater().inflate(R.layout.item_route_bubble, parent, false);
+                LiquidGlass.apply(v, 16f, LiquidGlassDrawable.STYLE_GLASS, 2f, false);
                 UiAnim.pressScale(v);
             }
             ViewGroup.LayoutParams lp = v.getLayoutParams();

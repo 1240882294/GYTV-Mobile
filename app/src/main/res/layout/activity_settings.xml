@@ -55,6 +55,7 @@
 
             <!-- 账号与版本信息 -->
             <LinearLayout
+                android:id="@+id/settings_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/setup_card_bg"
