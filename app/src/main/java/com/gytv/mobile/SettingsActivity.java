@@ -48,7 +48,8 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         AppLog.init(this, ApiClient.versionName(this));
         client = new ApiClient(this);
-        setContentView(R.layout.activity_settings);
+                setContentView(R.layout.activity_settings);
+        LiquidBackdropDrawable.apply(findViewById(R.id.root_settings));
         UiInsets.apply(this, findViewById(R.id.root_settings));
         LinearLayout rootSettings = (LinearLayout) findViewById(R.id.root_settings);
         for (int i = 0; i < rootSettings.getChildCount(); i++) {

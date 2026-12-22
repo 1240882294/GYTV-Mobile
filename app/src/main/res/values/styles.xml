@@ -3,7 +3,18 @@
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorPrimary">#1565C0</item>
         <item name="android:colorAccent">#42A5F5</item>
-        <item name="android:windowBackground">#101418</item>
+        <item name="android:windowBackground">@drawable/liquid_bg</item>
+        <item name="android:alertDialogTheme">@style/LiquidAlertDialog</item>
+    </style>
+
+    <!-- 液态毛玻璃系统弹窗（OTA 更新/确认）：半透明深色玻璃面板 + 薄荷色按钮 -->
+    <style name="LiquidAlertDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_panel_bg</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:colorAccent">#5EEAD4</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#C7D2DE</item>
     </style>
 
     <!-- 手机端深色圆角弹窗（账号管理/账号表单/确认） -->

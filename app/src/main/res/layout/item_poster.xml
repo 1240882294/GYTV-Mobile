@@ -17,7 +17,7 @@
             android:id="@+id/iv_poster"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#1B232D"
+            android:background="#400D1826"
             android:contentDescription="@null"
             android:scaleType="fitCenter" />
 
@@ -44,7 +44,7 @@
             android:layout_width="match_parent"
             android:layout_height="4dp"
             android:layout_gravity="bottom"
-            android:background="#26384A"
+            android:background="#33FFFFFF"
             android:orientation="horizontal"
             android:visibility="gone">
 

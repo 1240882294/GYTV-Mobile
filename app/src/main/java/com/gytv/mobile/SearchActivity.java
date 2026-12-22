@@ -105,7 +105,8 @@ public class SearchActivity extends Activity {
         AppLog.init(this, ApiClient.versionName(this));
         AppLog.i("Search", "打开搜索页");
         client = new ApiClient(this);
-        setContentView(R.layout.activity_search);
+                setContentView(R.layout.activity_search);
+        LiquidBackdropDrawable.apply(findViewById(R.id.root_search));
         UiInsets.apply(this, findViewById(R.id.root_search));
 
         etQuery = (EditText) findViewById(R.id.et_query);

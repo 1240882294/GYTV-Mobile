@@ -11,7 +11,7 @@
         android:id="@+id/iv_search_poster"
         android:layout_width="60dp"
         android:layout_height="90dp"
-        android:background="#1B232D"
+        android:background="#400D1826"
         android:contentDescription="@null"
         android:scaleType="fitCenter" />
 
