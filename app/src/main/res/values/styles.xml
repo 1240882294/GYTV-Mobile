@@ -4,6 +4,10 @@
         <item name="android:colorPrimary">#1565C0</item>
         <item name="android:colorAccent">#42A5F5</item>
         <item name="android:windowBackground">@drawable/liquid_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#050A14</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:alertDialogTheme">@style/LiquidAlertDialog</item>
     </style>
 
