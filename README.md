@@ -8,16 +8,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.23.apk`（223,078 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.24.apk`（223,616 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ✅ 发布状态：V1.5.23（液态悬浮玻璃 UI：动态极光背景 + 悬浮投影/镜面高光/流动光带/折射亮环，仅界面改动）已推送 main / tag `V1.5.23`，GitHub Actions 构建并发布 Release（main 运行 `51022955431`、tag 运行 `51022955694` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 223,078 字节 / SHA256 `b25b90855aaeb23d35a74f79c0491c1dbec5268a935113412709f7b9283c6280`（本地正式签名构建 223,084 字节 / SHA256 `86934797296b5d10795d7e60c5936919bee7f5da5103065f2707491d54efea4c`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 35 / versionName V1.5.23，Android 5.1.1 模拟器端到端实测通过）。V1.5.21 已归档为上一版本；回滚标签 `rollback-V1.5.21-official` 已推送。
+> ✅ 发布状态：V1.5.24（修复手机端底部系统导航栏浅色白边：统一深空色导航栏 + 关闭系统对比度遮罩 + 浅色系统栏图标，仅界面适配）已推送 main / tag `V1.5.24`，GitHub Actions 构建并发布 Release（main 运行 `51029890747`、tag 运行 `51029890449` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 223,616 字节 / SHA256 `f99214d060b051da2fc392d8b8bc8036b6e7bbd215c7883de713205f75af7c91`（本地正式签名构建 223,621 字节 / SHA256 `1001c37f6747f744d764aebc3a205f50ff2b72247e8057f00f772f3fc00c6ea7`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 36 / versionName V1.5.24，Android 5.1.1 模拟器端到端实测通过）。V1.5.23 已归档为上一版本；回滚标签 `rollback-V1.5.23-official` 已推送。
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.23（线上最新）** | [gytv-mobile-V1.5.23.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk) | 液态悬浮玻璃 UI：动态极光背景 + 带悬浮投影/镜面高光/流动光带/折射亮环的玻璃面板与圆角玻璃弹窗，覆盖首页/详情/搜索/设置/播放页/登录/更新弹窗；仅界面改动，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
-| V1.5.21（上一版本） | [gytv-mobile-V1.5.21.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk) | 起播流水线化（detail 返回即探测当前源、搜索并行）；沿用上次线路可用提前结束、不可用自动等待其它候选并回退；已知线路全失败自动补搜其它片源；补齐失败路径日志；主界面配置变化不重建防重复请求；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.24（线上最新）** | [gytv-mobile-V1.5.24.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk) | 修复底部系统导航栏浅色白边：页面统一深空色导航栏（#050A14）、关闭系统对比度遮罩、系统栏图标保持浅色，兼容 Android 5.0~16；仅系统栏适配，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.23（上一版本） | [gytv-mobile-V1.5.23.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk) | 液态悬浮玻璃 UI：动态极光背景 + 带悬浮投影/镜面高光/流动光带/折射亮环的玻璃面板与圆角玻璃弹窗，覆盖首页/详情/搜索/设置/播放页/登录/更新弹窗；仅界面改动，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.21 | [gytv-mobile-V1.5.21.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk) | 起播流水线化（detail 返回即探测当前源、搜索并行）；沿用上次线路可用提前结束、不可用自动等待其它候选并回退；已知线路全失败自动补搜其它片源；补齐失败路径日志；主界面配置变化不重建防重复请求；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.20（上一版本） | [gytv-mobile-V1.5.20.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.20/gytv-mobile-V1.5.20.apk) | 自动下一集/选集沿用当前线路 + 最近播放/继续播放优先沿用上次线路；含 V1.5.19 冷启动/首次切账号主界面海报黑屏优化与本地运行日志；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.18 | [gytv-mobile-V1.5.18.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk) | 修复从热门电影/热门剧集海报进入详情页卡死、闪退及显示大段原始 JSON「乱码」：JSON 响应上限 2MB→16MB、超限不再静默截断而抛简短错误；解析异常不再携带原始响应体，错误提示统一清洗并限制显示行数；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.17 | [gytv-mobile-V1.5.17.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.17/gytv-mobile-V1.5.17.apk) | 公共/用户分层本地海报固化 + 首页公共数据本地快照，修复切换账号后栏目切换海报不刷新（公共海报落公共目录全账号共用，最近播放海报按用户隔离目录固化，内存位图缓存 + 会话代次防串号）；固定发布签名 `CN=GYTV Mobile` |
@@ -41,6 +42,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.24（修复底部系统导航栏浅色白边；已发布 GitHub Release）
+
+- **问题现象**：用户截图反馈手机端页面底部有一条浅色横条（内含系统手势导航条），深色液态界面上非常突兀，要求调整 UI 消除白边。
+- **原因**：截图底部浅色条为系统手势导航栏区域。`AppTheme` 未指定导航栏颜色，在非强制 edge-to-edge 机型 / 系统导航栏对比度遮罩生效时，系统以浅色绘制导航栏背景，露出白边。
+- **修复**（仅系统栏适配，不改业务逻辑/播放链路/接口）：
+  - `UiInsets.apply` 新增 `styleSystemBars`：API 21+ 设置 `navigationBarColor=#050A14`（与 `liquid_bg` 深空底色一致）与状态栏透明；API 29+ 关闭 `setNavigationBarContrastEnforced(false)` / `setStatusBarContrastEnforced(false)` 去掉系统对比度遮罩；API 30+ 通过 `WindowInsetsController.setSystemBarsAppearance` 清除 `APPEARANCE_LIGHT_*` 保持浅色图标，API 23~29 清除 `SYSTEM_UI_FLAG_LIGHT_STATUS_BAR` /（API 26+）`SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR`；
+  - `styles.xml` `AppTheme` 增加 `statusBarColor=@android:color/transparent`、`navigationBarColor=#050A14`、`windowLightStatusBar=false`、`windowLightNavigationBar=false` 作为所有窗口（含弹窗）兜底；
+  - 首页 / 详情 / 搜索 / 设置页均通过 `UiInsets.apply` 统一生效。
+- **验证**：Android 5.1.1（API 22）模拟器 + 本地 HTTPS Mock 用正式签名包实测首页、设置页、搜索页（含软键盘）、播放页显示正常，无 FATAL；截图见 `/workspace/APK/gytv-mobile-V1.5.24-修复首页截图.png`。
+- **版本与发布**：`V1.5.24`（`versionCode 36`，tag `V1.5.24`）已推送 main / tag 并发布 Release（Actions main `51029890747`、tag `51029890449` 均 success；Release 非草稿、非预发布，资产 `gytv-mobile-V1.5.24.apk` 223,616 字节 / SHA256 `f99214d060b051da2fc392d8b8bc8036b6e7bbd215c7883de713205f75af7c91`；本地正式签名构建 223,621 字节 / SHA256 `1001c37f6747f744d764aebc3a205f50ff2b72247e8057f00f772f3fc00c6ea7`，仅构建元数据差异）；`apksigner` 校验 `CN=GYTV Mobile`，`aapt2` 校验包名 `com.gytv.mobile`、versionCode 36、versionName `V1.5.24`、minSdk 21 / targetSdk 35；快照 `/workspace/rollback/V1.5.24-official/`，回滚标签 `rollback-V1.5.23-official` 已推送。
 
 ## 版本 V1.5.23（液态悬浮玻璃 UI：动态极光背景 + 悬浮投影/镜面高光/流动光带/折射亮环；已发布 GitHub Release）
 
