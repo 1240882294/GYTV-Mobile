@@ -16,7 +16,7 @@ android {
         minSdk 21
         targetSdk 35
         versionCode 35
-        versionName 'V1.5.23-beta'
+        versionName 'V1.5.23'
     }
 
     signingConfigs {

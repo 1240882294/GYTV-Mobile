@@ -640,7 +640,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** V1.5.23-beta：液态悬浮玻璃 — 顶栏搜索胶囊、圆形按钮、分区 Tab、登录面板与主按钮 */
+    /** V1.5.23：液态悬浮玻璃 — 顶栏搜索胶囊、圆形按钮、分区 Tab、登录面板与主按钮 */
     private void applyLiquidGlass() {
         LiquidGlass.apply(findViewById(R.id.btn_search_box), 22f, LiquidGlassDrawable.STYLE_GLASS, 5f, true);
         LiquidGlass.circle(findViewById(R.id.btn_settings), LiquidGlassDrawable.STYLE_GLASS, 4f, true);

@@ -8,14 +8,15 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.21.apk`（196,104 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.23.apk`（223,084 字节，本地构建待发布）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ✅ 发布状态：V1.5.21（起播流水线化 + 沿用线路不可用自动回退 + 全线路失败自动补搜 + 失败路径日志）已推送 main / tag `V1.5.21`，GitHub Actions 构建并发布 Release（main 运行 `50601385296`、tag 运行 `50601500979` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 196,104 字节 / SHA256 `5c6564084c928fedc8dadd76d934ec81e162349e985539cc6e8a1390e3bca90d`（本地正式签名构建 196,108 字节 / SHA256 `297507e672a7623fea18708aa8fae322cdeadf1214345f5ce403547a1158afe3`，仅签名块/构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 33 / versionName V1.5.21，Android 5.1.1 模拟器端到端实测通过）。V1.5.20 已归档为上一版本；回滚标签 `rollback-V1.5.20-official` / `rollback-V1.5.19-official` / `rollback-V1.5.18-official` 已推送。
+> 🟡 发布状态：V1.5.23（液态悬浮玻璃 UI：动态极光背景 + 悬浮投影/镜面高光/流动光带/折射亮环，仅界面改动）本地正式签名构建与 Android 5.1.1 模拟器实测已通过；安装包 223,084 字节 / SHA256 `86934797296b5d10795d7e60c5936919bee7f5da5103065f2707491d54efea4c`，固定发布签名 `CN=GYTV Mobile`（versionCode 35 / versionName V1.5.23）；本地 tag `V1.5.23` 与回滚标签 `rollback-V1.5.21-official` 待推送，GitHub Actions 构建与 Release 发布待执行。线上最新仍为 V1.5.21（196,104 字节 / SHA256 `5c6564084c928fedc8dadd76d934ec81e162349e985539cc6e8a1390e3bca90d`）。
 
 | 版本 | 安装包 |
 | --- | --- |
+| **V1.5.23（本地构建，待发布）** | [gytv-mobile-V1.5.23.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk) | 液态悬浮玻璃 UI：动态极光背景 + 带悬浮投影/镜面高光/流动光带/折射亮环的玻璃面板与圆角玻璃弹窗，覆盖首页/详情/搜索/设置/播放页/登录/更新弹窗；仅界面改动，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
 | **V1.5.21（线上最新）** | [gytv-mobile-V1.5.21.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk) | 起播流水线化（detail 返回即探测当前源、搜索并行）；沿用上次线路可用提前结束、不可用自动等待其它候选并回退；已知线路全失败自动补搜其它片源；补齐失败路径日志；主界面配置变化不重建防重复请求；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.20（上一版本） | [gytv-mobile-V1.5.20.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.20/gytv-mobile-V1.5.20.apk) | 自动下一集/选集沿用当前线路 + 最近播放/继续播放优先沿用上次线路；含 V1.5.19 冷启动/首次切账号主界面海报黑屏优化与本地运行日志；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.18 | [gytv-mobile-V1.5.18.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.18/gytv-mobile-V1.5.18.apk) | 修复从热门电影/热门剧集海报进入详情页卡死、闪退及显示大段原始 JSON「乱码」：JSON 响应上限 2MB→16MB、超限不再静默截断而抛简短错误；解析异常不再携带原始响应体，错误提示统一清洗并限制显示行数；固定发布签名 `CN=GYTV Mobile` |
@@ -40,6 +41,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.23（液态悬浮玻璃 UI：动态极光背景 + 悬浮投影/镜面高光/流动光带/折射亮环；本地构建完成，GitHub 待发布）
+
+- **需求**：将手机端界面升级为液态毛玻璃效果，并在毛玻璃基础上增加类似液态悬浮的质感（悬浮投影、玻璃高光、流动光带、折射亮环）；先出测试版截图验收，确认后合并发布正式版。
+- **实现**（含测试版 V1.5.22-beta 液态毛玻璃 + V1.5.23-beta 液态悬浮玻璃，仅界面改动，不改业务逻辑/播放链路/接口）：
+  - 新增 `LiquidBackdropDrawable`：5 团极光光斑缓慢漂移呼吸的动态液态背景（40ms 共享调度，页面不可见自动停止），根布局与窗口背景改为 `liquid_bg`；
+  - 新增 `LiquidGlassDrawable`：自绘有厚度的多段渐变玻璃本体、顶部亮线、斜向流光带、左上镜面高光、右下主题色焦散、折射亮环；选中/聚焦/按下时亮环加粗为主题色并充入主题色雾光；
+  - 新增 `LiquidGlass` / `LiquidGlassOutline`：统一入口一行代码替换任意控件背景；API 21+ 使用圆角 outline + elevation 生成贴合圆角的悬浮投影；卡片列表为静态玻璃不启用流光以保证滑动流畅；
+  - 页面应用：首页顶栏搜索胶囊/圆形按钮/5 个分区 Tab/登录面板与主按钮/海报卡片与网格；详情页返回按钮/悬浮海报框/金色主按钮/收藏胶囊/评论卡片/选集格（选中金色高亮）；搜索页输入框/搜索与聚合按钮；设置页账号卡片与 6 个功能行；播放页底部 dock/顶部标题/选集面板/线路气泡/锁屏按钮；OTA 更新与确认弹窗改圆角玻璃面板；详情页头图底部 44% 渐隐；
+  - 两轮测试版（V1.5.22-beta、V1.5.23-beta）已在 Android 5.1.1（API 22）模拟器 + 本地 HTTPS Mock 用正式签名包逐页实测并截屏：首页/热门网格/详情/选集/搜索/设置/播放控制栏/更新弹窗显示正常，无崩溃，液态背景与流光动画运行正常；截屏保留于 `/workspace/液态毛玻璃测试版-截屏/`、`/workspace/液态悬浮玻璃测试版-截屏/`。
+- **版本与发布**：`V1.5.23`（`versionCode 35`，tag `V1.5.23`）本地正式签名构建完成（`apksigner` 校验 `CN=GYTV Mobile`，`aapt2` 校验包名 `com.gytv.mobile`、versionCode 35、versionName `V1.5.23`、minSdk 21 / targetSdk 35），安装包 `gytv-mobile-V1.5.23.apk` 223,084 字节 / SHA256 `86934797296b5d10795d7e60c5936919bee7f5da5103065f2707491d54efea4c`；快照 `/workspace/rollback/V1.5.23-official/`，回滚标签 `rollback-V1.5.21-official`；GitHub 推送 / Actions 构建 / Release 发布待执行。
 
 ## 版本 V1.5.21（起播流水线化：detail 返回即探测当前源 + 沿用线路不可用自动回退 + 全线路失败自动补搜其它片源；已发布 GitHub Release）
 
