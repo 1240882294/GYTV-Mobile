@@ -73,6 +73,7 @@ public class SearchActivity extends Activity {
     private static final int SEARCH_RETRY_TIMEOUT_MS = 30000;
     private static final long SEARCH_RETRY_DELAY_MS = 600L;
     private int searchSeq = 0;
+    private String appliedThemeId;
 
     private ApiClient client;
     private EditText etQuery;
@@ -106,11 +107,6 @@ public class SearchActivity extends Activity {
         AppLog.i("Search", "打开搜索页");
         client = new ApiClient(this);
                 setContentView(R.layout.activity_search);
-        LiquidBackdropDrawable.apply(findViewById(R.id.root_search));
-        LiquidGlass.circle(findViewById(R.id.btn_back), LiquidGlassDrawable.STYLE_GLASS, 3f, true);
-        LiquidGlass.apply(findViewById(R.id.et_query), 22f, LiquidGlassDrawable.STYLE_GLASS, 4f, true);
-        LiquidGlass.apply(findViewById(R.id.btn_do_search), 20f, LiquidGlassDrawable.STYLE_BLUE, 3f, true);
-        LiquidGlass.apply(findViewById(R.id.btn_aggregate), 20f, LiquidGlassDrawable.STYLE_TEAL, 3f, false);
         UiInsets.apply(this, findViewById(R.id.root_search));
 
         etQuery = (EditText) findViewById(R.id.et_query);
@@ -122,6 +118,7 @@ public class SearchActivity extends Activity {
         lvSuggestions = (ListView) findViewById(R.id.lv_suggestions);
         Button btnSearch = (Button) findViewById(R.id.btn_do_search);
         btnAggregate = (Button) findViewById(R.id.btn_aggregate);
+        applyThemeChrome();
         aggregateOn = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
                 .getBoolean(KEY_AGGREGATE, true);
         updateAggregateButton();
@@ -256,6 +253,52 @@ public class SearchActivity extends Activity {
                 }
             }, 150L);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (appliedThemeId != null && !appliedThemeId.equals(ThemeManager.id(this))) {
+            recreate();
+            return;
+        }
+    }
+
+    /** V1.5.25：按当前主题套用搜索页样式 */
+    private void applyThemeChrome() {
+        appliedThemeId = ThemeManager.id(this);
+        ThemeManager.applyBackground(this, findViewById(R.id.root_search));
+        View back = findViewById(R.id.btn_back);
+        if (back instanceof TextView) {
+            ThemeManager.applySecondaryButton(this, back);
+            ((TextView) back).setTextColor(ThemeManager.textPrimary(this));
+        }
+        ThemeManager.applySearchBox(this, findViewById(R.id.et_query));
+        EditText et = (EditText) findViewById(R.id.et_query);
+        if (et != null) {
+            et.setTextColor(ThemeManager.textPrimary(this));
+            et.setHintTextColor(ThemeManager.textMuted(this));
+        }
+        View searchBtn = findViewById(R.id.btn_do_search);
+        if (searchBtn instanceof TextView) {
+            ThemeManager.applyPrimaryButton(this, searchBtn);
+            ((TextView) searchBtn).setTextColor(ThemeManager.inkOnAccent(this));
+        }
+        TextView title = (TextView) findViewById(R.id.tv_search_title);
+        if (title != null) {
+            title.setTextColor(ThemeManager.textPrimary(this));
+            title.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+        if (tvStatus != null) {
+            tvStatus.setTextColor(ThemeManager.textMuted(this));
+        }
+        if (tvHistoryTitle != null) {
+            tvHistoryTitle.setTextColor(ThemeManager.accent(this));
+        }
+        if (tvSuggestTitle != null) {
+            tvSuggestTitle.setTextColor(ThemeManager.accent(this));
+        }
+        updateAggregateButton();
     }
 
     private int dp(int value) {
@@ -441,7 +484,18 @@ public class SearchActivity extends Activity {
             return;
         }
         btnAggregate.setText(aggregateOn ? "聚合：开" : "聚合：关");
-        btnAggregate.setBackgroundResource(aggregateOn ? R.drawable.btn_primary_bg : R.drawable.btn_soft_bg);
+        if (aggregateOn) {
+            ThemeManager.applyPrimaryButton(SearchActivity.this, btnAggregate);
+            btnAggregate.setTextColor(ThemeManager.inkOnAccent(SearchActivity.this));
+        } else {
+            if (ThemeManager.isC(SearchActivity.this)) {
+                LiquidGlass.apply(btnAggregate, 20f, LiquidGlassDrawable.STYLE_TEAL, 3f, false);
+                btnAggregate.setTextColor(0xFFFFFFFF);
+            } else {
+                ThemeManager.applySecondaryButton(SearchActivity.this, btnAggregate);
+                btnAggregate.setTextColor(ThemeManager.textSecondary(SearchActivity.this));
+            }
+        }
     }
 
     private static String lowerTrim(String s) {
@@ -822,6 +876,9 @@ public class SearchActivity extends Activity {
             TextView meta = (TextView) v.findViewById(R.id.tv_item_meta);
             title.setText(history.get(position));
             meta.setText("点击搜索 · 长按清空历史");
+            title.setTextColor(ThemeManager.textPrimary(SearchActivity.this));
+            title.setTypeface(ThemeManager.titleTypeface(SearchActivity.this, true));
+            meta.setTextColor(ThemeManager.textMuted(SearchActivity.this));
             UiAnim.pressScale(v);
             return v;
         }
@@ -853,6 +910,9 @@ public class SearchActivity extends Activity {
             TextView meta = (TextView) v.findViewById(R.id.tv_item_meta);
             title.setText(suggestions.get(position));
             meta.setText("联想建议 · 点击直接搜索");
+            title.setTextColor(ThemeManager.textPrimary(SearchActivity.this));
+            title.setTypeface(ThemeManager.titleTypeface(SearchActivity.this, true));
+            meta.setTextColor(ThemeManager.textMuted(SearchActivity.this));
             UiAnim.pressScale(v);
             return v;
         }
@@ -886,11 +946,15 @@ public class SearchActivity extends Activity {
             TextView sources = (TextView) v.findViewById(R.id.tv_item_sources);
             ImageView poster = (ImageView) v.findViewById(R.id.iv_search_poster);
             title.setText(item.title);
+            title.setTextColor(ThemeManager.textPrimary(SearchActivity.this));
+            title.setTypeface(ThemeManager.titleTypeface(SearchActivity.this, true));
             PosterLoader.load(SearchActivity.this, client, item.poster, poster, dp(60), dp(90));
             meta.setText(item.meta);
+            meta.setTextColor(ThemeManager.textMuted(SearchActivity.this));
             if (sources != null) {
                 if (item.sourcesText != null && item.sourcesText.length() > 0) {
                     sources.setText(item.sourcesText);
+                    sources.setTextColor(ThemeManager.accent(SearchActivity.this));
                     sources.setVisibility(View.VISIBLE);
                 } else {
                     sources.setVisibility(View.GONE);

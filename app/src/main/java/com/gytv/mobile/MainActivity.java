@@ -78,6 +78,8 @@ public class MainActivity extends Activity {
 
     private final List<WatchRecord> records = new ArrayList<WatchRecord>();
     private HomeRepository.Page homePage;
+    private String appliedThemeId;
+    private float posterRadiusPx;
     private boolean otaChecked = false;
     private boolean loadingRecords = false;
     private boolean loadingHome = false;
@@ -113,20 +115,20 @@ public class MainActivity extends Activity {
                 (TextView) findViewById(R.id.tab_variety),
                 (TextView) findViewById(R.id.tab_bangumi)
         };
-        applyLiquidGlass();
         GlyphView brandGlyph = (GlyphView) findViewById(R.id.brand_glyph);
         brandGlyph.setIcon(GlyphView.ICON_PLAY);
-        brandGlyph.setIconColor(0xFF052A18);
         GlyphView searchIcon = (GlyphView) findViewById(R.id.iv_search_icon);
         searchIcon.setIcon(GlyphView.ICON_SEARCH);
-        searchIcon.setIconColor(0xFF8FA3B6);
         GlyphView settingsBtn = (GlyphView) findViewById(R.id.btn_settings);
         settingsBtn.setIcon(GlyphView.ICON_GEAR);
-        settingsBtn.setIconColor(0xFFE5EDF5);
         GlyphView usersBtn = (GlyphView) findViewById(R.id.btn_users);
         usersBtn.setIcon(GlyphView.ICON_USER);
-        usersBtn.setIconColor(0xFFE5EDF5);
-        final float posterRadius = 14f * getResources().getDisplayMetrics().density;
+        applyThemeChrome();
+        brandGlyph.setIconColor(ThemeManager.inkOnAccent(this));
+        searchIcon.setIconColor(ThemeManager.textMuted(this));
+        settingsBtn.setIconColor(ThemeManager.textPrimary(this));
+        usersBtn.setIconColor(ThemeManager.textPrimary(this));
+        final float posterRadius = posterRadiusPx;
         posterClipProvider = new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
@@ -219,6 +221,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (appliedThemeId != null && !appliedThemeId.equals(ThemeManager.id(this))) {
+            AppLog.i("Theme", "主题切换 " + appliedThemeId + " -> " + ThemeManager.id(this) + "，重建首页");
+            recreate();
+            return;
+        }
         AppLog.i("Main", "onResume session=" + client.hasSession() + " mainVisible="
                 + (mainPanel != null && mainPanel.getVisibility() == View.VISIBLE) + " tab=" + tabName(activeTab));
         UpdateManager.retryPendingInstall(this);
@@ -488,10 +495,8 @@ public class MainActivity extends Activity {
         AppLog.i("Main", "切换栏目 -> " + tabName(index));
         for (int i = 0; i < tabButtons.length; i++) {
             boolean selected = i == index;
-            LiquidGlass.apply(tabButtons[i], 18f, LiquidGlassDrawable.STYLE_TEAL, 2f, false);
             tabButtons[i].setSelected(selected);
-            tabButtons[i].setTextColor(selected ? 0xFF052E1A : 0xFFC7D2DE);
-            tabButtons[i].setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+            ThemeManager.styleTab(this, tabButtons[i], selected);
         }
         if (index != TAB_RECORDS) {
             if (homePage == null) {
@@ -640,16 +645,77 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** V1.5.23：液态悬浮玻璃 — 顶栏搜索胶囊、圆形按钮、分区 Tab、登录面板与主按钮 */
-    private void applyLiquidGlass() {
-        LiquidGlass.apply(findViewById(R.id.btn_search_box), 22f, LiquidGlassDrawable.STYLE_GLASS, 5f, true);
-        LiquidGlass.circle(findViewById(R.id.btn_settings), LiquidGlassDrawable.STYLE_GLASS, 4f, true);
-        LiquidGlass.circle(findViewById(R.id.btn_users), LiquidGlassDrawable.STYLE_GLASS, 4f, true);
-        for (TextView tab : tabButtons) {
-            LiquidGlass.apply(tab, 18f, LiquidGlassDrawable.STYLE_TEAL, 2f, false);
+    /** V1.5.25：按当前主题（深空极简 / 暖金杂志 / 流光玻璃）套用主界面视觉 */
+    private void applyThemeChrome() {
+        appliedThemeId = ThemeManager.id(this);
+        boolean isB = ThemeManager.isB(this);
+        ThemeManager.applyBackground(this, findViewById(R.id.root_main));
+        posterRadiusPx = ThemeManager.cardRadiusDp(this) * getResources().getDisplayMetrics().density + 1f;
+
+        View brandBox = (View) findViewById(R.id.brand_glyph).getParent();
+        if (brandBox != null) {
+            brandBox.setBackground(ThemeManager.brandMarkBackground(this));
         }
-        LiquidGlass.apply(findViewById(R.id.setup_panel), 24f, LiquidGlassDrawable.STYLE_GLASS, 12f, true);
-        LiquidGlass.apply(findViewById(R.id.btn_login), 12f, LiquidGlassDrawable.STYLE_BLUE, 4f, true);
+        TextView brandName = (TextView) findViewById(R.id.tv_brand_name);
+        if (brandName != null) {
+            brandName.setTextColor(ThemeManager.textPrimary(this));
+            brandName.setTypeface(ThemeManager.titleTypeface(this, true));
+            brandName.setLetterSpacing(isB ? 0.10f : 0.02f);
+        }
+
+        ThemeManager.applySearchBox(this, findViewById(R.id.btn_search_box));
+        TextView searchHint = (TextView) findViewById(R.id.tv_search_hint);
+        if (searchHint != null) {
+            searchHint.setTextColor(ThemeManager.textMuted(this));
+        }
+        ThemeManager.applyIconButton(this, findViewById(R.id.btn_settings));
+        ThemeManager.applyIconButton(this, findViewById(R.id.btn_users));
+
+        for (int i = 0; i < tabButtons.length; i++) {
+            tabButtons[i].setSelected(i == activeTab);
+            ThemeManager.styleTab(this, tabButtons[i], i == activeTab);
+        }
+
+        View sectionAccent = findViewById(R.id.section_accent);
+        if (sectionAccent != null) {
+            sectionAccent.setBackgroundColor(ThemeManager.accent(this));
+        }
+        if (tvSectionTitle != null) {
+            tvSectionTitle.setTextColor(ThemeManager.textPrimary(this));
+            tvSectionTitle.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+        if (tvSectionCount != null) {
+            tvSectionCount.setTextColor(ThemeManager.accent(this));
+            if (ThemeManager.isA(this)) {
+                tvSectionCount.setBackground(ThemeManager.shape(this, 0x1A3FE0A0, 8f, 0f, 0));
+            } else if (ThemeManager.isB(this)) {
+                tvSectionCount.setBackground(ThemeManager.shape(this, 0x1FD9A441, 2f, 1f, 0x4DD9A441));
+            } else {
+                tvSectionCount.setBackgroundResource(R.drawable.section_count_bg);
+            }
+        }
+        if (tvSectionTip != null) {
+            tvSectionTip.setTextColor(ThemeManager.textMuted(this));
+        }
+        if (tvEmpty != null) {
+            tvEmpty.setTextColor(ThemeManager.textMuted(this));
+        }
+
+        if (setupPanel != null) {
+            ThemeManager.applyCard(this, setupPanel, true);
+        }
+        TextView loginTitle = (TextView) findViewById(R.id.tv_login_title);
+        if (loginTitle != null) {
+            loginTitle.setTextColor(ThemeManager.textPrimary(this));
+            loginTitle.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+        View loginBtn = findViewById(R.id.btn_login);
+        if (loginBtn != null) {
+            ThemeManager.applyPrimaryButton(this, loginBtn);
+            if (loginBtn instanceof TextView) {
+                ((TextView) loginBtn).setTextColor(ThemeManager.inkOnAccent(this));
+            }
+        }
         if (gvContent != null) {
             gvContent.setClipChildren(false);
             gvContent.setClipToPadding(false);
@@ -712,6 +778,8 @@ public class MainActivity extends Activity {
             View progressTrack = card.findViewById(R.id.poster_progress_track);
             View progressFill = card.findViewById(R.id.poster_progress_fill);
             View progressRest = card.findViewById(R.id.poster_progress_rest);
+            ThemeManager.applyPosterCard(MainActivity.this, card, posterBox, tvTitle, tvMeta, tvRate,
+                    progressFill, progressTrack);
             if (entry.progress >= 0) {
                 progressTrack.setVisibility(View.VISIBLE);
                 int percent = Math.max(0, Math.min(100, entry.progress));

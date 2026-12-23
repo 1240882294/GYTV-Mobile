@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 方案 A 深空极简背景：近纯黑 + 极轻的青绿/深蓝光晕 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#05070B" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.12"
+                android:centerY="0.0"
+                android:endColor="#003FE0A0"
+                android:gradientRadius="420dp"
+                android:startColor="#1F3FE0A0"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.95"
+                android:centerY="0.92"
+                android:endColor="#002A6BFF"
+                android:gradientRadius="430dp"
+                android:startColor="#142A6BFF"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

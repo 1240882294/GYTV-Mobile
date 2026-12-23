@@ -48,6 +48,7 @@ public class DetailActivity extends Activity {
     };
 
     private ApiClient client;
+    private String appliedThemeId;
     private String source = "";
     private String id = "";
     private String fallbackTitle = "";
@@ -117,12 +118,6 @@ public class DetailActivity extends Activity {
                 + " source=" + source + " id=" + id + " douban=" + doubanId + " tmdb=" + tmdbId);
 
                 setContentView(R.layout.activity_detail);
-        LiquidBackdropDrawable.apply(findViewById(R.id.root_detail));
-        LiquidGlass.circle(findViewById(R.id.btn_back), LiquidGlassDrawable.STYLE_GLASS, 3f, true);
-        LiquidGlass.apply(findViewById(R.id.btn_play_main), 14f, LiquidGlassDrawable.STYLE_GOLD, 5f, true);
-        LiquidGlass.apply(findViewById(R.id.btn_restart), 14f, LiquidGlassDrawable.STYLE_GLASS, 3f, false);
-        LiquidGlass.apply(findViewById(R.id.btn_favorite), 14f, LiquidGlassDrawable.STYLE_GLASS, 3f, false);
-        LiquidGlass.apply((View) findViewById(R.id.iv_poster_card).getParent(), 13f, LiquidGlassDrawable.STYLE_GLASS, 6f, true);
         UiInsets.apply(this, findViewById(R.id.root_detail));
         UiAnim.fadeIn(findViewById(R.id.root_detail), 0L, 260L);
 
@@ -146,13 +141,14 @@ public class DetailActivity extends Activity {
         llEpisodeTabs = (LinearLayout) findViewById(R.id.ll_episode_tabs);
         llEpisodes = (LinearLayout) findViewById(R.id.ll_episodes);
         llComments = (LinearLayout) findViewById(R.id.ll_comments);
+        applyThemeChrome();
 
         tvTitle.setText(fallbackTitle);
         tvMeta.setText("");
 
         GlyphView btnBack = (GlyphView) findViewById(R.id.btn_back);
         btnBack.setIcon(GlyphView.ICON_BACK);
-        btnBack.setIconColor(0xFFFFFFFF);
+        btnBack.setIconColor(ThemeManager.textPrimary(this));
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -200,9 +196,85 @@ public class DetailActivity extends Activity {
         requestFavoritesIfNeeded();
     }
 
+    /** V1.5.25：按当前主题套用详情页静态视图样式（动态视图在构建时逐项套用） */
+    private void applyThemeChrome() {
+        appliedThemeId = ThemeManager.id(this);
+        ThemeManager.applyBackground(this, findViewById(R.id.root_detail));
+        ThemeManager.applyIconButton(this, findViewById(R.id.btn_back));
+        ThemeManager.applyPrimaryButton(this, tvBtnPlayMain);
+        if (tvBtnPlayMain != null) {
+            tvBtnPlayMain.setTextColor(ThemeManager.inkOnAccent(this));
+            tvBtnPlayMain.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+        ThemeManager.applySecondaryButton(this, tvBtnRestart);
+        if (tvBtnRestart != null) {
+            tvBtnRestart.setTextColor(ThemeManager.textPrimary(this));
+        }
+        ThemeManager.applyFavoriteButton(this, tvBtnFavorite, false);
+
+        View posterFrame = (View) ivPosterCard.getParent();
+        if (posterFrame != null) {
+            if (ThemeManager.isB(this)) {
+                int pad = dp(3);
+                posterFrame.setPadding(pad, pad, pad, pad);
+                posterFrame.setBackground(roundedStroke(2, 2, 0xFFEFE6D4));
+            } else if (ThemeManager.isA(this)) {
+                posterFrame.setPadding(dp(1), dp(1), dp(1), dp(1));
+                posterFrame.setBackground(roundedStroke(12, 1, 0x33FFFFFF));
+            } else {
+                LiquidGlass.apply(posterFrame, 13f, LiquidGlassDrawable.STYLE_GLASS, 6f, true);
+            }
+        }
+
+        if (tvTitle != null) {
+            tvTitle.setTextColor(ThemeManager.textPrimary(this));
+            tvTitle.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+        if (tvMeta != null) {
+            tvMeta.setTextColor(ThemeManager.textSecondary(this));
+        }
+        if (tvRating != null) {
+            tvRating.setTextColor(ThemeManager.ratingColor(this));
+            tvRating.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+        if (tvSummary != null) {
+            tvSummary.setTextColor(ThemeManager.textSecondary(this));
+        }
+        if (tvSummaryToggle != null) {
+            tvSummaryToggle.setTextColor(ThemeManager.accent(this));
+        }
+        if (tvLastWatch != null) {
+            tvLastWatch.setTextColor(ThemeManager.accent(this));
+        }
+        if (tvStatus != null) {
+            tvStatus.setTextColor(ThemeManager.textMuted(this));
+        }
+        if (tvEpisodesTitle != null) {
+            tvEpisodesTitle.setTextColor(ThemeManager.textPrimary(this));
+            tvEpisodesTitle.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+        if (tvCommentsTitle != null) {
+            tvCommentsTitle.setTextColor(ThemeManager.textPrimary(this));
+            tvCommentsTitle.setTypeface(ThemeManager.titleTypeface(this, true));
+        }
+    }
+
+    private android.graphics.drawable.GradientDrawable roundedStroke(int radiusDp, int strokeDp, int strokeColor) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        g.setColor(0x00000000);
+        g.setCornerRadius(dp(radiusDp));
+        g.setStroke(Math.max(1, dp(strokeDp)), strokeColor);
+        return g;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        if (appliedThemeId != null && !appliedThemeId.equals(ThemeManager.id(this))) {
+            recreate();
+            return;
+        }
         // 从播放页返回后重新读取最近播放，刷新「继续播放 / 上次看到第 N 集」
         loadPlayRecords();
         requestFavoritesIfNeeded();
@@ -610,7 +682,7 @@ public class DetailActivity extends Activity {
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.END);
             name.setText(p.name);
-            name.setTextColor(0xFFE5EAF2);
+            name.setTextColor(ThemeManager.textSecondary(this));
             name.setTextSize(11);
             name.setPadding(0, dp(6), 0, 0);
             if (p.role != null && p.role.length() > 0) {
@@ -649,7 +721,13 @@ public class DetailActivity extends Activity {
             LinearLayout box = new LinearLayout(this);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(dp(14), dp(12), dp(14), dp(12));
-            LiquidGlass.apply(box, 18f, LiquidGlassDrawable.STYLE_GLASS, 4f, false);
+            if (ThemeManager.isA(this)) {
+                box.setBackground(ThemeManager.shape(this, 0x14FFFFFF, 12f, 1f, 0x1FFFFFFF));
+            } else if (ThemeManager.isB(this)) {
+                box.setBackground(ThemeManager.shape(this, 0xFF15110D, 3f, 1f, 0x33D9A441));
+            } else {
+                LiquidGlass.apply(box, 18f, LiquidGlassDrawable.STYLE_GLASS, 4f, false);
+            }
 
             TextView header = new TextView(this);
             StringBuilder hs = new StringBuilder();
@@ -661,14 +739,14 @@ public class DetailActivity extends Activity {
                 hs.append("   ").append(c.date.substring(0, 10));
             }
             header.setText(hs.toString());
-            header.setTextColor(0xFFF5C451);
+            header.setTextColor(ThemeManager.isB(this) ? ThemeManager.ratingColor(this) : ThemeManager.accent(this));
             header.setTextSize(13);
             header.setTypeface(null, android.graphics.Typeface.BOLD);
             box.addView(header);
 
             TextView body = new TextView(this);
             body.setText(c.content);
-            body.setTextColor(0xFFE5EAF2);
+            body.setTextColor(ThemeManager.textSecondary(this));
             body.setTextSize(14);
             body.setLineSpacing(3f, 1f);
             body.setPadding(0, dp(6), 0, 0);
@@ -677,7 +755,7 @@ public class DetailActivity extends Activity {
             if (c.usefulCount > 0) {
                 TextView useful = new TextView(this);
                 useful.setText(c.usefulCount + " 人认为有用");
-                useful.setTextColor(0xFF8A94A6);
+                useful.setTextColor(ThemeManager.textMuted(this));
                 useful.setTextSize(11);
                 useful.setPadding(0, dp(6), 0, 0);
                 box.addView(useful);
@@ -797,9 +875,7 @@ public class DetailActivity extends Activity {
         String key = favoriteKey();
         boolean fav = key.length() > 0 && favoriteKeys.contains(key);
         tvBtnFavorite.setText(fav ? "已收藏" : "收藏");
-        tvBtnFavorite.setTextColor(fav ? 0xFFF5C451 : 0xFFFFFFFF);
-        LiquidGlass.apply(tvBtnFavorite, 14f,
-                fav ? LiquidGlassDrawable.STYLE_GOLD : LiquidGlassDrawable.STYLE_GLASS, 3f, false);
+        ThemeManager.applyFavoriteButton(this, tvBtnFavorite, fav);
     }
 
     private void onFavoriteClicked() {
@@ -1044,11 +1120,8 @@ public class DetailActivity extends Activity {
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(dp(14), dp(7), dp(14), dp(7));
             tab.setSingleLine(true);
-            tab.setBackgroundResource(R.drawable.detail_tab_bg);
             tab.setSelected(i == episodeGroup);
-            tab.setTextColor(i == episodeGroup ? 0xFFF5C451 : 0xFFC7D2DE);
-            tab.setTypeface(null, i == episodeGroup
-                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            ThemeManager.styleTab(this, tab, i == episodeGroup);
             tab.setClickable(true);
             tab.setFocusable(true);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -1099,12 +1172,9 @@ public class DetailActivity extends Activity {
                 cell.setSingleLine(true);
                 cell.setText("第" + ep + "集");
                 cell.setTextSize(13);
-                LiquidGlass.apply(cell, 14f, LiquidGlassDrawable.STYLE_GOLD_SOFT, 2f, false);
                 boolean selected = ep == watchedIndex;
                 cell.setSelected(selected);
-                cell.setTextColor(selected ? 0xFF1A1200 : 0xFFE5EAF2);
-                cell.setTypeface(null, selected
-                        ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+                ThemeManager.applyEpisodeCell(this, cell, selected);
                 cell.setClickable(true);
                 cell.setFocusable(true);
                 cell.setOnClickListener(new View.OnClickListener() {

@@ -21,8 +21,16 @@ import android.view.WindowManager;
  */
 final class UiInsets {
 
-    /** 与 liquid_bg 深空底色一致，作为系统导航栏区域兜底颜色。 */
-    private static final int NAV_BAR_COLOR = 0xFF050A14;
+    /** 与当前主题背景底色一致，作为系统导航栏区域兜底颜色。 */
+    private static int navBarColor(Activity activity) {
+        if (ThemeManager.isA(activity)) {
+            return 0xFF05070B;
+        }
+        if (ThemeManager.isB(activity)) {
+            return 0xFF0E0C0A;
+        }
+        return 0xFF060B16;
+    }
 
     private UiInsets() {
     }
@@ -72,7 +80,7 @@ final class UiInsets {
         if (Build.VERSION.SDK_INT >= 21) {
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(NAV_BAR_COLOR);
+            window.setNavigationBarColor(navBarColor(activity));
         }
         if (Build.VERSION.SDK_INT >= 29) {
             // 系统在深浅判断不一时会给导航栏叠加一层对比度遮罩（浅色机型上就是白边），关闭它。
