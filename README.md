@@ -8,19 +8,20 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.24.apk`（223,616 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.26.apk`（232,056 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.26/gytv-mobile-V1.5.26.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ℹ️ 本地已构建 **V1.5.26（方案 A 深空极简唯一主题，完整重做手机端 UI；已移除暖金杂志 / 流光玻璃两套主题）**，本地包 `/workspace/APK/gytv-mobile-V1.5.26.apk`（232,054 字节，SHA256 `1d31fec2c90d11b159629d232f2e34bf9533b63c0d0a757f3b251db57749ae3b`），待推送后上线。
+> ℹ️ **V1.5.26（方案 A 深空极简唯一主题，完整重做手机端 UI；已移除暖金杂志 / 流光玻璃两套主题）已正式发布**，Release 资产 `gytv-mobile-V1.5.26.apk`（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`）。
 >
-> ✅ 发布状态：V1.5.24（修复手机端底部系统导航栏浅色白边：统一深空色导航栏 + 关闭系统对比度遮罩 + 浅色系统栏图标，仅界面适配）已推送 main / tag `V1.5.24`，GitHub Actions 构建并发布 Release（main 运行 `51029890747`、tag 运行 `51029890449` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 223,616 字节 / SHA256 `f99214d060b051da2fc392d8b8bc8036b6e7bbd215c7883de713205f75af7c91`（本地正式签名构建 223,621 字节 / SHA256 `1001c37f6747f744d764aebc3a205f50ff2b72247e8057f00f772f3fc00c6ea7`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 36 / versionName V1.5.24，Android 5.1.1 模拟器端到端实测通过）。V1.5.23 已归档为上一版本；回滚标签 `rollback-V1.5.23-official` 已推送。
+> ✅ 发布状态：V1.5.26（按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航，详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；仅手机端，TV 端未动）已推送 main / tag `V1.5.26`，GitHub Actions 构建并发布 Release（main 运行 `51283106701`、tag 运行 `51283107841` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 232,056 字节 / SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`（本地正式签名构建 232,054 字节 / SHA256 `1d31fec2c90d11b159629d232f2e34bf9533b63c0d0a757f3b251db57749ae3b`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 38 / versionName V1.5.26，Android 5.1.1 模拟器端到端实测通过）。V1.5.24 归档为上一版本；回滚标签 `rollback-V1.5.24-official` 已推送。
+> 上一版 ✅ 发布状态：V1.5.24（修复手机端底部系统导航栏浅色白边）Release 资产 223,616 字节 / SHA256 `f99214d060b051da2fc392d8b8bc8036b6e7bbd215c7883de713205f75af7c91`（main `51029890747`、tag `51029890449` success）。
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.26（本地构建，待推送）** | `/workspace/APK/gytv-mobile-V1.5.26.apk`（232,054 字节，SHA256 `1d31fec2c90d11b159629d232f2e34bf9533b63c0d0a757f3b251db57749ae3b`） | 按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航（首页/电影/剧集/综艺/动漫），详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；弹窗/账号行/输入框/更新弹窗统一深空极简；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.26（线上最新）** | [gytv-mobile-V1.5.26.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.26/gytv-mobile-V1.5.26.apk)（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`） | 按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航（首页/电影/剧集/综艺/动漫），详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；弹窗/账号行/输入框/更新弹窗统一深空极简；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.25（已被 V1.5.26 取代） | `/workspace/APK/gytv-mobile-V1.5.25.apk`（231,136 字节，SHA256 `f4dc28a6107afc1e99d6bba60c2817453aeb5e87e3b351abb463b633bf8d5eee`） | 三套主题皮肤同时内置：深空极简（纯黑+白胶囊+青绿）、暖金杂志（暖黑+琥珀金+衬线+米白相框）、流光玻璃（极光+毛玻璃+青绿→天蓝渐变，默认延续 V1.5.24）；设置页新增「主题皮肤」三按钮直接切换并即时重建；首页/详情/搜索/设置全页套用，系统导航栏底色跟随主题；仅手机端改动，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
-| **V1.5.24（线上最新）** | [gytv-mobile-V1.5.24.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk) | 修复底部系统导航栏浅色白边：页面统一深空色导航栏（#050A14）、关闭系统对比度遮罩、系统栏图标保持浅色，兼容 Android 5.0~16；仅系统栏适配，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.24（上一版本） | [gytv-mobile-V1.5.24.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk) | 修复底部系统导航栏浅色白边：页面统一深空色导航栏（#050A14）、关闭系统对比度遮罩、系统栏图标保持浅色，兼容 Android 5.0~16；仅系统栏适配，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.23（上一版本） | [gytv-mobile-V1.5.23.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk) | 液态悬浮玻璃 UI：动态极光背景 + 带悬浮投影/镜面高光/流动光带/折射亮环的玻璃面板与圆角玻璃弹窗，覆盖首页/详情/搜索/设置/播放页/登录/更新弹窗；仅界面改动，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.21 | [gytv-mobile-V1.5.21.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk) | 起播流水线化（detail 返回即探测当前源、搜索并行）；沿用上次线路可用提前结束、不可用自动等待其它候选并回退；已知线路全失败自动补搜其它片源；补齐失败路径日志；主界面配置变化不重建防重复请求；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.20（上一版本） | [gytv-mobile-V1.5.20.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.20/gytv-mobile-V1.5.20.apk) | 自动下一集/选集沿用当前线路 + 最近播放/继续播放优先沿用上次线路；含 V1.5.19 冷启动/首次切账号主界面海报黑屏优化与本地运行日志；固定发布签名 `CN=GYTV Mobile` |
@@ -47,7 +48,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
 
-## 版本 V1.5.26（方案 A「深空极简」完整重做手机端 UI，移除其余两套主题；本地构建，待推送 GitHub）
+## 版本 V1.5.26（方案 A「深空极简」完整重做手机端 UI，移除其余两套主题；已发布 GitHub Release）
 
 - **需求**：手机端按照 A 方案「深空极简」做完整的 UI 处理，移除另两套 UI（暖金杂志 / 流光玻璃）；仅手机端，TV 端不动。
 - **实现**（仅手机端 `GYTV-Mobile`；业务逻辑、接口、播放链路不变）：
@@ -62,9 +63,9 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
   - 搜索页、设置页（无主题区块）、登录页（清数据后重新登录 tester 成功）、账号管理弹窗、退出登录确认弹窗均正常，无崩溃；
   - `apksigner` 校验 `CN=GYTV Mobile`；`aapt2` 校验 `com.gytv.mobile` / versionCode 38 / versionName `V1.5.26`；
   - 截图 `/workspace/APK/手机端V1.5.26-深空极简/`（总览 + 首页/电影/最近播放/详情/搜索/设置/登录 7 张）；安装包 `/workspace/APK/gytv-mobile-V1.5.26.apk`；回滚快照 `/workspace/rollback/V1.5.26-official/`。
-- **发布状态**：本地提交 `b9db37b`（功能）+ 文档提交，**尚未推送 GitHub / 未打 tag / 未发布 Release**；线上最新仍为 V1.5.24。TV 端无改动（仍为 T2.4.17）。
+- **发布状态**：已发布。本地提交 `b9db37b`（功能）+ `35a3545`（文档）；main、tag `V1.5.26`、回滚标签 `rollback-V1.5.24-official`（→ `76fc34c`）已推送 GitHub；GitHub Actions main `51283106701` / tag `51283107841` 均 success；Release 非草稿、非预发布，资产 `gytv-mobile-V1.5.26.apk` 232,056 字节 / SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`（本地构建 232,054 字节 / SHA256 `1d31fec2c90d11b159629d232f2e34bf9533b63c0d0a757f3b251db57749ae3b`，仅构建元数据差异）；`apksigner` 校验 Release 资产 `CN=GYTV Mobile`，`aapt2` 校验 `com.gytv.mobile` / versionCode 38 / versionName `V1.5.26`；`/workspace/APK/gytv-mobile-V1.5.26.apk` 与回滚快照 `/workspace/rollback/V1.5.26-official/` 已替换为 Release 资产副本。TV 端无改动（仍为 T2.4.17）。
 
-## 版本 V1.5.25（三套主题皮肤 + 设置页主题切换；本地构建，待推送 GitHub）
+## 版本 V1.5.25（三套主题皮肤 + 设置页主题切换；已被 V1.5.26 取代，未发布）
 
 - **需求**：把已出的三套手机端 UI 主题（深空极简 / 暖金杂志 / 流光玻璃 2.0）同时做进手机端 APP，在设置页提供主题切换按钮，可随时切换三种界面；仅限手机端，TV 端不动。
 - **实现**（仅手机端 `GYTV-Mobile`，TV 端零改动；业务逻辑/播放链路/接口不变）：
@@ -79,7 +80,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
   - 三套主题首页、设置页、详情页（长剧测试：头图/简介/演职员/继续播放/收藏/选集/分页）逐页截图验证配色、字体、卡片边框、按钮与选中态正常，无崩溃、无重叠；
   - 搜索页、热门电影网格（评分徽章）、最近播放详情跳播放页正常；`apksigner` 校验 `CN=GYTV Mobile`，`aapt2` 校验 `com.gytv.mobile` / versionCode 37 / versionName `V1.5.25`；
   - 截图 `/workspace/APK/手机端V1.5.25-三主题/`（三主题首页/设置/详情 9 张 + `00-三主题切换总览.png`）；安装包 `/workspace/APK/gytv-mobile-V1.5.25.apk`；回滚快照 `/workspace/rollback/V1.5.25-official/`。
-- **发布状态**：本地提交 `8aa8d22`，**尚未推送 GitHub / 未打 tag / 未发布 Release**；线上最新仍为 V1.5.24。待确认后推送 main、tag `V1.5.25` 与回滚标签 `rollback-V1.5.24-official` 并发布。
+- **发布状态**：未单独发布——已被 V1.5.26 取代（V1.5.26 已移除三主题切换并只保留深空极简）；提交 `8aa8d22` 保留在历史中，不单独打 tag / 发 Release。
 
 ## 版本 V1.5.24（修复底部系统导航栏浅色白边；已发布 GitHub Release）
 
