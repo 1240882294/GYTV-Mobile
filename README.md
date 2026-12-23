@@ -16,6 +16,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 | 版本 | 安装包 |
 | --- | --- |
+| **V1.5.25（本地构建，待推送）** | `/workspace/APK/gytv-mobile-V1.5.25.apk`（231,136 字节，SHA256 `f4dc28a6107afc1e99d6bba60c2817453aeb5e87e3b351abb463b633bf8d5eee`） | 三套主题皮肤同时内置：深空极简（纯黑+白胶囊+青绿）、暖金杂志（暖黑+琥珀金+衬线+米白相框）、流光玻璃（极光+毛玻璃+青绿→天蓝渐变，默认延续 V1.5.24）；设置页新增「主题皮肤」三按钮直接切换并即时重建；首页/详情/搜索/设置全页套用，系统导航栏底色跟随主题；仅手机端改动，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | **V1.5.24（线上最新）** | [gytv-mobile-V1.5.24.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk) | 修复底部系统导航栏浅色白边：页面统一深空色导航栏（#050A14）、关闭系统对比度遮罩、系统栏图标保持浅色，兼容 Android 5.0~16；仅系统栏适配，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.23（上一版本） | [gytv-mobile-V1.5.23.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk) | 液态悬浮玻璃 UI：动态极光背景 + 带悬浮投影/镜面高光/流动光带/折射亮环的玻璃面板与圆角玻璃弹窗，覆盖首页/详情/搜索/设置/播放页/登录/更新弹窗；仅界面改动，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.21 | [gytv-mobile-V1.5.21.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.21/gytv-mobile-V1.5.21.apk) | 起播流水线化（detail 返回即探测当前源、搜索并行）；沿用上次线路可用提前结束、不可用自动等待其它候选并回退；已知线路全失败自动补搜其它片源；补齐失败路径日志；主界面配置变化不重建防重复请求；固定发布签名 `CN=GYTV Mobile` |
@@ -42,6 +43,23 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.25（三套主题皮肤 + 设置页主题切换；本地构建，待推送 GitHub）
+
+- **需求**：把已出的三套手机端 UI 主题（深空极简 / 暖金杂志 / 流光玻璃 2.0）同时做进手机端 APP，在设置页提供主题切换按钮，可随时切换三种界面；仅限手机端，TV 端不动。
+- **实现**（仅手机端 `GYTV-Mobile`，TV 端零改动；业务逻辑/播放链路/接口不变）：
+  - 新增 `ThemeManager`：`ui_theme` 偏好（`a`/`b`/`c`，默认 `c` 流光玻璃延续原界面）；统一提供调色板（强调色/文字/评分/圆角/字体）、背景（A `theme_bg_a` 近纯黑+淡青绿/深蓝光晕；B `theme_bg_b` 暖黑+琥珀金光晕；C 沿用 `LiquidBackdropDrawable` 动态极光）、形状与组件样式（品牌标/搜索胶囊/圆形图标按钮/卡片/功能行/主次按钮/Tab/选集格/收藏/海报卡/主题选择按钮）；
+  - 主界面 `MainActivity`：按主题套用品牌标、搜索框、设置/用户按钮、5 个分区 Tab（A 白胶囊、B 金块、C 青绿→天蓝渐变）、栏目标题（B 衬线）、数量徽标、海报卡片（A 深色细描边、B 暖黑金边+米白相框+金色评分、C 原玻璃卡）、登录面板与主按钮；
+  - 详情页 `DetailActivity`：返回按钮、海报框（B 米白相框）、播放主按钮（A 白胶囊 / B 金块 / C 渐变）、从头播放/收藏、选集分页 Tab 与 5 列选集格（选中态随主题）、短评卡片、演职员文字随主题；
+  - 搜索页 `SearchActivity`：搜索框、搜索/聚合按钮、历史/联想/结果列表文字配色；设置页 `SettingsActivity`：新增「主题皮肤」三按钮（深空极简 / 暖金杂志 / 流光玻璃）+ 当前主题说明，点击即写入偏好并重建页面；
+  - 首页/详情/搜索/设置 `onResume` 检测主题变化自动 `recreate()`；`UiInsets` 系统导航栏底色跟随主题（A `#05070B` / B `#0E0C0A` / C `#060B16`）；播放页保持中性深色；
+  - 版本 `V1.5.25`（`versionCode 37`，`app/build.gradle`、`ApiClient` 兜底版本串）。
+- **实测**（Android 5.1.1 / API 22 模拟器 + 本地 HTTPS Mock，正式签名包 231,136 字节 / SHA256 `f4dc28a6107afc1e99d6bba60c2817453aeb5e87e3b351abb463b633bf8d5eee`）：
+  - 设置页主题三按钮切换 A/B/C 均即时重建，选中态与说明同步；
+  - 三套主题首页、设置页、详情页（长剧测试：头图/简介/演职员/继续播放/收藏/选集/分页）逐页截图验证配色、字体、卡片边框、按钮与选中态正常，无崩溃、无重叠；
+  - 搜索页、热门电影网格（评分徽章）、最近播放详情跳播放页正常；`apksigner` 校验 `CN=GYTV Mobile`，`aapt2` 校验 `com.gytv.mobile` / versionCode 37 / versionName `V1.5.25`；
+  - 截图 `/workspace/APK/手机端V1.5.25-三主题/`（三主题首页/设置/详情 9 张 + `00-三主题切换总览.png`）；安装包 `/workspace/APK/gytv-mobile-V1.5.25.apk`；回滚快照 `/workspace/rollback/V1.5.25-official/`。
+- **发布状态**：本地提交 `8aa8d22`，**尚未推送 GitHub / 未打 tag / 未发布 Release**；线上最新仍为 V1.5.24。待确认后推送 main、tag `V1.5.25` 与回滚标签 `rollback-V1.5.24-official` 并发布。
 
 ## 版本 V1.5.24（修复底部系统导航栏浅色白边；已发布 GitHub Release）
 
