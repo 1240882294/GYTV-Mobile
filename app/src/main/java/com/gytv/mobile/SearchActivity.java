@@ -73,7 +73,6 @@ public class SearchActivity extends Activity {
     private static final int SEARCH_RETRY_TIMEOUT_MS = 30000;
     private static final long SEARCH_RETRY_DELAY_MS = 600L;
     private int searchSeq = 0;
-    private String appliedThemeId;
 
     private ApiClient client;
     private EditText etQuery;
@@ -255,18 +254,8 @@ public class SearchActivity extends Activity {
         }
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (appliedThemeId != null && !appliedThemeId.equals(ThemeManager.id(this))) {
-            recreate();
-            return;
-        }
-    }
-
-    /** V1.5.25：按当前主题套用搜索页样式 */
+    /** V1.5.26：深空极简主题 —— 搜索页样式 */
     private void applyThemeChrome() {
-        appliedThemeId = ThemeManager.id(this);
         ThemeManager.applyBackground(this, findViewById(R.id.root_search));
         View back = findViewById(R.id.btn_back);
         if (back instanceof TextView) {
@@ -488,13 +477,8 @@ public class SearchActivity extends Activity {
             ThemeManager.applyPrimaryButton(SearchActivity.this, btnAggregate);
             btnAggregate.setTextColor(ThemeManager.inkOnAccent(SearchActivity.this));
         } else {
-            if (ThemeManager.isC(SearchActivity.this)) {
-                LiquidGlass.apply(btnAggregate, 20f, LiquidGlassDrawable.STYLE_TEAL, 3f, false);
-                btnAggregate.setTextColor(0xFFFFFFFF);
-            } else {
-                ThemeManager.applySecondaryButton(SearchActivity.this, btnAggregate);
-                btnAggregate.setTextColor(ThemeManager.textSecondary(SearchActivity.this));
-            }
+            ThemeManager.applySecondaryButton(SearchActivity.this, btnAggregate);
+            btnAggregate.setTextColor(ThemeManager.textSecondary(SearchActivity.this));
         }
     }
 

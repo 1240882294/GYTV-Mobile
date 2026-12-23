@@ -36,9 +36,6 @@ import java.util.List;
 public class SettingsActivity extends Activity {
 
     private ApiClient client;
-    private String appliedThemeId;
-    private TextView[] themeButtons;
-    private TextView tvThemeDesc;
     private TextView tvVersion;
     private TextView tvAccount;
     private TextView tvCache;
@@ -62,29 +59,7 @@ public class SettingsActivity extends Activity {
         tvAccount = (TextView) findViewById(R.id.tv_account);
         tvCache = (TextView) findViewById(R.id.tv_cache);
         tvBuffer = (TextView) findViewById(R.id.tv_buffer);
-        themeButtons = new TextView[] {
-                (TextView) findViewById(R.id.btn_theme_a),
-                (TextView) findViewById(R.id.btn_theme_b),
-                (TextView) findViewById(R.id.btn_theme_c)
-        };
-        tvThemeDesc = (TextView) findViewById(R.id.tv_theme_desc);
-        for (int i = 0; i < themeButtons.length; i++) {
-            final String themeId = i == 0 ? ThemeManager.THEME_A
-                    : (i == 1 ? ThemeManager.THEME_B : ThemeManager.THEME_C);
-            themeButtons[i].setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (themeId.equals(ThemeManager.id(SettingsActivity.this))) {
-                        return;
-                    }
-                    ThemeManager.setTheme(SettingsActivity.this, themeId);
-                    AppLog.i("Theme", "设置主题 -> " + themeId);
-                    recreate();
-                }
-            });
-        }
         applyThemeChrome();
-        updateThemeChoices();
 
         findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -133,16 +108,11 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (appliedThemeId != null && !appliedThemeId.equals(ThemeManager.id(this))) {
-            recreate();
-            return;
-        }
         refreshSummary();
     }
 
-    /** V1.5.25：按当前主题套用设置页样式 */
+    /** V1.5.26：深空极简主题 —— 设置页样式 */
     private void applyThemeChrome() {
-        appliedThemeId = ThemeManager.id(this);
         ThemeManager.applyBackground(this, findViewById(R.id.root_settings));
         View back = findViewById(R.id.btn_back);
         if (back instanceof TextView) {
@@ -150,11 +120,7 @@ public class SettingsActivity extends Activity {
             ((TextView) back).setTextColor(ThemeManager.textPrimary(this));
         }
         View card = findViewById(R.id.settings_card);
-        if (ThemeManager.isC(this)) {
-            LiquidGlass.apply(card, 22f, LiquidGlassDrawable.STYLE_GLASS, 8f, true);
-        } else {
-            ThemeManager.applyCard(this, card, true);
-        }
+        ThemeManager.applyCard(this, card, true);
         if (card instanceof TextView) {
             ((TextView) card).setTextColor(ThemeManager.textPrimary(this));
         }
@@ -169,15 +135,12 @@ public class SettingsActivity extends Activity {
             }
         }
         int accent = ThemeManager.accent(this);
-        int[] sectionIds = {R.id.tv_title_theme, R.id.tv_title_account_version, R.id.tv_title_features};
+        int[] sectionIds = {R.id.tv_title_account_version, R.id.tv_title_features};
         for (int id : sectionIds) {
             TextView tv = (TextView) findViewById(id);
             if (tv != null) {
                 tv.setTextColor(accent);
             }
-        }
-        if (tvThemeDesc != null) {
-            tvThemeDesc.setTextColor(ThemeManager.textMuted(this));
         }
         if (tvVersion != null) {
             tvVersion.setTextColor(ThemeManager.textPrimary(this));
@@ -190,19 +153,6 @@ public class SettingsActivity extends Activity {
         }
         if (tvBuffer != null) {
             tvBuffer.setTextColor(ThemeManager.textPrimary(this));
-        }
-    }
-
-    private void updateThemeChoices() {
-        String current = ThemeManager.id(this);
-        String[] ids = {ThemeManager.THEME_A, ThemeManager.THEME_B, ThemeManager.THEME_C};
-        if (themeButtons != null) {
-            for (int i = 0; i < themeButtons.length; i++) {
-                ThemeManager.styleThemeChoice(this, themeButtons[i], ids[i].equals(current));
-            }
-        }
-        if (tvThemeDesc != null) {
-            tvThemeDesc.setText("当前：" + ThemeManager.label(current) + " · " + ThemeManager.tagline(current));
         }
     }
 

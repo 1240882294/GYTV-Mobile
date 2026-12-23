@@ -36,6 +36,12 @@ public class GlyphView extends View {
     public static final int ICON_REW = 19;
     public static final int ICON_SEARCH = 20;
     public static final int ICON_USER = 21;
+    public static final int ICON_HOME = 22;
+    public static final int ICON_FILM = 23;
+    public static final int ICON_TV = 24;
+    public static final int ICON_MIC = 25;
+    public static final int ICON_SPARK = 26;
+    public static final int ICON_CLOCK = 27;
 
     private int icon = ICON_PLAY;
     private int iconColor = Color.WHITE;
@@ -299,6 +305,69 @@ public class GlyphView extends View {
                 paint.setStrokeWidth(s * 0.32f);
                 rect.set(cx - s * 0.78f, cy + s * 0.08f, cx + s * 0.78f, cy + s * 1.42f);
                 canvas.drawArc(rect, 190, 160, false, paint);
+                break;
+            case ICON_HOME:
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(s * 0.24f);
+                path.moveTo(cx - s * 0.95f, cy - s * 0.05f);
+                path.lineTo(cx, cy - s * 0.95f);
+                path.lineTo(cx + s * 0.95f, cy - s * 0.05f);
+                canvas.drawPath(path, paint);
+                path.reset();
+                path.moveTo(cx - s * 0.72f, cy - s * 0.12f);
+                path.lineTo(cx - s * 0.72f, cy + s * 0.92f);
+                path.lineTo(cx + s * 0.72f, cy + s * 0.92f);
+                path.lineTo(cx + s * 0.72f, cy - s * 0.12f);
+                canvas.drawPath(path, paint);
+                path.reset();
+                path.moveTo(cx - s * 0.2f, cy + s * 0.92f);
+                path.lineTo(cx - s * 0.2f, cy + s * 0.32f);
+                path.lineTo(cx + s * 0.2f, cy + s * 0.32f);
+                path.lineTo(cx + s * 0.2f, cy + s * 0.92f);
+                canvas.drawPath(path, paint);
+                break;
+            case ICON_FILM:
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(s * 0.22f);
+                rect.set(cx - s * 0.92f, cy - s * 0.82f, cx + s * 0.92f, cy + s * 0.82f);
+                canvas.drawRoundRect(rect, s * 0.2f, s * 0.2f, paint);
+                canvas.drawLine(cx - s * 0.34f, cy - s * 0.8f, cx - s * 0.34f, cy + s * 0.8f, paint);
+                canvas.drawLine(cx + s * 0.34f, cy - s * 0.8f, cx + s * 0.34f, cy + s * 0.8f, paint);
+                break;
+            case ICON_TV:
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(s * 0.22f);
+                rect.set(cx - s * 0.9f, cy - s * 0.55f, cx + s * 0.9f, cy + s * 0.72f);
+                canvas.drawRoundRect(rect, s * 0.2f, s * 0.2f, paint);
+                canvas.drawLine(cx - s * 0.5f, cy - s * 0.95f, cx - s * 0.15f, cy - s * 0.55f, paint);
+                canvas.drawLine(cx + s * 0.5f, cy - s * 0.95f, cx + s * 0.15f, cy - s * 0.55f, paint);
+                canvas.drawLine(cx - s * 0.45f, cy + s * 0.95f, cx + s * 0.45f, cy + s * 0.95f, paint);
+                break;
+            case ICON_MIC:
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(s * 0.24f);
+                rect.set(cx - s * 0.36f, cy - s * 0.98f, cx + s * 0.36f, cy + s * 0.3f);
+                canvas.drawRoundRect(rect, s * 0.36f, s * 0.36f, paint);
+                rect.set(cx - s * 0.72f, cy - s * 0.42f, cx + s * 0.72f, cy + s * 0.52f);
+                canvas.drawArc(rect, 0, 180, false, paint);
+                canvas.drawLine(cx, cy + s * 0.52f, cx, cy + s * 0.95f, paint);
+                break;
+            case ICON_SPARK:
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(s * 0.22f);
+                path.moveTo(cx, cy - s);
+                path.quadTo(cx + s * 0.18f, cy - s * 0.18f, cx + s, cy);
+                path.quadTo(cx + s * 0.18f, cy + s * 0.18f, cx, cy + s);
+                path.quadTo(cx - s * 0.18f, cy + s * 0.18f, cx - s, cy);
+                path.quadTo(cx - s * 0.18f, cy - s * 0.18f, cx, cy - s);
+                canvas.drawPath(path, paint);
+                break;
+            case ICON_CLOCK:
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(s * 0.22f);
+                canvas.drawCircle(cx, cy, s * 0.9f, paint);
+                canvas.drawLine(cx, cy - s * 0.45f, cx, cy, paint);
+                canvas.drawLine(cx, cy, cx + s * 0.38f, cy + s * 0.22f, paint);
                 break;
             default:
                 break;

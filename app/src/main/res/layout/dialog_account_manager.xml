@@ -125,7 +125,7 @@
                 android:gravity="center"
                 android:singleLine="true"
                 android:text="+ 添加账号"
-                android:textColor="#052E1A"
+                android:textColor="#05070B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>

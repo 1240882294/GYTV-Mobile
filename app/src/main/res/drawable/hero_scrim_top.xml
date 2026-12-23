@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深空极简 Hero 顶部压暗：保证顶栏图标在亮色海报上可读 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#B305070B"
+        android:centerColor="#3305070B"
+        android:centerY="0.24"
+        android:endColor="#0005070B"
+        android:type="linear" />
+</shape>

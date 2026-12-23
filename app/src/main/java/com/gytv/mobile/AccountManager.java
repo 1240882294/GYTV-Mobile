@@ -230,14 +230,14 @@ final class AccountManager {
                 View row = activity.getLayoutInflater().inflate(R.layout.item_account_row, listBox, false);
                 GlyphView avatar = (GlyphView) row.findViewById(R.id.iv_account_avatar);
                 avatar.setIcon(GlyphView.ICON_USER);
-                avatar.setIconColor(isCurrent ? 0xFF052E1A : 0xFF8FA3B8);
+                avatar.setIconColor(isCurrent ? 0xFF052A18 : 0xB3FFFFFF);
                 avatar.setBackgroundResource(isCurrent
                         ? R.drawable.account_avatar_current_bg
                         : R.drawable.account_avatar_bg);
                 ((TextView) row.findViewById(R.id.tv_account_name)).setText(account.username);
                 TextView sub = (TextView) row.findViewById(R.id.tv_account_sub);
                 sub.setText(isCurrent ? "当前登录账号" : "点击切换账号 · 长按移除");
-                sub.setTextColor(isCurrent ? 0xFF86EFAC : 0xFF7E91A6);
+                sub.setTextColor(isCurrent ? 0xFF3FE0A0 : 0x80FFFFFF);
                 row.findViewById(R.id.tv_account_badge).setVisibility(isCurrent ? View.VISIBLE : View.GONE);
                 row.findViewById(R.id.tv_account_arrow).setVisibility(isCurrent ? View.GONE : View.VISIBLE);
                 row.setSelected(isCurrent);

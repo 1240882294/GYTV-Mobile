@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#1565C0</item>
-        <item name="android:colorAccent">#42A5F5</item>
-        <item name="android:windowBackground">@drawable/liquid_bg</item>
+        <item name="android:colorPrimary">#05070B</item>
+        <item name="android:colorAccent">#3FE0A0</item>
+        <item name="android:windowBackground">@drawable/theme_bg_a</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">#050A14</item>
+        <item name="android:navigationBarColor">#05070B</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:alertDialogTheme">@style/LiquidAlertDialog</item>
@@ -16,9 +16,9 @@
         <item name="android:windowBackground">@drawable/dialog_panel_bg</item>
         <item name="android:windowIsFloating">true</item>
         <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:colorAccent">#5EEAD4</item>
+        <item name="android:colorAccent">#3FE0A0</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#C7D2DE</item>
+        <item name="android:textColorSecondary">#B8FFFFFF</item>
     </style>
 
     <!-- 手机端深色圆角弹窗（账号管理/账号表单/确认） -->
@@ -28,7 +28,7 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:colorAccent">#22C55E</item>
+        <item name="android:colorAccent">#3FE0A0</item>
     </style>
 
     <!-- 设置页功能模块按钮样式 -->

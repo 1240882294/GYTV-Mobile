@@ -48,7 +48,6 @@ public class DetailActivity extends Activity {
     };
 
     private ApiClient client;
-    private String appliedThemeId;
     private String source = "";
     private String id = "";
     private String fallbackTitle = "";
@@ -60,9 +59,7 @@ public class DetailActivity extends Activity {
     private TextView tvTitle;
     private TextView tvMeta;
     private TextView tvRating;
-    private BlurBackdropView heroBackdrop;
-    private ImageView ivPosterCard;
-    private String lastBackdropUrl = "";
+    private ImageView heroBackdrop;
     private TextView tvSummary;
     private TextView tvSummaryToggle;
     private TextView tvStatus;
@@ -124,8 +121,7 @@ public class DetailActivity extends Activity {
         tvTitle = (TextView) findViewById(R.id.tv_title);
         tvMeta = (TextView) findViewById(R.id.tv_meta);
         tvRating = (TextView) findViewById(R.id.tv_rating);
-        heroBackdrop = (BlurBackdropView) findViewById(R.id.hero_backdrop);
-        ivPosterCard = (ImageView) findViewById(R.id.iv_poster_card);
+        heroBackdrop = (ImageView) findViewById(R.id.hero_backdrop);
         tvSummary = (TextView) findViewById(R.id.tv_summary);
         tvSummaryToggle = (TextView) findViewById(R.id.tv_summary_toggle);
         tvStatus = (TextView) findViewById(R.id.tv_status);
@@ -153,14 +149,6 @@ public class DetailActivity extends Activity {
             @Override
             public void onClick(View v) {
                 finish();
-            }
-        });
-        final float posterRadius = 11f * getResources().getDisplayMetrics().density;
-        ivPosterCard.setClipToOutline(true);
-        ivPosterCard.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), posterRadius);
             }
         });
         renderPosterUi();
@@ -196,9 +184,8 @@ public class DetailActivity extends Activity {
         requestFavoritesIfNeeded();
     }
 
-    /** V1.5.25：按当前主题套用详情页静态视图样式（动态视图在构建时逐项套用） */
+    /** V1.5.26：深空极简主题 —— 详情页静态视图样式（动态视图在构建时逐项套用） */
     private void applyThemeChrome() {
-        appliedThemeId = ThemeManager.id(this);
         ThemeManager.applyBackground(this, findViewById(R.id.root_detail));
         ThemeManager.applyIconButton(this, findViewById(R.id.btn_back));
         ThemeManager.applyPrimaryButton(this, tvBtnPlayMain);
@@ -212,26 +199,13 @@ public class DetailActivity extends Activity {
         }
         ThemeManager.applyFavoriteButton(this, tvBtnFavorite, false);
 
-        View posterFrame = (View) ivPosterCard.getParent();
-        if (posterFrame != null) {
-            if (ThemeManager.isB(this)) {
-                int pad = dp(3);
-                posterFrame.setPadding(pad, pad, pad, pad);
-                posterFrame.setBackground(roundedStroke(2, 2, 0xFFEFE6D4));
-            } else if (ThemeManager.isA(this)) {
-                posterFrame.setPadding(dp(1), dp(1), dp(1), dp(1));
-                posterFrame.setBackground(roundedStroke(12, 1, 0x33FFFFFF));
-            } else {
-                LiquidGlass.apply(posterFrame, 13f, LiquidGlassDrawable.STYLE_GLASS, 6f, true);
-            }
-        }
-
         if (tvTitle != null) {
             tvTitle.setTextColor(ThemeManager.textPrimary(this));
             tvTitle.setTypeface(ThemeManager.titleTypeface(this, true));
         }
         if (tvMeta != null) {
-            tvMeta.setTextColor(ThemeManager.textSecondary(this));
+            tvMeta.setTextColor(ThemeManager.accent(this));
+            tvMeta.setTypeface(ThemeManager.titleTypeface(this, true));
         }
         if (tvRating != null) {
             tvRating.setTextColor(ThemeManager.ratingColor(this));
@@ -271,10 +245,6 @@ public class DetailActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (appliedThemeId != null && !appliedThemeId.equals(ThemeManager.id(this))) {
-            recreate();
-            return;
-        }
         // 从播放页返回后重新读取最近播放，刷新「继续播放 / 上次看到第 N 集」
         loadPlayRecords();
         requestFavoritesIfNeeded();
@@ -542,23 +512,10 @@ public class DetailActivity extends Activity {
         if (poster.length() == 0) {
             return;
         }
-        if (ivPosterCard != null) {
-            PosterLoader.load(this, client, poster, ivPosterCard, dp(220), dp(300));
-        }
-        if (heroBackdrop != null && !poster.equals(lastBackdropUrl)) {
-            lastBackdropUrl = poster;
-            final String requestUrl = poster;
-            PosterLoader.loadBitmap(this, client, requestUrl, dp(140), dp(200), new PosterLoader.BitmapCallback() {
-                @Override
-                public void onBitmap(final Bitmap bitmap) {
-                    if (bitmap == null || isFinishing() || heroBackdrop == null) {
-                        return;
-                    }
-                    if (requestUrl.equals(lastBackdropUrl)) {
-                        heroBackdrop.setBitmap(bitmap);
-                    }
-                }
-            });
+        if (heroBackdrop != null) {
+            int w = getResources().getDisplayMetrics().widthPixels;
+            PosterLoader.load(this, client, client.getSavedUsername(),
+                    poster, fallbackPoster, heroBackdrop, w, dp(300));
         }
     }
 
@@ -720,14 +677,8 @@ public class DetailActivity extends Activity {
             MediaDetailInfo.Comment c = info.comments.get(i);
             LinearLayout box = new LinearLayout(this);
             box.setOrientation(LinearLayout.VERTICAL);
-            box.setPadding(dp(14), dp(12), dp(14), dp(12));
-            if (ThemeManager.isA(this)) {
-                box.setBackground(ThemeManager.shape(this, 0x14FFFFFF, 12f, 1f, 0x1FFFFFFF));
-            } else if (ThemeManager.isB(this)) {
-                box.setBackground(ThemeManager.shape(this, 0xFF15110D, 3f, 1f, 0x33D9A441));
-            } else {
-                LiquidGlass.apply(box, 18f, LiquidGlassDrawable.STYLE_GLASS, 4f, false);
-            }
+            box.setPadding(dp(15), dp(13), dp(15), dp(13));
+            box.setBackground(ThemeManager.shape(this, 0x0DFFFFFF, 14f, 1f, 0x14FFFFFF));
 
             TextView header = new TextView(this);
             StringBuilder hs = new StringBuilder();
@@ -739,7 +690,7 @@ public class DetailActivity extends Activity {
                 hs.append("   ").append(c.date.substring(0, 10));
             }
             header.setText(hs.toString());
-            header.setTextColor(ThemeManager.isB(this) ? ThemeManager.ratingColor(this) : ThemeManager.accent(this));
+            header.setTextColor(ThemeManager.accent(this));
             header.setTextSize(13);
             header.setTypeface(null, android.graphics.Typeface.BOLD);
             box.addView(header);
