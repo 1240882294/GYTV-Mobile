@@ -12,6 +12,8 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
+> ℹ️ 本地已构建 **V1.5.27（首页 Hero「本周热播 · 热播剧集」改为随机轮播：从热播剧集随机抽取 5 部，每 5 秒自动切换 + 眉题旁指示点）**，本地包 `/workspace/APK/gytv-mobile-V1.5.27.apk`（234,313 字节，SHA256 `c56f189cdb2e7c8f2710df53a736158ace2dd3f1d8e84b6ab05d8deb4ee033bc`），待推送后上线。
+>
 > ℹ️ **V1.5.26（方案 A 深空极简唯一主题，完整重做手机端 UI；已移除暖金杂志 / 流光玻璃两套主题）已正式发布**，Release 资产 `gytv-mobile-V1.5.26.apk`（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`）。
 >
 > ✅ 发布状态：V1.5.26（按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航，详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；仅手机端，TV 端未动）已推送 main / tag `V1.5.26`，GitHub Actions 构建并发布 Release（main 运行 `51283106701`、tag 运行 `51283107841` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 232,056 字节 / SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`（本地正式签名构建 232,054 字节 / SHA256 `1d31fec2c90d11b159629d232f2e34bf9533b63c0d0a757f3b251db57749ae3b`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 38 / versionName V1.5.26，Android 5.1.1 模拟器端到端实测通过）。V1.5.24 归档为上一版本；回滚标签 `rollback-V1.5.24-official` 已推送。
@@ -19,6 +21,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 | 版本 | 安装包 |
 | --- | --- |
+| **V1.5.27（本地构建，待推送）** | `/workspace/APK/gytv-mobile-V1.5.27.apk`（234,313 字节，SHA256 `c56f189cdb2e7c8f2710df53a736158ace2dd3f1d8e84b6ab05d8deb4ee033bc`） | 首页 Hero「本周热播 · 热播剧集」改为随机轮播：启动/数据变化时从热播剧集随机洗牌抽取 5 部（不足 5 部取全部，无剧集回退热门电影），每 5 秒自动切换（海报与文案淡出淡入），眉题旁 5 个轮播指示点；同一批数据刷新保持顺序与进度，点击播放/详情打开当前影片，切栏目/离开页面暂停、返回恢复；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | **V1.5.26（线上最新）** | [gytv-mobile-V1.5.26.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.26/gytv-mobile-V1.5.26.apk)（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`） | 按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航（首页/电影/剧集/综艺/动漫），详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；弹窗/账号行/输入框/更新弹窗统一深空极简；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.25（已被 V1.5.26 取代） | `/workspace/APK/gytv-mobile-V1.5.25.apk`（231,136 字节，SHA256 `f4dc28a6107afc1e99d6bba60c2817453aeb5e87e3b351abb463b633bf8d5eee`） | 三套主题皮肤同时内置：深空极简（纯黑+白胶囊+青绿）、暖金杂志（暖黑+琥珀金+衬线+米白相框）、流光玻璃（极光+毛玻璃+青绿→天蓝渐变，默认延续 V1.5.24）；设置页新增「主题皮肤」三按钮直接切换并即时重建；首页/详情/搜索/设置全页套用，系统导航栏底色跟随主题；仅手机端改动，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.24（上一版本） | [gytv-mobile-V1.5.24.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk) | 修复底部系统导航栏浅色白边：页面统一深空色导航栏（#050A14）、关闭系统对比度遮罩、系统栏图标保持浅色，兼容 Android 5.0~16；仅系统栏适配，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
@@ -47,6 +50,23 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.27（首页 Hero 改为热播剧集随机轮播；本地构建，待推送 GitHub）
+
+- **需求**：将手机端最上面的「本周热播 · 热播剧集」改为轮播，从热播剧集里自动获取、随机获取；仅手机端，TV 端不动。
+- **实现**（`MainActivity.java`、`activity_main.xml`；业务逻辑、接口、播放链路不变）：
+  - **随机取材**：`renderHero()` 从 `homePage.hotTvShows` 随机洗牌后取前 5 部（不足 5 部取全部，热播剧集为空回退热门电影首位来源）；每次冷启动 / 首页数据变化（成员签名 `heroSourceSignature` 变化）重新洗牌随机；同一批数据刷新（从详情/设置返回、onResume 刷新）保持当前顺序与轮播进度，仅刷新条目引用；
+  - **自动轮播**：`HERO_AUTO_INTERVAL_MS = 5000`，`heroAutoTask` 每 5 秒 `showHero(heroIndex + 1, true)`；切换时背景海报与文案（`hero_info`）先 140ms 淡出、绑定新片后淡入（280ms / 260ms）；切到其它栏目（`renderActiveTab` 非首页）、`onPause`、切后台时 `stopHeroAuto()`，返回首页 / `onResume` 恢复（`startHeroAuto()`），登录页显示时停止；
+  - **指示点**：`activity_main.xml` 眉题行新增 `ll_hero_dots`，`updateHeroDots()` 动态生成 5 个小圆点（当前项白色 6dp 放大，其余半透明 5dp；仅 1 部时隐藏）；
+  - **点击行为**：`openHero()` 改用 `currentHeroItem`，`立即播放`/`详情` 打开当前轮播显示的影片（未就绪时回退原首位逻辑）；
+  - 版本 `V1.5.27`（`versionCode 39`，`app/build.gradle`、`ApiClient` 兜底版本串）。
+- **实测**（Android 5.1.1 / API 22 模拟器 + 本地 HTTPS Mock，正式签名包 234,313 字节 / SHA256 `c56f189cdb2e7c8f2710df53a736158ace2dd3f1d8e84b6ab05d8deb4ee033bc`）：
+  - 应用日志：`Hero 随机轮播 5 部：三体、三体 第8部、霓虹之下、三体 第4部、三体 第7部`；
+  - 间隔 6 秒连续截图：Hero 依次显示「三体 第7部」→「三体」→「霓虹之下」，指示点同步移动到第 5 / 第 1 / 第 3 个圆点，海报与文案正常淡入淡出；
+  - 点击「详情」打开当前轮播影片（三体）详情页，返回首页后顺序与进度保持（日志无重新洗牌）；切到电影栏目 11 秒再切回首页，Hero 仍为离开时的「霓虹之下」并按原进度继续；无崩溃；
+  - `apksigner` 校验 `CN=GYTV Mobile`；`aapt` 校验 `com.gytv.mobile` / versionCode 39 / versionName `V1.5.27`；
+  - 截图 `/workspace/APK/手机端V1.5.27-英雄轮播/`（总览 + 三张轮播画面）；安装包 `/workspace/APK/gytv-mobile-V1.5.27.apk`；回滚快照 `/workspace/rollback/V1.5.27-official/`。
+- **发布状态**：本地提交 `caa195b`（功能）+ 文档提交，**尚未推送 GitHub / 未打 tag / 未发布 Release**；线上最新仍为 V1.5.26。TV 端无改动（仍为 T2.4.17）。
 
 ## 版本 V1.5.26（方案 A「深空极简」完整重做手机端 UI，移除其余两套主题；已发布 GitHub Release）
 
