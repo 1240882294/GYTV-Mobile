@@ -8,22 +8,23 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.26.apk`（232,056 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.26/gytv-mobile-V1.5.26.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.28.apk`（234,336 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.28/gytv-mobile-V1.5.28.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ℹ️ 本地已构建 **V1.5.28（首页 Hero 随机轮播 + 热门电影/剧集仅取豆瓣中国大陆条目：请求 `/api/home?region=cn`，排除美剧/韩剧/日剧等；需服务端 v2.3.8 同步上线）**，本地包 `/workspace/APK/gytv-mobile-V1.5.28.apk`（234,343 字节，SHA256 `754bed285fd0408d2dd9e7d00af9a95b86e19d7da884ae1eed32f77731284063`），待推送后上线。
+> ℹ️ **V1.5.28（首页 Hero 随机轮播 + 热门电影/剧集仅取豆瓣中国大陆条目：请求 `/api/home?region=cn`，排除美剧/韩剧/日剧等；需服务端 v2.3.8 同步上线）已正式发布**，Release 资产 `gytv-mobile-V1.5.28.apk`（234,336 字节，SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`）。
 >
 > ℹ️ **V1.5.26（方案 A 深空极简唯一主题，完整重做手机端 UI；已移除暖金杂志 / 流光玻璃两套主题）已正式发布**，Release 资产 `gytv-mobile-V1.5.26.apk`（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`）。
 >
-> ✅ 发布状态：V1.5.26（按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航，详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；仅手机端，TV 端未动）已推送 main / tag `V1.5.26`，GitHub Actions 构建并发布 Release（main 运行 `51283106701`、tag 运行 `51283107841` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 232,056 字节 / SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`（本地正式签名构建 232,054 字节 / SHA256 `1d31fec2c90d11b159629d232f2e34bf9533b63c0d0a757f3b251db57749ae3b`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 38 / versionName V1.5.26，Android 5.1.1 模拟器端到端实测通过）。V1.5.24 归档为上一版本；回滚标签 `rollback-V1.5.24-official` 已推送。
+> ✅ 发布状态：V1.5.28（首页 Hero 改为热播剧集随机轮播：随机 5 部、每 5 秒自动切换 + 指示点；热门电影/热门剧集只取豆瓣中国大陆：手机端 `/api/home?limit=20&region=cn`，服务端 v2.3.8 按豆瓣卡片地区过滤「中国大陆」并翻页补齐，排除美剧/韩剧/日剧等；仅手机端，TV 端未动）已推送 main / tag `V1.5.28`，GitHub Actions 构建并发布 Release（main 运行 `51292988887`、tag 运行 `51292988374` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 234,336 字节 / SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`（本地正式签名构建 234,343 字节 / SHA256 `754bed285fd0408d2dd9e7d00af9a95b86e19d7da884ae1eed32f77731284063`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 40 / versionName V1.5.28，Android 5.1.1 模拟器端到端实测通过）。本地已同步服务端 v2.3.8（`/api/home?region=cn`，Actions main `51292939803` success，镜像 `ghcr.io/1240882294/gytv:v2.3.8` / `latest` digest `sha256:26d0d591…50be2`）。V1.5.26 归档为上一版本；回滚标签 `rollback-V1.5.26-official` 已推送。
+> 上一版 ✅ 发布状态：V1.5.26（按方案 A「深空极简」完整重做手机端 UI，移除暖金杂志 / 流光玻璃两套主题）Release 资产 232,056 字节 / SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`（main `51283106701`、tag `51283107841` success）。
 > 上一版 ✅ 发布状态：V1.5.24（修复手机端底部系统导航栏浅色白边）Release 资产 223,616 字节 / SHA256 `f99214d060b051da2fc392d8b8bc8036b6e7bbd215c7883de713205f75af7c91`（main `51029890747`、tag `51029890449` success）。
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.28（本地构建，待推送）** | `/workspace/APK/gytv-mobile-V1.5.28.apk`（234,343 字节，SHA256 `754bed285fd0408d2dd9e7d00af9a95b86e19d7da884ae1eed32f77731284063`） | 首页 Hero 随机轮播（含 V1.5.27）+ 热门电影/热门剧集只取豆瓣中国大陆：手机端 `/api/home?limit=20&region=cn`，服务端按豆瓣卡片地区过滤「中国大陆」并翻页补齐；排除美剧、韩剧、日剧等；热门综艺/新番不变；TV 端请求不带 region，完全不受影响 |
-| **V1.5.27（本地，已并入 V1.5.28）** | `/workspace/APK/gytv-mobile-V1.5.27.apk`（234,313 字节，SHA256 `c56f189cdb2e7c8f2710df53a736158ace2dd3f1d8e84b6ab05d8deb4ee033bc`） | 首页 Hero「本周热播 · 热播剧集」改为随机轮播：启动/数据变化时从热播剧集随机洗牌抽取 5 部（不足 5 部取全部，无剧集回退热门电影），每 5 秒自动切换（海报与文案淡出淡入），眉题旁 5 个轮播指示点；同一批数据刷新保持顺序与进度，点击播放/详情打开当前影片，切栏目/离开页面暂停、返回恢复；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
-| **V1.5.26（线上最新）** | [gytv-mobile-V1.5.26.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.26/gytv-mobile-V1.5.26.apk)（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`） | 按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航（首页/电影/剧集/综艺/动漫），详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；弹窗/账号行/输入框/更新弹窗统一深空极简；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.28（线上最新）** | [gytv-mobile-V1.5.28.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.28/gytv-mobile-V1.5.28.apk)（234,336 字节，SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`） | 首页 Hero 随机轮播（含 V1.5.27）+ 热门电影/热门剧集只取豆瓣中国大陆：手机端 `/api/home?limit=20&region=cn`，服务端按豆瓣卡片地区过滤「中国大陆」并翻页补齐；排除美剧、韩剧、日剧等；热门综艺/新番不变；TV 端请求不带 region，完全不受影响 |
+| V1.5.27（已并入 V1.5.28，未单独发布） | `/workspace/APK/gytv-mobile-V1.5.27.apk`（234,313 字节，SHA256 `c56f189cdb2e7c8f2710df53a736158ace2dd3f1d8e84b6ab05d8deb4ee033bc`） | 首页 Hero「本周热播 · 热播剧集」改为随机轮播：启动/数据变化时从热播剧集随机洗牌抽取 5 部（不足 5 部取全部，无剧集回退热门电影），每 5 秒自动切换（海报与文案淡出淡入），眉题旁 5 个轮播指示点；同一批数据刷新保持顺序与进度，点击播放/详情打开当前影片，切栏目/离开页面暂停、返回恢复；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.26（上一版本） | [gytv-mobile-V1.5.26.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.26/gytv-mobile-V1.5.26.apk)（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`） | 按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航（首页/电影/剧集/综艺/动漫），详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；弹窗/账号行/输入框/更新弹窗统一深空极简；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.25（已被 V1.5.26 取代） | `/workspace/APK/gytv-mobile-V1.5.25.apk`（231,136 字节，SHA256 `f4dc28a6107afc1e99d6bba60c2817453aeb5e87e3b351abb463b633bf8d5eee`） | 三套主题皮肤同时内置：深空极简（纯黑+白胶囊+青绿）、暖金杂志（暖黑+琥珀金+衬线+米白相框）、流光玻璃（极光+毛玻璃+青绿→天蓝渐变，默认延续 V1.5.24）；设置页新增「主题皮肤」三按钮直接切换并即时重建；首页/详情/搜索/设置全页套用，系统导航栏底色跟随主题；仅手机端改动，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.24（上一版本） | [gytv-mobile-V1.5.24.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.24/gytv-mobile-V1.5.24.apk) | 修复底部系统导航栏浅色白边：页面统一深空色导航栏（#050A14）、关闭系统对比度遮罩、系统栏图标保持浅色，兼容 Android 5.0~16；仅系统栏适配，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.23（上一版本） | [gytv-mobile-V1.5.23.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.23/gytv-mobile-V1.5.23.apk) | 液态悬浮玻璃 UI：动态极光背景 + 带悬浮投影/镜面高光/流动光带/折射亮环的玻璃面板与圆角玻璃弹窗，覆盖首页/详情/搜索/设置/播放页/登录/更新弹窗；仅界面改动，业务逻辑与播放链路不变；固定发布签名 `CN=GYTV Mobile` |
@@ -52,7 +53,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
 
-## 版本 V1.5.28（热门电影/热门剧集仅取豆瓣中国大陆；本地构建，待服务端 v2.3.8 同步上线后推送）
+## 版本 V1.5.28（热门电影/热门剧集仅取豆瓣中国大陆 + 首页 Hero 随机轮播；已发布 GitHub Release）
 
 - **需求**：手机端热门剧集和热门电影从豆瓣挑选时只拉取中国大陆，不要美剧、韩剧；仅手机端，TV 端不动。
 - **实现**：
@@ -64,7 +65,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
   - 真实豆瓣接口（`limit=24&region=cn`，耗时约 1.76s）：`hotMovies` 24 部全部中国大陆（去你的岛、想你了、心迷宫之三重罪、欢迎来龙餐馆、八仙！、金哲、空枪、杯雪·一战成名…），`hotTvShows` 24 部全部中国大陆（云初令、此刻的生活、心诉、两京十五日、新聊斋、疾风劲草…），`hotVarietyShows` 仍 24 部不过滤；
   - 手机端：Android 5.1.1（API 22）模拟器 + 本地 HTTPS Mock，正式签名包 234,343 字节 / SHA256 `754bed285fd0408d2dd9e7d00af9a95b86e19d7da884ae1eed32f77731284063`（`apksigner` `CN=GYTV Mobile`，`aapt` `com.gytv.mobile` / versionCode 40 / V1.5.28）；Mock 日志确认请求 `GET /api/home?limit=20&region=cn`，首页 Hero 轮播 + 继续观看 + 海报墙正常渲染（日志「渲染栏目 首页 15 项」），无崩溃；截图 `/workspace/APK/手机端V1.5.28-中国大陆筛选/`；
   - 回滚快照 `/workspace/rollback/V1.5.28-official/`（APK + 源码 tar.gz + ROLLBACK.txt）。
-- **发布状态**：本地完成，**尚未推送 GitHub / 未打 tag / 未发布 Release**；服务端也仅本地提交 `8c7b685`（未升版本、未推 GitHub、未构建镜像）。线上最新仍为手机端 V1.5.26、TV 端 T2.4.17、服务端 v2.3.7。发布顺序：先服务端（建议 v2.3.8 镜像）→ 再手机端 V1.5.28。回滚到线上 V1.5.26 用 tag `V1.5.26`。
+- **发布状态**：已发布（2026-12-23 17:05）。手机端本地提交 `114c8c8`（功能）+ `4decafe`（文档）；main、tag `V1.5.28`、回滚标签 `rollback-V1.5.26-official`（→ `35a3545`）已推送 GitHub，Actions main `51292988887` / tag `51292988374` 均 success，Release 非草稿、非预发布，资产 `gytv-mobile-V1.5.28.apk` 234,336 字节 / SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`（本地构建 234,343 字节 / SHA256 `754bed285fd0408d2dd9e7d00af9a95b86e19d7da884ae1eed32f77731284063`，仅构建元数据差异），`apksigner` 校验 `CN=GYTV Mobile`、`aapt` 校验 `com.gytv.mobile` / versionCode 40 / V1.5.28；`/workspace/APK/gytv-mobile-V1.5.28.apk` 与回滚快照 `/workspace/rollback/V1.5.28-official/` 已替换为 Release 资产副本。**服务端 v2.3.8 已同步发布**：main / tag `v2.3.8` 已推送 GitHub（提交 `b29d386`），Actions 镜像 `51292939803` success，GHCR `ghcr.io/1240882294/gytv:v2.3.8` 与 `latest` 为同一多架构清单（linux/amd64 + linux/arm64，digest `sha256:26d0d591f7b24e17524aba52aa131bd8bfb207629afa75642b8af95d6ae50be2`）。线上最新：手机端 V1.5.28、服务端 v2.3.8、TV 端 T2.4.17。回滚到 V1.5.26 用 tag `V1.5.26`。
 
 ## 版本 V1.5.27（首页 Hero 改为热播剧集随机轮播；本地，已并入 V1.5.28）
 
@@ -81,7 +82,7 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
   - 点击「详情」打开当前轮播影片（三体）详情页，返回首页后顺序与进度保持（日志无重新洗牌）；切到电影栏目 11 秒再切回首页，Hero 仍为离开时的「霓虹之下」并按原进度继续；无崩溃；
   - `apksigner` 校验 `CN=GYTV Mobile`；`aapt` 校验 `com.gytv.mobile` / versionCode 39 / versionName `V1.5.27`；
   - 截图 `/workspace/APK/手机端V1.5.27-英雄轮播/`（总览 + 三张轮播画面）；安装包 `/workspace/APK/gytv-mobile-V1.5.27.apk`；回滚快照 `/workspace/rollback/V1.5.27-official/`。
-- **发布状态**：未单独发布，功能已并入 V1.5.28（待推送）；本地提交 `caa195b`（功能）+ 文档提交保留在历史中。TV 端无改动（仍为 T2.4.17）。
+- **发布状态**：未单独发布，功能已并入 V1.5.28（已随 V1.5.28 发布）；本地提交 `caa195b`（功能）+ 文档提交保留在历史中。TV 端无改动（仍为 T2.4.17）。
 
 ## 版本 V1.5.26（方案 A「深空极简」完整重做手机端 UI，移除其余两套主题；已发布 GitHub Release）
 
