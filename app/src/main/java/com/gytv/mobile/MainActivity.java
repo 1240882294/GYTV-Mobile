@@ -34,8 +34,10 @@ import android.widget.Toast;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 /**
  * GYTV Android 手机 客户端 V1.3.5（V 前缀版本线 / 固定发布签名）
@@ -77,6 +79,8 @@ public class MainActivity extends Activity {
     private TextView tvHeroDesc;
     private TextView tvHeroPlay;
     private TextView tvHeroDetail;
+    private View heroInfo;
+    private LinearLayout llHeroDots;
     private LinearLayout llContinue;
     private LinearLayout llGrid;
     private TextView tvEmpty;
@@ -99,6 +103,28 @@ public class MainActivity extends Activity {
     /** 会话代次：切换账号/登录/退出时递增，旧会话的异步结果一律丢弃，避免串号与旧海报残留 */
     private int sessionGeneration = 0;
     private final Handler main = new Handler(Looper.getMainLooper());
+
+    /** Hero 轮播：从热播剧集随机抽取若干部，自动切换 */
+    private static final long HERO_AUTO_INTERVAL_MS = 5000L;
+    private static final int HERO_SLIDE_COUNT = 5;
+    private final List<HomeRepository.Item> heroItems = new ArrayList<HomeRepository.Item>();
+    private int heroIndex = 0;
+    private HomeRepository.Item currentHeroItem;
+    private String heroEyebrow = "本周热播 · 热播剧集";
+    private String heroSignature = "";
+    private String heroPosterUrl = "";
+    private final Runnable heroAutoTask = new Runnable() {
+        @Override
+        public void run() {
+            if (heroItems.size() <= 1 || activeTab != TAB_HOME || heroBox == null
+                    || heroBox.getVisibility() != View.VISIBLE
+                    || (mainPanel != null && mainPanel.getVisibility() != View.VISIBLE)) {
+                return;
+            }
+            showHero(heroIndex + 1, true);
+            main.postDelayed(this, HERO_AUTO_INTERVAL_MS);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -130,6 +156,8 @@ public class MainActivity extends Activity {
         tvHeroDesc = (TextView) findViewById(R.id.tv_hero_desc);
         tvHeroPlay = (TextView) findViewById(R.id.btn_hero_play);
         tvHeroDetail = (TextView) findViewById(R.id.btn_hero_detail);
+        heroInfo = findViewById(R.id.hero_info);
+        llHeroDots = (LinearLayout) findViewById(R.id.ll_hero_dots);
 
         GlyphView brandGlyph = (GlyphView) findViewById(R.id.brand_glyph);
         brandGlyph.setIcon(GlyphView.ICON_PLAY);
@@ -307,12 +335,23 @@ public class MainActivity extends Activity {
             checkUpdate(false);
             otaChecked = true;
         }
+        // 回到首页恢复 Hero 轮播（离开期间已暂停）
+        if (mainPanel != null && mainPanel.getVisibility() == View.VISIBLE && activeTab == TAB_HOME) {
+            startHeroAuto();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopHeroAuto();
     }
 
     @Override
     protected void onDestroy() {
         AppLog.i("Main", "onDestroy finishing=" + isFinishing()
                 + " changingConfigurations=" + isChangingConfigurations());
+        stopHeroAuto();
         super.onDestroy();
     }
 
@@ -321,6 +360,7 @@ public class MainActivity extends Activity {
     }
 
     private void showSetup(String message) {
+        stopHeroAuto();
         setupPanel.setVisibility(View.VISIBLE);
         mainPanel.setVisibility(View.GONE);
         UiAnim.fadeInUp(setupPanel, 0L);
@@ -602,6 +642,9 @@ public class MainActivity extends Activity {
         gridItems.clear();
         boolean home = activeTab == TAB_HOME;
         heroBox.setVisibility(home ? View.VISIBLE : View.GONE);
+        if (!home) {
+            stopHeroAuto();
+        }
         if (home) {
             renderHero();
             renderContinue();
@@ -674,46 +717,239 @@ public class MainActivity extends Activity {
         AppLog.i("Main", "渲染栏目 " + tabName(activeTab) + " " + gridItems.size() + " 项");
     }
 
-    /** 首页 Hero：取热播剧集首位（无剧集取热门电影首位） */
+    /**
+     * 首页 Hero：从「热播剧集」随机抽取若干部自动轮播（无剧集时取热门电影）。
+     * 每次启动 / 数据变化重新洗牌随机；同一批数据刷新（如从详情返回）保持当前顺序与进度。
+     */
     private void renderHero() {
-        HomeRepository.Item heroItem = null;
+        List<HomeRepository.Item> source = null;
         String eyebrow = "本周热播 · 热播剧集";
         if (homePage != null) {
             if (!homePage.hotTvShows.isEmpty()) {
-                heroItem = homePage.hotTvShows.get(0);
+                source = homePage.hotTvShows;
             } else if (!homePage.hotMovies.isEmpty()) {
-                heroItem = homePage.hotMovies.get(0);
+                source = homePage.hotMovies;
                 eyebrow = "本周热播 · 热门电影";
             }
         }
-        if (heroItem == null || heroItem.title == null || heroItem.title.length() == 0) {
+        if (source == null || source.isEmpty()) {
+            stopHeroAuto();
+            heroItems.clear();
+            heroSignature = "";
+            currentHeroItem = null;
             heroBox.setVisibility(View.GONE);
             return;
         }
-        heroBox.setVisibility(View.VISIBLE);
-        tvHeroEyebrow.setText(eyebrow);
-        tvHeroTitle.setText(heroItem.title);
-        StringBuilder meta = new StringBuilder();
-        if (heroItem.rate != null && heroItem.rate.length() > 0) {
-            meta.append("★ ").append(heroItem.rate);
+        heroEyebrow = eyebrow;
+        String sig = heroSourceSignature(source, eyebrow);
+        if (!sig.equals(heroSignature) || heroItems.isEmpty()) {
+            List<HomeRepository.Item> pool = new ArrayList<HomeRepository.Item>();
+            for (int i = 0; i < source.size(); i++) {
+                HomeRepository.Item item = source.get(i);
+                if (item != null && item.title != null && item.title.length() > 0) {
+                    pool.add(item);
+                }
+            }
+            if (pool.isEmpty()) {
+                stopHeroAuto();
+                heroItems.clear();
+                heroSignature = "";
+                currentHeroItem = null;
+                heroBox.setVisibility(View.GONE);
+                return;
+            }
+            Collections.shuffle(pool, new Random());
+            heroItems.clear();
+            int count = Math.min(HERO_SLIDE_COUNT, pool.size());
+            for (int i = 0; i < count; i++) {
+                heroItems.add(pool.get(i));
+            }
+            heroSignature = sig;
+            heroIndex = 0;
+            AppLog.i("Home", "Hero 随机轮播 " + heroItems.size() + " 部：" + heroTitles());
+        } else {
+            // 同一批热播剧集（从详情返回 / 定时刷新）：保持当前顺序与进度，仅刷新条目引用
+            for (int i = 0; i < heroItems.size(); i++) {
+                HomeRepository.Item old = heroItems.get(i);
+                for (int j = 0; j < source.size(); j++) {
+                    HomeRepository.Item cand = source.get(j);
+                    if (cand != null && old.title != null && old.title.equals(cand.title)) {
+                        heroItems.set(i, cand);
+                        break;
+                    }
+                }
+            }
+            if (heroIndex >= heroItems.size()) {
+                heroIndex = 0;
+            }
         }
-        if (heroItem.year != null && heroItem.year.length() > 0) {
+        heroBox.setVisibility(View.VISIBLE);
+        showHero(heroIndex, false);
+        startHeroAuto();
+    }
+
+    /** 热播列表成员签名（排序后拼接，忽略顺序差异）：成员不变则不重新洗牌 */
+    private static String heroSourceSignature(List<HomeRepository.Item> source, String eyebrow) {
+        List<String> names = new ArrayList<String>();
+        for (int i = 0; i < source.size(); i++) {
+            HomeRepository.Item item = source.get(i);
+            if (item != null && item.title != null && item.title.length() > 0) {
+                names.add(item.title);
+            }
+        }
+        Collections.sort(names);
+        StringBuilder sb = new StringBuilder(eyebrow).append('#');
+        for (int i = 0; i < names.size(); i++) {
+            sb.append(names.get(i)).append('|');
+        }
+        return sb.toString();
+    }
+
+    private String heroTitles() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < heroItems.size(); i++) {
+            if (i > 0) {
+                sb.append("、");
+            }
+            sb.append(heroItems.get(i).title);
+        }
+        return sb.toString();
+    }
+
+    /** 展示第 index 个 Hero（animate=true 时背景与文案先淡出再淡入） */
+    private void showHero(final int index, boolean animate) {
+        if (heroItems.isEmpty() || heroBox == null) {
+            return;
+        }
+        int n = heroItems.size();
+        heroIndex = ((index % n) + n) % n;
+        final HomeRepository.Item item = heroItems.get(heroIndex);
+        currentHeroItem = item;
+        updateHeroDots();
+        if (!animate) {
+            if (ivHero != null) {
+                ivHero.animate().cancel();
+                ivHero.setAlpha(1f);
+            }
+            if (heroInfo != null) {
+                heroInfo.animate().cancel();
+                heroInfo.setAlpha(1f);
+            }
+            bindHeroText(item);
+            bindHeroImage(item);
+            return;
+        }
+        if (ivHero != null) {
+            ivHero.animate().cancel();
+            ivHero.animate().alpha(0f).setDuration(140).withEndAction(new Runnable() {
+                @Override
+                public void run() {
+                    bindHeroImage(item);
+                    ivHero.animate().alpha(1f).setDuration(280).start();
+                }
+            }).start();
+        }
+        if (heroInfo != null) {
+            heroInfo.animate().cancel();
+            heroInfo.animate().alpha(0.35f).setDuration(140).withEndAction(new Runnable() {
+                @Override
+                public void run() {
+                    bindHeroText(item);
+                    heroInfo.animate().alpha(1f).setDuration(260).start();
+                }
+            }).start();
+        }
+    }
+
+    private void bindHeroText(HomeRepository.Item item) {
+        if (item == null) {
+            return;
+        }
+        tvHeroEyebrow.setText(heroEyebrow);
+        tvHeroTitle.setText(item.title);
+        StringBuilder meta = new StringBuilder();
+        if (item.rate != null && item.rate.length() > 0) {
+            meta.append("★ ").append(item.rate);
+        }
+        if (item.year != null && item.year.length() > 0) {
             if (meta.length() > 0) {
                 meta.append("  ·  ");
             }
-            meta.append(heroItem.year);
+            meta.append(item.year);
         }
         tvHeroMeta.setText(meta.toString());
         tvHeroMeta.setVisibility(meta.length() > 0 ? View.VISIBLE : View.GONE);
         tvHeroDesc.setVisibility(View.GONE);
+    }
+
+    private void bindHeroImage(HomeRepository.Item item) {
+        if (item == null || ivHero == null) {
+            return;
+        }
+        String url = item.bestPoster() == null ? "" : item.bestPoster();
+        if (url.equals(heroPosterUrl) && ivHero.getDrawable() != null) {
+            return;
+        }
+        heroPosterUrl = url;
         int w = getResources().getDisplayMetrics().widthPixels;
         PosterLoader.load(MainActivity.this, client, client.getSavedUsername(),
-                heroItem.bestPoster(), "", ivHero, w, dp(300));
+                url, "", ivHero, w, dp(300));
+    }
+
+    /** 轮播指示点：当前项白色放大，其余半透明小点 */
+    private void updateHeroDots() {
+        if (llHeroDots == null) {
+            return;
+        }
+        int n = heroItems.size();
+        if (n <= 1) {
+            llHeroDots.removeAllViews();
+            llHeroDots.setVisibility(View.GONE);
+            return;
+        }
+        llHeroDots.setVisibility(View.VISIBLE);
+        if (llHeroDots.getChildCount() != n) {
+            llHeroDots.removeAllViews();
+            for (int i = 0; i < n; i++) {
+                View dot = new View(this);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(5), dp(5));
+                lp.leftMargin = dp(5);
+                dot.setLayoutParams(lp);
+                llHeroDots.addView(dot);
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            View dot = llHeroDots.getChildAt(i);
+            boolean selected = i == heroIndex;
+            int size = dp(selected ? 6 : 5);
+            ViewGroup.LayoutParams lp = dot.getLayoutParams();
+            if (lp.width != size || lp.height != size) {
+                lp.width = size;
+                lp.height = size;
+                dot.setLayoutParams(lp);
+            }
+            dot.setBackground(ThemeManager.shape(this, selected ? 0xFFFFFFFF : 0x59FFFFFF,
+                    selected ? 3f : 2.5f, 0f, 0));
+        }
+    }
+
+    private void startHeroAuto() {
+        main.removeCallbacks(heroAutoTask);
+        if (heroItems.size() <= 1 || activeTab != TAB_HOME || heroBox == null
+                || heroBox.getVisibility() != View.VISIBLE
+                || (mainPanel != null && mainPanel.getVisibility() != View.VISIBLE)) {
+            return;
+        }
+        main.postDelayed(heroAutoTask, HERO_AUTO_INTERVAL_MS);
+    }
+
+    private void stopHeroAuto() {
+        main.removeCallbacks(heroAutoTask);
     }
 
     private void openHero() {
-        HomeRepository.Item heroItem = null;
-        if (homePage != null) {
+        HomeRepository.Item heroItem = currentHeroItem;
+        if (heroItem == null && homePage != null) {
             if (!homePage.hotTvShows.isEmpty()) {
                 heroItem = homePage.hotTvShows.get(0);
             } else if (!homePage.hotMovies.isEmpty()) {
