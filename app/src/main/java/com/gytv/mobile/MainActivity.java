@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
     private View heroBox;
     private View continueSection;
     private ImageView ivHero;
+    private ImageView ivHeroPeekPrev;
+    private ImageView ivHeroPeekNext;
     private TextView tvHeroEyebrow;
     private TextView tvHeroTitle;
     private TextView tvHeroMeta;
@@ -170,6 +172,8 @@ public class MainActivity extends Activity {
         heroBox = findViewById(R.id.hero_box);
         continueSection = findViewById(R.id.continue_section);
         ivHero = (ImageView) findViewById(R.id.iv_hero);
+        ivHeroPeekPrev = (ImageView) findViewById(R.id.iv_hero_peek_prev);
+        ivHeroPeekNext = (ImageView) findViewById(R.id.iv_hero_peek_next);
         tvHeroEyebrow = (TextView) findViewById(R.id.tv_hero_eyebrow);
         tvHeroTitle = (TextView) findViewById(R.id.tv_hero_title);
         tvHeroMeta = (TextView) findViewById(R.id.tv_hero_meta);
@@ -179,7 +183,12 @@ public class MainActivity extends Activity {
         heroInfo = findViewById(R.id.hero_info);
         llHeroDots = (LinearLayout) findViewById(R.id.ll_hero_dots);
         if (heroBox instanceof HeroSwipeLayout) {
-            ((HeroSwipeLayout) heroBox).setOnSwipeListener(new HeroSwipeLayout.OnSwipeListener() {
+            HeroSwipeLayout heroSwipe = (HeroSwipeLayout) heroBox;
+            // 仅当前海报与文案层跟手平移；顶栏、scrim 保持固定，两侧预览层（上一张/下一张）由容器联动
+            heroSwipe.setDragViews(ivHero, heroInfo);
+            heroSwipe.setPeekViews(ivHeroPeekPrev, ivHeroPeekNext);
+            heroSwipe.setFadeView(heroInfo);
+            heroSwipe.setOnSwipeListener(new HeroSwipeLayout.OnSwipeListener() {
                 @Override
                 public void onSwipeLeft() {
                     swipeHero(1);
@@ -188,6 +197,21 @@ public class MainActivity extends Activity {
                 @Override
                 public void onSwipeRight() {
                     swipeHero(-1);
+                }
+
+                @Override
+                public void onDragStart() {
+                    stopHeroAuto();
+                    // 手指按下即对齐当前帧数据（若自动轮播淡入淡出尚未结束，避免拖动时画面与数据不一致）
+                    if (heroBox != null && heroBox.getVisibility() == View.VISIBLE
+                            && !heroItems.isEmpty()) {
+                        showHero(heroIndex, false);
+                    }
+                }
+
+                @Override
+                public void onDragEnd() {
+                    startHeroAuto();
                 }
             });
         }
@@ -974,7 +998,11 @@ public class MainActivity extends Activity {
         heroIndex = ((index % n) + n) % n;
         final HomeRepository.Item item = heroItems.get(heroIndex);
         currentHeroItem = item;
+        if (heroBox instanceof HeroSwipeLayout) {
+            ((HeroSwipeLayout) heroBox).setPagingEnabled(n > 1);
+        }
         updateHeroDots();
+        bindHeroPeek();
         if (!animate) {
             if (ivHero != null) {
                 ivHero.animate().cancel();
@@ -1045,6 +1073,29 @@ public class MainActivity extends Activity {
                 url, "", ivHero, w, dp(300));
     }
 
+    /** 加载左右相邻页海报（上一张 / 下一张）到预览层，供拖动时与当前页无缝衔接 */
+    private void bindHeroPeek() {
+        if (ivHeroPeekPrev == null || ivHeroPeekNext == null) {
+            return;
+        }
+        int n = heroItems.size();
+        if (n <= 1) {
+            ivHeroPeekPrev.setImageDrawable(null);
+            ivHeroPeekNext.setImageDrawable(null);
+            return;
+        }
+        HomeRepository.Item prevItem = heroItems.get((heroIndex - 1 + n) % n);
+        HomeRepository.Item nextItem = heroItems.get((heroIndex + 1) % n);
+        int w = getResources().getDisplayMetrics().widthPixels;
+        int h = dp(300);
+        String prevUrl = prevItem.bestPoster() == null ? "" : prevItem.bestPoster();
+        String nextUrl = nextItem.bestPoster() == null ? "" : nextItem.bestPoster();
+        String user = client.getSavedUsername();
+        // 与当前海报同尺寸 / 同地址，切页时 PosterLoader 内存缓存可同步命中，避免闪黑
+        PosterLoader.load(MainActivity.this, client, user, prevUrl, "", ivHeroPeekPrev, w, h);
+        PosterLoader.load(MainActivity.this, client, user, nextUrl, "", ivHeroPeekNext, w, h);
+    }
+
     /** 轮播指示点：当前项白色放大，其余半透明小点 */
     private void updateHeroDots() {
         if (llHeroDots == null) {
@@ -1096,12 +1147,21 @@ public class MainActivity extends Activity {
         main.removeCallbacks(heroAutoTask);
     }
 
-    /** V1.5.29 Hero 手动翻页：左滑下一张、右滑上一张（循环），翻页后重置自动轮播计时 */
+    /**
+     * Hero 手动翻页：左滑下一张、右滑上一张（循环），翻页后重置自动轮播计时。
+     * V1.5.31：滑动 / 回弹 / 邻页衔接由 HeroSwipeLayout 完成，这里在滑动动画结束时同步切换数据；
+     * 新海报与预览层同为内存命中，切页同帧完成不闪旧图；新文案做一次淡入。
+     */
     private void swipeHero(int delta) {
         if (heroItems.size() <= 1 || heroBox == null || heroBox.getVisibility() != View.VISIBLE) {
             return;
         }
-        showHero(heroIndex + delta, true);
+        showHero(heroIndex + delta, false);
+        if (heroInfo != null) {
+            heroInfo.animate().cancel();
+            heroInfo.setAlpha(0f);
+            heroInfo.animate().alpha(1f).setDuration(180).start();
+        }
         AppLog.i("Home", "Hero 手动翻页 -> 第 " + (heroIndex + 1) + "/" + heroItems.size()
                 + " 部 " + (currentHeroItem != null ? currentHeroItem.title : ""));
         startHeroAuto();

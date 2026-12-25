@@ -179,6 +179,23 @@
                     android:layout_width="match_parent"
                     android:layout_height="300dp">
 
+                    <!-- V1.5.31 相邻海报预览层：拖动时与当前页无缝衔接，不再露黑底 -->
+                    <ImageView
+                        android:id="@+id/iv_hero_peek_prev"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#10141C"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop" />
+
+                    <ImageView
+                        android:id="@+id/iv_hero_peek_next"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#10141C"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop" />
+
                     <ImageView
                         android:id="@+id/iv_hero"
                         android:layout_width="match_parent"
@@ -196,81 +213,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/hero_scrim_bottom" />
-
-                    <!-- 顶栏：品牌 + 最近播放(时钟) / 搜索 / 账号 / 设置 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="top"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingLeft="16dp"
-                        android:paddingRight="14dp">
-
-                        <FrameLayout
-                            android:id="@+id/brand_box"
-                            android:layout_width="30dp"
-                            android:layout_height="30dp">
-
-                            <com.gytv.mobile.GlyphView
-                                android:id="@+id/brand_glyph"
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
-                                android:layout_gravity="center" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:id="@+id/tv_brand_name"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="8dp"
-                            android:letterSpacing="0.1"
-                            android:text="GYTV"
-                            android:textColor="#FFFFFF"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <View
-                            android:layout_width="0dp"
-                            android:layout_height="1dp"
-                            android:layout_weight="1" />
-
-                        <com.gytv.mobile.GlyphView
-                            android:id="@+id/btn_top_records"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:background="@drawable/icon_circle_btn_bg"
-                            android:clickable="true"
-                            android:focusable="true" />
-
-                        <com.gytv.mobile.GlyphView
-                            android:id="@+id/btn_search_box"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginLeft="7dp"
-                            android:background="@drawable/icon_circle_btn_bg"
-                            android:clickable="true"
-                            android:focusable="true" />
-
-                        <com.gytv.mobile.GlyphView
-                            android:id="@+id/btn_users"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginLeft="7dp"
-                            android:background="@drawable/icon_circle_btn_bg"
-                            android:clickable="true"
-                            android:focusable="true" />
-
-                        <com.gytv.mobile.GlyphView
-                            android:id="@+id/btn_settings"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginLeft="7dp"
-                            android:background="@drawable/icon_circle_btn_bg"
-                            android:clickable="true"
-                            android:focusable="true" />
-                    </LinearLayout>
 
                     <!-- Hero 文案 + 主按钮 -->
                     <LinearLayout
@@ -380,6 +322,81 @@
                                 android:textColor="#FFFFFF"
                                 android:textSize="14sp" />
                         </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- 顶栏：品牌 + 最近播放(时钟) / 搜索 / 账号 / 设置 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="14dp">
+
+                        <FrameLayout
+                            android:id="@+id/brand_box"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp">
+
+                            <com.gytv.mobile.GlyphView
+                                android:id="@+id/brand_glyph"
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
+                                android:layout_gravity="center" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_brand_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="8dp"
+                            android:letterSpacing="0.1"
+                            android:text="GYTV"
+                            android:textColor="#FFFFFF"
+                            android:textSize="19sp"
+                            android:textStyle="bold" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <com.gytv.mobile.GlyphView
+                            android:id="@+id/btn_top_records"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/icon_circle_btn_bg"
+                            android:clickable="true"
+                            android:focusable="true" />
+
+                        <com.gytv.mobile.GlyphView
+                            android:id="@+id/btn_search_box"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:layout_marginLeft="7dp"
+                            android:background="@drawable/icon_circle_btn_bg"
+                            android:clickable="true"
+                            android:focusable="true" />
+
+                        <com.gytv.mobile.GlyphView
+                            android:id="@+id/btn_users"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:layout_marginLeft="7dp"
+                            android:background="@drawable/icon_circle_btn_bg"
+                            android:clickable="true"
+                            android:focusable="true" />
+
+                        <com.gytv.mobile.GlyphView
+                            android:id="@+id/btn_settings"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:layout_marginLeft="7dp"
+                            android:background="@drawable/icon_circle_btn_bg"
+                            android:clickable="true"
+                            android:focusable="true" />
                     </LinearLayout>
                 </com.gytv.mobile.HeroSwipeLayout>
 
