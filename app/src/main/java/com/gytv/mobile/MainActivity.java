@@ -1361,7 +1361,7 @@ public class MainActivity extends Activity {
         TextView tvMeta = (TextView) card.findViewById(R.id.tv_poster_meta);
         ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
         View posterBox = card.findViewById(R.id.poster_box);
-        // V1.5.35：卡片高度跟随海报原始比例（adjustViewBounds），宽铺满、无黑边、无裁切
+        // V1.5.36：去掉外框与内边距，只保留海报本身；卡片高度跟随海报原始比例（adjustViewBounds），宽铺满、无裁切
         ThemeManager.clipRounded(posterBox, 8f);
         tvTitle.setText(entry.title);
         tvMeta.setText(entry.meta);
