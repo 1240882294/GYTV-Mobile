@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 深空极简海报卡片 V1.5.33：海报再内缩一圈完整显示（fitCenter + 四周留白，且不再对容器做圆角裁剪，彻底避免海报四角/自带文字被切掉）；评分在下方元信息行 -->
+<!-- 深空极简海报卡片 V1.5.34：海报再缩小一圈完整显示（fitCenter + 更宽四周留白：左右 12dp / 上下 16dp，且不对容器做圆角裁剪，海报四角/自带文字不再被切）；评分在下方元信息行 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -11,10 +11,10 @@
         android:layout_width="match_parent"
         android:layout_height="150dp"
         android:background="@drawable/poster_card_bg"
-        android:paddingLeft="5dp"
-        android:paddingTop="10dp"
-        android:paddingRight="5dp"
-        android:paddingBottom="10dp">
+        android:paddingLeft="12dp"
+        android:paddingTop="16dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="16dp">
 
         <ImageView
             android:id="@+id/iv_poster"
