@@ -8,24 +8,28 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.29.apk`（237,455 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.29/gytv-mobile-V1.5.29.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.30.apk`（238,347 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.30/gytv-mobile-V1.5.30.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ℹ️ **V1.5.29（首页改版：Hero 可左右滑手动翻页；热门电影 / 热门剧集 / 热门综艺各占 2 行横向滑动海报；移除动漫栏目与底部动漫入口）已正式发布**，Release 资产 `gytv-mobile-V1.5.29.apk`（237,455 字节，SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`）。
+> ℹ️ **V1.5.30（修复首页最上方 Hero 海报左右滑动迟钝/滑不动：重写触摸分发，水平手势抢占并禁止外层 ScrollView 拦截，支持拖动跟随与快速甩动翻页）已正式发布**，Release 资产 `gytv-mobile-V1.5.30.apk`（238,347 字节，SHA256 `7f837d8b08b70fcc9952c9db8be4ece6254acbe62a589045a64b9903d7fd7930`）。
+>
+> ℹ️ **V1.5.29（上一版本：首页改版——Hero 可左右滑手动翻页；热门电影 / 热门剧集 / 热门综艺各占 2 行横向滑动海报；移除动漫栏目与底部动漫入口）已正式发布**，Release 资产 `gytv-mobile-V1.5.29.apk`（237,455 字节，SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`）。
 >
 > ℹ️ **V1.5.28（上一版本：首页 Hero 随机轮播 + 热门电影/剧集仅取豆瓣中国大陆条目：请求 `/api/home?region=cn`，排除美剧/韩剧/日剧等；需服务端 v2.3.8 同步上线）已正式发布**，Release 资产 `gytv-mobile-V1.5.28.apk`（234,336 字节，SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`）。
 >
 > ℹ️ **V1.5.26（方案 A 深空极简唯一主题，完整重做手机端 UI；已移除暖金杂志 / 流光玻璃两套主题）已正式发布**，Release 资产 `gytv-mobile-V1.5.26.apk`（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`）。
 >
-> ✅ 发布状态：V1.5.29（首页改版：Hero 可左右滑手动翻页；热门电影 / 热门剧集 / 热门综艺顺序排列，各占 2 行横向滑动海报（每行独立横滑、约 3.3 张可视）；移除动漫：底部导航 首页/电影/剧集/综艺 四项，首页不再展示今日新番；仅手机端，TV 端与服务端未动）已推送 main / tag `V1.5.29`，GitHub Actions 构建并发布 Release（main 运行 `51697818900`、tag 运行 `51697818828` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 237,455 字节 / SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`（本地正式签名构建 237,459 字节 / SHA256 `ea1394b45cec35a0ea72fd0597eeb0548f35fabfe3045c83d9387aa58016761b`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 41 / versionName V1.5.29，Android 5.1.1 模拟器端到端实测通过）。V1.5.28 归档为上一版本；回滚标签 `rollback-V1.5.28-official`（→ `4decafe`）已推送。
+> ✅ 发布状态：V1.5.30（修复首页最上方 Hero 海报左右滑动迟钝/滑不动：重写 HeroSwipeLayout 触摸分发——DOWN 必须消费才能持续收到 MOVE；水平占优即 requestDisallowInterceptTouchEvent(true) 抢占手势、防止外层纵向 ScrollView 抢走；拖动时内容跟随手指位移（限位阻尼），松手按滑动距离（≥ max(2×touchSlop, 屏宽 6%)）或快速甩动（速度）触发翻页；轻触仍可点击立即播放/详情/顶栏图标，纵向滑动仍交还页面滚动；仅手机端）已推送 main / tag `V1.5.30`，GitHub Actions 构建并发布 Release（main 运行 `51713834369`、tag 运行 `51713834674` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 238,347 字节 / SHA256 `7f837d8b08b70fcc9952c9db8be4ece6254acbe62a589045a64b9903d7fd7930`（本地正式签名构建 238,358 字节 / SHA256 `5de67b60e28a620eee17e94d7786033de0e23ba82ed994e62d08685da539d4d1`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 42 / versionName V1.5.30，Android 5.1.1 模拟器端到端实测通过）。V1.5.29 归档为上一版本；回滚标签 `rollback-V1.5.29-official`（→ `3ee0f01`）已推送。
+> 上一版 ✅ 发布状态：V1.5.29（首页改版：Hero 可左右滑手动翻页；热门电影 / 热门剧集 / 热门综艺顺序排列，各占 2 行横向滑动海报（每行独立横滑、约 3.3 张可视）；移除动漫：底部导航 首页/电影/剧集/综艺 四项，首页不再展示今日新番；仅手机端，TV 端与服务端未动）Release 资产 237,455 字节 / SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`（main `51697818900`、tag `51697818828` success）。
 > 上一版 ✅ 发布状态：V1.5.28（首页 Hero 改为热播剧集随机轮播 + 热门电影/热门剧集只取豆瓣中国大陆，手机端 `/api/home?limit=20&region=cn`；服务端 v2.3.8 翻页补齐）Release 资产 234,336 字节 / SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`（main `51292988887`、tag `51292988374` success）。
 > 上一版 ✅ 发布状态：V1.5.26（按方案 A「深空极简」完整重做手机端 UI，移除暖金杂志 / 流光玻璃两套主题）Release 资产 232,056 字节 / SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`（main `51283106701`、tag `51283107841` success）。
 > 上一版 ✅ 发布状态：V1.5.24（修复手机端底部系统导航栏浅色白边）Release 资产 223,616 字节 / SHA256 `f99214d060b051da2fc392d8b8bc8036b6e7bbd215c7883de713205f75af7c91`（main `51029890747`、tag `51029890449` success）。
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.29（线上最新）** | [gytv-mobile-V1.5.29.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.29/gytv-mobile-V1.5.29.apk)（237,455 字节，SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`） | 首页改版：最上方 Hero 轮播支持左右滑动手动翻页（左滑下一张/右滑上一张、循环，翻页后重置 5 秒自动轮播）；继续观看保留；下方依次为热门电影、热门剧集、热门综艺，各占 2 行横向滑动海报（行内横滑，标题 + 共 N 部 + 查看全部）；移除动漫（底部导航 4 项：首页/电影/剧集/综艺；首页不再显示今日新番）；仅手机端，服务端与 TV 端未动；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.30（线上最新）** | [gytv-mobile-V1.5.30.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.30/gytv-mobile-V1.5.30.apk)（238,347 字节，SHA256 `7f837d8b08b70fcc9952c9db8be4ece6254acbe62a589045a64b9903d7fd7930`） | 修复首页最上方 Hero 海报左右滑动迟钝/滑不动：重写 HeroSwipeLayout 触摸分发（DOWN 消费、水平手势抢占并禁止外层 ScrollView 拦截、拖动跟随手指、松手按距离或甩动翻页）；轻触按钮与纵向滚动不受影响；仅手机端，服务端与 TV 端未动；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.29（上一版本） | [gytv-mobile-V1.5.29.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.29/gytv-mobile-V1.5.29.apk)（237,455 字节，SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`） | 首页改版：最上方 Hero 轮播支持左右滑动手动翻页（左滑下一张/右滑上一张、循环，翻页后重置 5 秒自动轮播）；继续观看保留；下方依次为热门电影、热门剧集、热门综艺，各占 2 行横向滑动海报（行内横滑，标题 + 共 N 部 + 查看全部）；移除动漫（底部导航 4 项：首页/电影/剧集/综艺；首页不再显示今日新番）；仅手机端，服务端与 TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.28（上一版本） | [gytv-mobile-V1.5.28.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.28/gytv-mobile-V1.5.28.apk)（234,336 字节，SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`） | 首页 Hero 随机轮播（含 V1.5.27）+ 热门电影/热门剧集只取豆瓣中国大陆：手机端 `/api/home?limit=20&region=cn`，服务端按豆瓣卡片地区过滤「中国大陆」并翻页补齐；排除美剧、韩剧、日剧等；热门综艺/新番不变；TV 端自 T2.4.18 起同样请求 region=cn |
 | V1.5.27（已并入 V1.5.28，未单独发布） | `/workspace/APK/gytv-mobile-V1.5.27.apk`（234,313 字节，SHA256 `c56f189cdb2e7c8f2710df53a736158ace2dd3f1d8e84b6ab05d8deb4ee033bc`） | 首页 Hero「本周热播 · 热播剧集」改为随机轮播：启动/数据变化时从热播剧集随机洗牌抽取 5 部（不足 5 部取全部，无剧集回退热门电影），每 5 秒自动切换（海报与文案淡出淡入），眉题旁 5 个轮播指示点；同一批数据刷新保持顺序与进度，点击播放/详情打开当前影片，切栏目/离开页面暂停、返回恢复；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.26（上一版本） | [gytv-mobile-V1.5.26.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.26/gytv-mobile-V1.5.26.apk)（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`） | 按方案 A「深空极简」完整重做手机端 UI：沉浸 Hero + 继续观看横滑 + 3 列海报墙 + 底部胶囊导航（首页/电影/剧集/综艺/动漫），详情页沉浸头图 + 白胶囊播放 + 选集 + 短评 + 演职员；移除暖金杂志 / 流光玻璃两套主题与设置页主题切换；弹窗/账号行/输入框/更新弹窗统一深空极简；仅手机端，TV 端未动；固定发布签名 `CN=GYTV Mobile` |
@@ -56,6 +60,18 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.30（修复首页 Hero 海报左右滑动迟钝/滑不动；已发布 GitHub Release）
+
+- **需求**：手机端最上方的海报左右滚动滑动特别迟钝，滑动不了。
+- **原因**：Hero 位于首页纵向 `ScrollView` 内，V1.5.29 的 `HeroSwipeLayout` 未在识别到水平手势后禁止父容器拦截，手指横向滑动时的轻微上下抖动会被 `ScrollView` 抢走手势；同时拦截条件要求水平位移超过 `1.2×` 垂直位移、只在抬手时按 2×touchSlop 判定且拖动过程无任何跟随反馈，导致手感迟钝、经常滑不动。
+- **实现**（仅手机端 GYTV-Mobile，提交 `ff2ab22`，版本 `V1.5.30` / `versionCode 42`；TV 端与服务端未动）：
+  - 重写 `HeroSwipeLayout.dispatchTouchEvent`：`ACTION_DOWN` 始终返回 `true`（即使子视图不消费也能持续收到 MOVE/UP，这是 V1.5.29 之后排查到的关键点）；`ACTION_MOVE` 在水平位移超过 `0.5×touchSlop` 且水平 ≥ 垂直时立即 `getParent().requestDisallowInterceptTouchEvent(true)`，将手势从外层 `ScrollView` 抢过来；若后续转为明显纵向（垂直 > touchSlop 且 > 水平）则释放拦截，交还页面滚动；
+  - 水平拖动：超过 `touchSlop` 后进入拖动状态，取消子视图按压状态（防误触按钮）；内容随手指位移（限位 32% 屏宽、0.85 阻尼）；抬手按「位移 ≥ max(2×touchSlop, 屏宽 6%)」或「水平速度 > max(minFling, 4×touchSlop/秒)」触发翻页，左滑下一张、右滑上一张，翻页后仍由 `swipeHero` 重置 5 秒自动轮播；
+  - 轻触（未超过 touchSlop）继续交给「立即播放 / 详情 / 顶栏图标」；日志「Hero 手势翻页 dx=… vx=… 距离阈值=…」+「Hero 手动翻页 -> 第 N/5 部 片名」；
+  - 版本 `V1.5.30`（`app/build.gradle` `versionCode 42` / `versionName 'V1.5.30'`；`ApiClient` 兜底版本串同步）。
+- **实测**：Android 5.1.1（API 22）模拟器 + 本地 HTTPS Mock，正式签名包 238,358 字节 / SHA256 `5de67b60e28a620eee17e94d7786033de0e23ba82ed994e62d08685da539d4d1`（固定签名 `CN=GYTV Mobile`，versionCode 42 / V1.5.30）；左滑 `dx=-320, vx=-914` →「第 3/5 部 霓虹之下」，右滑 `dx=326, vx=914` →「第 2/5 部 三体 第5部」；短距离快速甩动（78px / 100ms）触发翻页成功；从 Hero 区域向上滑仍正常滚动页面（`hero_box` 上移至 y=25..137，不触发翻页）；点「立即播放」仍进入 `DetailActivity`；Release 资产安装后同样实测通过，无崩溃；截图 `/workspace/APK/手机端V1.5.30-滑动修复/`。
+- **版本与发布**：`V1.5.30`（`versionCode 42`，tag `V1.5.30`，提交 `ff2ab22`）已推送 main / tag 并发布 Release（Actions main `51713834369`、tag `51713834674` 均 success；Release 非草稿、非预发布，资产 `gytv-mobile-V1.5.30.apk` 238,347 字节 / SHA256 `7f837d8b08b70fcc9952c9db8be4ece6254acbe62a589045a64b9903d7fd7930`；本地正式签名构建 238,358 字节 / SHA256 `5de67b60e28a620eee17e94d7786033de0e23ba82ed994e62d08685da539d4d1`，仅构建元数据差异）；`apksigner` 校验 `CN=GYTV Mobile`，`aapt` 校验包名 `com.gytv.mobile`、versionCode 42、versionName `V1.5.30`；快照 `/workspace/rollback/V1.5.30-official/`，回滚标签 `rollback-V1.5.29-official`（→ `3ee0f01`）已推送。
 
 ## 版本 V1.5.29（首页改版：Hero 可手动翻页 + 热门电影/剧集/综艺各两行横滑 + 移除动漫；已发布 GitHub Release）
 
