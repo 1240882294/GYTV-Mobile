@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 主界面 V1.5.26 深空极简（方案 A 竖屏）：
-     沉浸 Hero 主视觉（海报 + 标题/评分/简介 + 白色胶囊立即播放）
+<!-- 主界面 V1.5.29 深空极简：
+     沉浸 Hero 主视觉（可左右滑手动翻页 + 标题/评分/白色胶囊立即播放）
      → 继续观看（16:9 横滑卡，集数角标 + 青绿进度条）
-     → 栏目标题 + 3 列 2:3 海报墙（随底部胶囊导航切换 首页/电影/剧集/综艺/动漫）
-     底部悬浮胶囊导航；登录页为独立卡片。 -->
+     → 首页栏目区：热门电影 / 热门剧集 / 热门综艺 各 2 行横滑海报（无动漫）
+     → 底部悬浮胶囊导航：首页 / 电影 / 剧集 / 综艺（无动漫）
+     非首页栏目沿用栏目标题 + 3 列 2:3 海报墙；登录页为独立卡片。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root_main"
     android:layout_width="match_parent"
@@ -173,7 +174,7 @@
                 android:orientation="vertical">
 
                 <!-- ===== 沉浸 Hero 主视觉 ===== -->
-                <FrameLayout
+                <com.gytv.mobile.HeroSwipeLayout
                     android:id="@+id/hero_box"
                     android:layout_width="match_parent"
                     android:layout_height="300dp">
@@ -380,7 +381,7 @@
                                 android:textSize="14sp" />
                         </LinearLayout>
                     </LinearLayout>
-                </FrameLayout>
+                </com.gytv.mobile.HeroSwipeLayout>
 
                 <!-- ===== 继续观看 ===== -->
                 <LinearLayout
@@ -443,7 +444,16 @@
                     </HorizontalScrollView>
                 </LinearLayout>
 
-                <!-- ===== 栏目列表（3 列海报墙） ===== -->
+                <!-- ===== 首页栏目区：热门电影 / 热门剧集 / 热门综艺 各 2 行横滑 ===== -->
+                <LinearLayout
+                    android:id="@+id/ll_home_sections"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+                <!-- ===== 栏目列表（非首页 Tab：3 列海报墙） ===== -->
                 <LinearLayout
                     android:id="@+id/list_section"
                     android:layout_width="match_parent"
@@ -522,7 +532,7 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- ===== 底部悬浮胶囊导航：首页 / 电影 / 剧集 / 综艺 / 动漫 ===== -->
+        <!-- ===== 底部悬浮胶囊导航：首页 / 电影 / 剧集 / 综艺（V1.5.29 移除动漫） ===== -->
         <LinearLayout
             android:id="@+id/dock"
             android:layout_width="match_parent"
@@ -659,37 +669,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="综艺"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/dock_bangumi"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <View
-                    android:id="@+id/dock_ind_bangumi"
-                    android:layout_width="18dp"
-                    android:layout_height="3dp"
-                    android:visibility="invisible" />
-
-                <com.gytv.mobile.GlyphView
-                    android:id="@+id/dock_icon_bangumi"
-                    android:layout_width="21dp"
-                    android:layout_height="21dp"
-                    android:layout_marginTop="4dp" />
-
-                <TextView
-                    android:id="@+id/dock_label_bangumi"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="动漫"
                     android:textSize="10sp" />
             </LinearLayout>
         </LinearLayout>

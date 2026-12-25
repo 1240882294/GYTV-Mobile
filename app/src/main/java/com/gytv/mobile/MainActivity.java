@@ -41,8 +41,8 @@ import java.util.Random;
 
 /**
  * GYTV Android 手机 客户端 V1.3.5（V 前缀版本线 / 固定发布签名）
- *  - 首页：顶栏为应用名 + 搜索框（紧邻设置/用户）；下方为「最近播放 / 热门电影 / 热门剧集 / 热门综艺 / 今日新番」功能按键，
- *    点击按键切换对应入口数据（最近播放走 /api/playrecords，其余走 /api/home），海报以三列网格展示
+ *  - 首页（V1.5.29）：Hero 轮播可左右滑手动翻页；下方「热门电影 / 热门剧集 / 热门综艺」各 2 行横滑海报（无动漫）；
+ *    底部导航 首页 / 电影 / 剧集 / 综艺，电影/剧集/综艺及最近播放仍以三列海报墙展示
  *  - 适配 Android 15 edge-to-edge：根布局追加系统栏安全区内边距，顶栏与功能按键不再被状态栏遮挡
  *  - 登录页固定服务器 https://tv.jypp.top:6433，仅需输入用户名和密码
  *  - 右上角：设置（进入独立 SettingsActivity 界面：版本/服务器/账号/海报缓存/缓冲模式、检查更新、清理缓存、切换账号、账号管理、退出登录）
@@ -66,8 +66,7 @@ public class MainActivity extends Activity {
     private static final int TAB_MOVIES = 1;
     private static final int TAB_TV = 2;
     private static final int TAB_VARIETY = 3;
-    private static final int TAB_BANGUMI = 4;
-    private static final int TAB_RECORDS = 5;
+    private static final int TAB_RECORDS = 4;
 
     private ScrollView svHome;
     private View heroBox;
@@ -83,6 +82,8 @@ public class MainActivity extends Activity {
     private LinearLayout llHeroDots;
     private LinearLayout llContinue;
     private LinearLayout llGrid;
+    private LinearLayout llHomeSections;
+    private View listSection;
     private TextView tvEmpty;
     private View[] dockItems;
     private GlyphView[] dockIcons;
@@ -146,6 +147,25 @@ public class MainActivity extends Activity {
         tvSectionTip = (TextView) findViewById(R.id.tv_section_tip);
         tvContinueMore = (TextView) findViewById(R.id.tv_continue_more);
         llGrid = (LinearLayout) findViewById(R.id.ll_grid);
+        llHomeSections = (LinearLayout) findViewById(R.id.ll_home_sections);
+        if (llHomeSections != null) {
+            llHomeSections.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                private int lastWidth = 0;
+
+                @Override
+                public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                                           int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    int w = right - left;
+                    if (w > 0 && w != lastWidth) {
+                        lastWidth = w;
+                        if (activeTab == TAB_HOME) {
+                            renderHomeSections();
+                        }
+                    }
+                }
+            });
+        }
+        listSection = findViewById(R.id.list_section);
         llContinue = (LinearLayout) findViewById(R.id.ll_continue);
         heroBox = findViewById(R.id.hero_box);
         continueSection = findViewById(R.id.continue_section);
@@ -158,6 +178,19 @@ public class MainActivity extends Activity {
         tvHeroDetail = (TextView) findViewById(R.id.btn_hero_detail);
         heroInfo = findViewById(R.id.hero_info);
         llHeroDots = (LinearLayout) findViewById(R.id.ll_hero_dots);
+        if (heroBox instanceof HeroSwipeLayout) {
+            ((HeroSwipeLayout) heroBox).setOnSwipeListener(new HeroSwipeLayout.OnSwipeListener() {
+                @Override
+                public void onSwipeLeft() {
+                    swipeHero(1);
+                }
+
+                @Override
+                public void onSwipeRight() {
+                    swipeHero(-1);
+                }
+            });
+        }
 
         GlyphView brandGlyph = (GlyphView) findViewById(R.id.brand_glyph);
         brandGlyph.setIcon(GlyphView.ICON_PLAY);
@@ -174,26 +207,22 @@ public class MainActivity extends Activity {
 
         dockItems = new View[] {
                 findViewById(R.id.dock_home), findViewById(R.id.dock_movies),
-                findViewById(R.id.dock_tv), findViewById(R.id.dock_variety),
-                findViewById(R.id.dock_bangumi)
+                findViewById(R.id.dock_tv), findViewById(R.id.dock_variety)
         };
         dockIcons = new GlyphView[] {
                 (GlyphView) findViewById(R.id.dock_icon_home), (GlyphView) findViewById(R.id.dock_icon_movies),
-                (GlyphView) findViewById(R.id.dock_icon_tv), (GlyphView) findViewById(R.id.dock_icon_variety),
-                (GlyphView) findViewById(R.id.dock_icon_bangumi)
+                (GlyphView) findViewById(R.id.dock_icon_tv), (GlyphView) findViewById(R.id.dock_icon_variety)
         };
         dockLabels = new TextView[] {
                 (TextView) findViewById(R.id.dock_label_home), (TextView) findViewById(R.id.dock_label_movies),
-                (TextView) findViewById(R.id.dock_label_tv), (TextView) findViewById(R.id.dock_label_variety),
-                (TextView) findViewById(R.id.dock_label_bangumi)
+                (TextView) findViewById(R.id.dock_label_tv), (TextView) findViewById(R.id.dock_label_variety)
         };
         dockInds = new View[] {
                 findViewById(R.id.dock_ind_home), findViewById(R.id.dock_ind_movies),
-                findViewById(R.id.dock_ind_tv), findViewById(R.id.dock_ind_variety),
-                findViewById(R.id.dock_ind_bangumi)
+                findViewById(R.id.dock_ind_tv), findViewById(R.id.dock_ind_variety)
         };
         int[] dockIconIds = {GlyphView.ICON_HOME, GlyphView.ICON_FILM, GlyphView.ICON_TV,
-                GlyphView.ICON_MIC, GlyphView.ICON_SPARK};
+                GlyphView.ICON_MIC};
         for (int i = 0; i < dockItems.length; i++) {
             dockIcons[i].setIcon(dockIconIds[i]);
             dockInds[i].setBackground(ThemeManager.shape(this, ThemeManager.accent(this), 2f, 0f, 0));
@@ -355,6 +384,15 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // 旋转/分屏等尺寸变化（Activity 不重建）：按新宽度重排首页横滑栏目与 Hero
+        if (mainPanel != null && mainPanel.getVisibility() == View.VISIBLE && activeTab == TAB_HOME) {
+            renderActiveTab();
+        }
+    }
+
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
@@ -451,7 +489,7 @@ public class MainActivity extends Activity {
             return "无";
         }
         return "电影" + page.hotMovies.size() + "/剧集" + page.hotTvShows.size()
-                + "/综艺" + page.hotVarietyShows.size() + "/新番" + page.bangumiToday.size();
+                + "/综艺" + page.hotVarietyShows.size();
     }
 
     private static String tabName(int tab) {
@@ -464,8 +502,6 @@ public class MainActivity extends Activity {
                 return "热门剧集";
             case TAB_VARIETY:
                 return "热门综艺";
-            case TAB_BANGUMI:
-                return "今日新番";
             default:
                 return "最近播放";
         }
@@ -551,7 +587,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 公共首页（电影/剧集/综艺/新番）海报后台预热固化到公共目录，切换账号/标签直接读本地。 */
+    /** 公共首页（电影/剧集/综艺）海报后台预热固化到公共目录，切换账号/标签直接读本地。 */
     private void prefetchHomePosters(HomeRepository.Page page) {
         if (page == null) {
             return;
@@ -560,7 +596,6 @@ public class MainActivity extends Activity {
         collectPosterUrls(page.hotMovies, urls);
         collectPosterUrls(page.hotTvShows, urls);
         collectPosterUrls(page.hotVarietyShows, urls);
-        collectPosterUrls(page.bangumiToday, urls);
         if (!urls.isEmpty()) {
             AppLog.i("Home", "预热首页海报 " + urls.size() + " 张");
             PosterStore.prefetchRecent(getApplicationContext(), client, urls, 30);
@@ -648,8 +683,27 @@ public class MainActivity extends Activity {
         if (home) {
             renderHero();
             renderContinue();
-        } else {
-            continueSection.setVisibility(View.GONE);
+            if (listSection != null) {
+                listSection.setVisibility(View.GONE);
+            }
+            if (llHomeSections != null) {
+                llHomeSections.setVisibility(View.VISIBLE);
+            }
+            if (tvEmpty != null) {
+                tvEmpty.setVisibility(View.GONE);
+            }
+            renderHomeSections();
+            AppLog.i("Main", "渲染栏目 首页 横滑区 3 个 " + (homePage == null ? "无数据"
+                    : "电影" + homePage.hotMovies.size() + "/剧集" + homePage.hotTvShows.size()
+                    + "/综艺" + homePage.hotVarietyShows.size()));
+            return;
+        }
+        continueSection.setVisibility(View.GONE);
+        if (llHomeSections != null) {
+            llHomeSections.setVisibility(View.GONE);
+        }
+        if (listSection != null) {
+            listSection.setVisibility(View.VISIBLE);
         }
         if (activeTab == TAB_RECORDS) {
             for (int i = 0; i < records.size() && i < 60; i++) {
@@ -677,36 +731,17 @@ public class MainActivity extends Activity {
         } else {
             List<HomeRepository.Item> list = null;
             if (homePage != null) {
-                if (home || activeTab == TAB_MOVIES) {
+                if (activeTab == TAB_MOVIES) {
                     list = homePage.hotMovies;
                 } else if (activeTab == TAB_TV) {
                     list = homePage.hotTvShows;
                 } else if (activeTab == TAB_VARIETY) {
                     list = homePage.hotVarietyShows;
-                } else if (activeTab == TAB_BANGUMI) {
-                    list = homePage.bangumiToday;
                 }
             }
             if (list != null) {
                 for (int i = 0; i < list.size(); i++) {
-                    HomeRepository.Item item = list.get(i);
-                    GridEntry entry = new GridEntry();
-                    entry.title = item.title == null ? "" : item.title;
-                    StringBuilder meta = new StringBuilder();
-                    if (item.rate != null && item.rate.length() > 0) {
-                        meta.append("★ ").append(item.rate);
-                    }
-                    if (item.year != null && item.year.length() > 0) {
-                        if (meta.length() > 0) {
-                            meta.append(" · ");
-                        }
-                        meta.append(item.year);
-                    }
-                    entry.meta = meta.toString();
-                    entry.poster = item.bestPoster();
-                    entry.rate = item.rate == null ? "" : item.rate;
-                    entry.item = item;
-                    gridItems.add(entry);
+                    gridItems.add(buildGridEntry(list.get(i)));
                 }
             }
             String tip = (homePage == null && loadingHome) ? "正在加载…" : "暂无数据";
@@ -715,6 +750,120 @@ public class MainActivity extends Activity {
         updateSectionHeader();
         renderGrid();
         AppLog.i("Main", "渲染栏目 " + tabName(activeTab) + " " + gridItems.size() + " 项");
+    }
+
+    /** V1.5.29 首页栏目：热门电影 / 热门剧集 / 热门综艺 各 2 行横滑海报（不再展示动漫/今日新番） */
+    private void renderHomeSections() {
+        if (llHomeSections == null) {
+            return;
+        }
+        if (llHomeSections.getWidth() <= 0) {
+            // 等首次布局完成拿到真实可用宽度后再建卡片，避免旋转/配置变化后沿用旧宽度
+            llHomeSections.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (activeTab == TAB_HOME && llHomeSections != null) {
+                        renderHomeSections();
+                    }
+                }
+            });
+            return;
+        }
+        AppLog.i("Home", "首页横滑栏目宽度=" + llHomeSections.getWidth()
+                + " 屏幕宽=" + getResources().getDisplayMetrics().widthPixels);
+        llHomeSections.removeAllViews();
+        List<HomeRepository.Item> movies = homePage == null ? null : homePage.hotMovies;
+        List<HomeRepository.Item> tv = homePage == null ? null : homePage.hotTvShows;
+        List<HomeRepository.Item> variety = homePage == null ? null : homePage.hotVarietyShows;
+        addHomeSection(R.string.title_hot_movies, movies, TAB_MOVIES);
+        addHomeSection(R.string.title_hot_tv, tv, TAB_TV);
+        addHomeSection(R.string.title_hot_variety, variety, TAB_VARIETY);
+    }
+
+    /** 单个首页栏目：标题 + 共 N 部 + 查看全部 + 两行横滑海报（上下两行各约一半条目；仅 1 条时隐藏第二行） */
+    private void addHomeSection(int titleRes, List<HomeRepository.Item> list, final int targetTab) {
+        View section = getLayoutInflater().inflate(R.layout.item_home_section, llHomeSections, false);
+        TextView title = (TextView) section.findViewById(R.id.tv_home_section_title);
+        TextView count = (TextView) section.findViewById(R.id.tv_home_section_count);
+        TextView more = (TextView) section.findViewById(R.id.tv_home_section_more);
+        LinearLayout row1 = (LinearLayout) section.findViewById(R.id.ll_home_row1);
+        LinearLayout row2 = (LinearLayout) section.findViewById(R.id.ll_home_row2);
+        View row2Scroll = section.findViewById(R.id.hs_home_row2);
+        title.setText(titleRes);
+        title.setTextColor(ThemeManager.textPrimary(this));
+        title.setTypeface(ThemeManager.titleTypeface(this, true));
+        count.setTextColor(ThemeManager.accent(this));
+        more.setTextColor(ThemeManager.textMuted(this));
+        more.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                selectTab(targetTab);
+            }
+        });
+        List<GridEntry> entries = new ArrayList<GridEntry>();
+        if (list != null) {
+            for (int i = 0; i < list.size(); i++) {
+                entries.add(buildGridEntry(list.get(i)));
+            }
+        }
+        if (entries.isEmpty()) {
+            count.setVisibility(View.GONE);
+            TextView hint = new TextView(this);
+            hint.setText(homePage == null && loadingHome ? "正在加载…" : "暂无数据");
+            hint.setTextColor(ThemeManager.textMuted(this));
+            hint.setTextSize(12f);
+            hint.setPadding(0, dp(4), 0, dp(10));
+            row1.addView(hint);
+            row2Scroll.setVisibility(View.GONE);
+        } else {
+            count.setText("共 " + entries.size() + " 部");
+            count.setVisibility(View.VISIBLE);
+            int widthPx = llHomeSections.getWidth();
+            if (widthPx <= 0) {
+                widthPx = getResources().getDisplayMetrics().widthPixels;
+            }
+            int contentW = widthPx - dp(40);
+            int cardW = Math.max(dp(72), Math.round(contentW * 0.30f));
+            int posterH = Math.round(cardW * 1.45f);
+            int gap = dp(10);
+            int mid = (entries.size() + 1) / 2;
+            for (int i = 0; i < entries.size(); i++) {
+                View card = buildGridCard(entries.get(i), cardW, posterH);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cardW,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.rightMargin = gap;
+                if (i < mid) {
+                    row1.addView(card, lp);
+                } else {
+                    row2.addView(card, lp);
+                }
+            }
+            if (entries.size() <= 1) {
+                row2Scroll.setVisibility(View.GONE);
+            }
+        }
+        section.setPadding(0, 0, 0, dp(4));
+        llHomeSections.addView(section);
+    }
+
+    private GridEntry buildGridEntry(HomeRepository.Item item) {
+        GridEntry entry = new GridEntry();
+        entry.title = item.title == null ? "" : item.title;
+        StringBuilder meta = new StringBuilder();
+        if (item.rate != null && item.rate.length() > 0) {
+            meta.append("★ ").append(item.rate);
+        }
+        if (item.year != null && item.year.length() > 0) {
+            if (meta.length() > 0) {
+                meta.append(" · ");
+            }
+            meta.append(item.year);
+        }
+        entry.meta = meta.toString();
+        entry.poster = item.bestPoster();
+        entry.rate = item.rate == null ? "" : item.rate;
+        entry.item = item;
+        return entry;
     }
 
     /**
@@ -947,6 +1096,17 @@ public class MainActivity extends Activity {
         main.removeCallbacks(heroAutoTask);
     }
 
+    /** V1.5.29 Hero 手动翻页：左滑下一张、右滑上一张（循环），翻页后重置自动轮播计时 */
+    private void swipeHero(int delta) {
+        if (heroItems.size() <= 1 || heroBox == null || heroBox.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        showHero(heroIndex + delta, true);
+        AppLog.i("Home", "Hero 手动翻页 -> 第 " + (heroIndex + 1) + "/" + heroItems.size()
+                + " 部 " + (currentHeroItem != null ? currentHeroItem.title : ""));
+        startHeroAuto();
+    }
+
     private void openHero() {
         HomeRepository.Item heroItem = currentHeroItem;
         if (heroItem == null && homePage != null) {
@@ -1066,10 +1226,6 @@ public class MainActivity extends Activity {
             case TAB_VARIETY:
                 title = getString(R.string.title_hot_variety);
                 tip = "下饭综艺 · 实时热播";
-                break;
-            case TAB_BANGUMI:
-                title = getString(R.string.title_bangumi);
-                tip = "新番速递 · 追番不迷路";
                 break;
             default:
                 title = getString(R.string.title_recent_play);
