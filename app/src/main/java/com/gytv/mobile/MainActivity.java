@@ -1364,7 +1364,7 @@ public class MainActivity extends Activity {
         ViewGroup.LayoutParams boxLp = posterBox.getLayoutParams();
         boxLp.height = posterH;
         posterBox.setLayoutParams(boxLp);
-        ThemeManager.clipRounded(posterBox, 13f);
+        // V1.5.33：不再对海报容器做圆角裁剪（海报已内缩留白），避免 13dp 圆角切掉海报四角与自带文字
         tvTitle.setText(entry.title);
         tvMeta.setText(entry.meta);
         tvMeta.setVisibility(entry.meta == null || entry.meta.length() == 0 ? View.GONE : View.VISIBLE);
