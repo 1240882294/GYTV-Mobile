@@ -8,11 +8,13 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 > 直接点击下方链接即可下载安装包（进入 GitHub Release 后点击 Assets 里的 `.apk`）：
 >
-> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.31.apk`（239,942 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.31/gytv-mobile-V1.5.31.apk)
+> ### 👉 [下载最新手机端 `gytv-mobile-V1.5.32.apk`（239,815 字节，已发布 GitHub Release）](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.32/gytv-mobile-V1.5.32.apk)
 >
 > 全部版本列表：[Releases 页面](https://github.com/1240882294/GYTV-Mobile/releases)
 >
-> ℹ️ **V1.5.31（按录屏重做首页 Hero 滑动过渡：仅当前海报与文案跟手平移，顶栏固定不动；左右相邻海报预览无缝衔接、不再整块拖出露黑底；松手平滑翻页或回弹，翻页动画完成同帧切换新海报/新文案）已正式发布**，Release 资产 `gytv-mobile-V1.5.31.apk`（239,942 字节，SHA256 `027316be71f9d7a8c3b9a520bdec84a1d441bad9fb0f94d537934e939304ccde`）。
+> ℹ️ **V1.5.32（海报缩小完整显示：`fitCenter` 不裁切海报自带文字；移除压在海报左上角的评分胶囊，评分保留在标题下方元信息；同步 TV 端 T2.4.19）已正式发布**，Release 资产 `gytv-mobile-V1.5.32.apk`（239,815 字节，SHA256 `7485fb64a5fe6d9cf56751c43d81c16f9e52093ee5c6bc87b402a9c329ef5e92`）。
+>
+> ℹ️ **V1.5.31（上一版本：按录屏重做首页 Hero 滑动过渡——仅当前海报与文案跟手平移，顶栏固定不动；左右相邻海报预览无缝衔接、不再整块拖出露黑底；松手平滑翻页或回弹，翻页动画完成同帧切换新海报/新文案）已正式发布**，Release 资产 `gytv-mobile-V1.5.31.apk`（239,942 字节，SHA256 `027316be71f9d7a8c3b9a520bdec84a1d441bad9fb0f94d537934e939304ccde`）。
 >
 > ℹ️ **V1.5.30（上一版本：修复首页最上方 Hero 海报左右滑动迟钝/滑不动——重写触摸分发、水平手势抢占并禁止外层 ScrollView 拦截、拖动跟随与快速甩动翻页）已正式发布**，Release 资产 `gytv-mobile-V1.5.30.apk`（238,347 字节，SHA256 `7f837d8b08b70fcc9952c9db8be4ece6254acbe62a589045a64b9903d7fd7930`）。
 >
@@ -22,7 +24,8 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 >
 > ℹ️ **V1.5.26（方案 A 深空极简唯一主题，完整重做手机端 UI；已移除暖金杂志 / 流光玻璃两套主题）已正式发布**，Release 资产 `gytv-mobile-V1.5.26.apk`（232,056 字节，SHA256 `5aef6dd940d2717a409ef7cbb6563b60fd7f433f900ec2b56cf07561b72d6b26`）。
 >
-> ✅ 发布状态：V1.5.31（按录屏重做首页 Hero 滑动：只平移当前海报+文案（`setDragViews`），顶部栏保持固定不再被拖出屏幕；hero_box 内新增 previous/next 相邻海报预览层（`iv_hero_peek_prev`/`iv_hero_peek_next`，置于最底层、与当前页共享固定压暗），拖动时从左右无缝进入，不再露大片黑底；拖动 1:1 跟手、文案随位移淡出；松手按位移 ≥ max(2×touchSlop, 屏宽 14%) 或水平速度 ≥ max(minFling, 600) 判定翻页，`ValueAnimator` 平滑滑到 ±W（110~240ms），未达阈值平滑回弹；翻页动画结束后同帧回调切换新海报/新文案/新邻页（PosterLoader 同尺寸同地址内存命中不闪黑）并复位位移；按下暂停自动轮播并对齐当前帧数据、手势结束恢复 5 秒轮播；仅 1 张关闭翻页；点击立即播放/详情/顶栏图标与纵向滚动页面不受影响；仅手机端，TV 端与服务端未动）已推送 main / tag `V1.5.31`，GitHub Actions 构建并发布 Release（main 运行 `51726401092`、tag 运行 `51726400685` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 239,942 字节 / SHA256 `027316be71f9d7a8c3b9a520bdec84a1d441bad9fb0f94d537934e939304ccde`（本地正式签名构建 239,952 字节 / SHA256 `c3de195cc90476402839349b1d4d764b0c4345a7549a931481825e145b3e380d`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 43 / versionName V1.5.31，Android 5.1.1 模拟器端到端实测通过）。V1.5.30 归档为上一版本；回滚标签 `rollback-V1.5.30-official`（→ `2701530`）已推送。
+> ✅ 发布状态：V1.5.32（按截图修复海报遮挡文字：`item_poster_a.xml` 的 `iv_poster` 由 `centerCrop` 改为 `fitCenter`，海报按原比例缩小完整显示在卡片框内，上下/左右不再裁切；移除压在海报左上角的评分胶囊 `tv_poster_rate` 与 `buildGridCard` 对应代码，海报自带片名/台标不再被遮挡；评分仍保留在标题下方元信息行（如「★ 8.8 · 2024」）；版本 `V1.5.32`（`versionCode 44`）；仅手机端，TV 端同步 T2.4.19，服务端 v2.3.8 未动）已推送 main / tag `V1.5.32`，GitHub Actions 构建并发布 Release（main 运行 `51732378221`、tag 运行 `51732378274` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 239,815 字节 / SHA256 `7485fb64a5fe6d9cf56751c43d81c16f9e52093ee5c6bc87b402a9c329ef5e92`（本地正式签名构建 239,829 字节 / SHA256 `0720673f8c4ec2477fe78f84e0d235a6c29c3a9276ff09a5a6f0dd7771ae67db`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 44 / versionName V1.5.32，Android 5.1.1 模拟器端到端实测通过）。V1.5.31 归档为上一版本；回滚标签 `rollback-V1.5.31-official`（→ `2ca780a`）已推送。
+> 上一版 ✅ 发布状态：V1.5.31（按录屏重做首页 Hero 滑动：只平移当前海报+文案（`setDragViews`），顶部栏保持固定不再被拖出屏幕；hero_box 内新增 previous/next 相邻海报预览层（`iv_hero_peek_prev`/`iv_hero_peek_next`，置于最底层、与当前页共享固定压暗），拖动时从左右无缝进入，不再露大片黑底；拖动 1:1 跟手、文案随位移淡出；松手按位移 ≥ max(2×touchSlop, 屏宽 14%) 或水平速度 ≥ max(minFling, 600) 判定翻页，`ValueAnimator` 平滑滑到 ±W（110~240ms），未达阈值平滑回弹；翻页动画结束后同帧回调切换新海报/新文案/新邻页（PosterLoader 同尺寸同地址内存命中不闪黑）并复位位移；按下暂停自动轮播并对齐当前帧数据、手势结束恢复 5 秒轮播；仅 1 张关闭翻页；点击立即播放/详情/顶栏图标与纵向滚动页面不受影响；仅手机端，TV 端与服务端未动）已推送 main / tag `V1.5.31`，GitHub Actions 构建并发布 Release（main 运行 `51726401092`、tag 运行 `51726400685` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 239,942 字节 / SHA256 `027316be71f9d7a8c3b9a520bdec84a1d441bad9fb0f94d537934e939304ccde`（本地正式签名构建 239,952 字节 / SHA256 `c3de195cc90476402839349b1d4d764b0c4345a7549a931481825e145b3e380d`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 43 / versionName V1.5.31，Android 5.1.1 模拟器端到端实测通过）。V1.5.30 归档为上一版本；回滚标签 `rollback-V1.5.30-official`（→ `2701530`）已推送。
 > 上一版 ✅ 发布状态：V1.5.30（修复首页最上方 Hero 海报左右滑动迟钝/滑不动：重写 HeroSwipeLayout 触摸分发——DOWN 必须消费才能持续收到 MOVE；水平占优即 requestDisallowInterceptTouchEvent(true) 抢占手势、防止外层纵向 ScrollView 抢走；拖动时内容跟随手指位移（限位阻尼），松手按滑动距离（≥ max(2×touchSlop, 屏宽 6%)）或快速甩动（速度）触发翻页；轻触仍可点击立即播放/详情/顶栏图标，纵向滑动仍交还页面滚动；仅手机端）已推送 main / tag `V1.5.30`，GitHub Actions 构建并发布 Release（main 运行 `51713834369`、tag 运行 `51713834674` 均 success；Release 非草稿、非预发布）；GitHub Release 资产 238,347 字节 / SHA256 `7f837d8b08b70fcc9952c9db8be4ece6254acbe62a589045a64b9903d7fd7930`（本地正式签名构建 238,358 字节 / SHA256 `5de67b60e28a620eee17e94d7786033de0e23ba82ed994e62d08685da539d4d1`，仅构建元数据差异，版本与签名一致），固定发布签名 `CN=GYTV Mobile`（versionCode 42 / versionName V1.5.30，Android 5.1.1 模拟器端到端实测通过）。V1.5.29 归档为上一版本；回滚标签 `rollback-V1.5.29-official`（→ `3ee0f01`）已推送。
 > 上一版 ✅ 发布状态：V1.5.29（首页改版：Hero 可左右滑手动翻页；热门电影 / 热门剧集 / 热门综艺顺序排列，各占 2 行横向滑动海报（每行独立横滑、约 3.3 张可视）；移除动漫：底部导航 首页/电影/剧集/综艺 四项，首页不再展示今日新番；仅手机端，TV 端与服务端未动）Release 资产 237,455 字节 / SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`（main `51697818900`、tag `51697818828` success）。
 > 上一版 ✅ 发布状态：V1.5.28（首页 Hero 改为热播剧集随机轮播 + 热门电影/热门剧集只取豆瓣中国大陆，手机端 `/api/home?limit=20&region=cn`；服务端 v2.3.8 翻页补齐）Release 资产 234,336 字节 / SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`（main `51292988887`、tag `51292988374` success）。
@@ -31,7 +34,8 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 
 | 版本 | 安装包 |
 | --- | --- |
-| **V1.5.31（线上最新）** | [gytv-mobile-V1.5.31.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.31/gytv-mobile-V1.5.31.apk)（239,942 字节，SHA256 `027316be71f9d7a8c3b9a520bdec84a1d441bad9fb0f94d537934e939304ccde`） | 按录屏重做首页 Hero 滑动过渡：仅当前海报 + 文案跟手平移，顶栏固定不动；左右相邻海报预览从两侧无缝滑入（不再整块拖走露黑底、不闪旧图）；松手平滑翻页（位移 ≥ max(2×touchSlop, 屏宽 14%) 或甩动）或回弹，翻页动画完成同帧切换新海报/新文案；按下暂停自动轮播、结束恢复 5 秒；点击按钮与纵向滚动不受影响；仅手机端，服务端与 TV 端未动；固定发布签名 `CN=GYTV Mobile` |
+| **V1.5.32（线上最新）** | [gytv-mobile-V1.5.32.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.32/gytv-mobile-V1.5.32.apk)（239,815 字节，SHA256 `7485fb64a5fe6d9cf56751c43d81c16f9e52093ee5c6bc87b402a9c329ef5e92`） | 海报缩小完整显示：`iv_poster` 改 `fitCenter`，按原比例完整显示不再裁切海报自带文字；移除压在海报左上角的评分胶囊（评分保留在标题下方「★ 评分 · 年份」）；仅手机端，TV 端同步 T2.4.19，服务端未动；固定发布签名 `CN=GYTV Mobile` |
+| V1.5.31（上一版本） | [gytv-mobile-V1.5.31.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.31/gytv-mobile-V1.5.31.apk)（239,942 字节，SHA256 `027316be71f9d7a8c3b9a520bdec84a1d441bad9fb0f94d537934e939304ccde`） | 按录屏重做首页 Hero 滑动过渡：仅当前海报 + 文案跟手平移，顶栏固定不动；左右相邻海报预览从两侧无缝滑入（不再整块拖走露黑底、不闪旧图）；松手平滑翻页（位移 ≥ max(2×touchSlop, 屏宽 14%) 或甩动）或回弹，翻页动画完成同帧切换新海报/新文案；按下暂停自动轮播、结束恢复 5 秒；点击按钮与纵向滚动不受影响；仅手机端，服务端与 TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.30（上一版本） | [gytv-mobile-V1.5.30.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.30/gytv-mobile-V1.5.30.apk)（238,347 字节，SHA256 `7f837d8b08b70fcc9952c9db8be4ece6254acbe62a589045a64b9903d7fd7930`） | 修复首页最上方 Hero 海报左右滑动迟钝/滑不动：重写 HeroSwipeLayout 触摸分发（DOWN 消费、水平手势抢占并禁止外层 ScrollView 拦截、拖动跟随手指、松手按距离或甩动翻页）；轻触按钮与纵向滚动不受影响；仅手机端，服务端与 TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.29（上一版本） | [gytv-mobile-V1.5.29.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.29/gytv-mobile-V1.5.29.apk)（237,455 字节，SHA256 `387937e4a45e58569302464035794bcb702d8ec3e6295a726acb9de87d251e67`） | 首页改版：最上方 Hero 轮播支持左右滑动手动翻页（左滑下一张/右滑上一张、循环，翻页后重置 5 秒自动轮播）；继续观看保留；下方依次为热门电影、热门剧集、热门综艺，各占 2 行横向滑动海报（行内横滑，标题 + 共 N 部 + 查看全部）；移除动漫（底部导航 4 项：首页/电影/剧集/综艺；首页不再显示今日新番）；仅手机端，服务端与 TV 端未动；固定发布签名 `CN=GYTV Mobile` |
 | V1.5.28（上一版本） | [gytv-mobile-V1.5.28.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.5.28/gytv-mobile-V1.5.28.apk)（234,336 字节，SHA256 `e116168173e6381c3aafee6b4d2d16e158c5ee0dae08d9347f36a98fae8e05e2`） | 首页 Hero 随机轮播（含 V1.5.27）+ 热门电影/热门剧集只取豆瓣中国大陆：手机端 `/api/home?limit=20&region=cn`，服务端按豆瓣卡片地区过滤「中国大陆」并翻页补齐；排除美剧、韩剧、日剧等；热门综艺/新番不变；TV 端自 T2.4.18 起同样请求 region=cn |
@@ -64,6 +68,17 @@ GYTV 的 **Android 手机客户端**。与 TV 端仓库 `GYTV-TV` 完全隔离�
 | V1.3.2 | [gytv-mobile-V1.3.2.apk](https://github.com/1240882294/GYTV-Mobile/releases/download/V1.3.2/gytv-mobile-V1.3.2.apk) |
 
 > TV 端安装包请到独立仓库下载：[GYTV-TV Releases](https://github.com/1240882294/GYTV-TV/releases)。
+
+## 版本 V1.5.32（海报缩小完整显示：不裁切海报自带文字，移除左上评分胶囊；已发布 GitHub Release）
+
+- **需求/问题（截图）**：手机端和电视端海报太大且被裁切/遮挡，海报自带的部分文字看不到（截图示例：「嫁金钗」顶部金色书法片名被左上 ★6.7 评分胶囊盖住；「伟大的长征」顶部 CMG 台标行与底部小字被裁/被 ★8.8 遮挡）。
+  根因：`item_poster_a.xml` 的 `iv_poster` 使用 `centerCrop`（2:3 海报在 1.45 框内被放大裁掉上下约 3%），且 `tv_poster_rate` 评分胶囊浮在海报左上角（`top|left`），直接盖住海报自带文字。
+- **实现**（仅手机端 GYTV-Mobile，提交 `c1d32ce`，版本 `V1.5.32` / `versionCode 44`；TV 端同步 T2.4.19，服务端 v2.3.8 未动）：
+  - `item_poster_a.xml`：`iv_poster` 由 `centerCrop` 改为 `fitCenter`，海报按原比例缩小完整显示在卡片框内，上下/左右不再裁切（2:3 海报在 1.45 框内宽度约 96.7%，两侧仅极窄暗边）；`background` 改透明露出卡片深色底；
+  - 删除海报左上角 `tv_poster_rate` 浮层胶囊与 `MainActivity.buildGridCard` 中对应代码；评分仍显示在标题下方元信息行（如「★ 8.8 · 2024」），记录页显示集数/进度；
+  - 版本 `V1.5.32`（`app/build.gradle` `versionCode 44` / `versionName 'V1.5.32'`；`ApiClient` 兜底版本串同步）。
+- **实测**（Android 5.1.1 / API 22 模拟器 + 本地 HTTPS Mock，正式签名包 239,829 字节 / SHA256 `0720673f8c4ec2477fe78f84e0d235a6c29c3a9276ff09a5a6f0dd7771ae67db`，固定签名 `CN=GYTV Mobile`，versionCode 44 / V1.5.32）：首页 3 个横滑栏目（电影15/剧集14/综艺14）海报完整显示、无角标遮挡；剧集页 14 项海报按原比例完整显示，标题下方「★ 8.8 · 2024」正常；logcat 无 FATAL；Release 资产安装后复测通过；截图 `/workspace/APK/手机端V1.5.32-海报完整显示/`（01 剧集页海报完整无遮挡、02 首页横滑海报完整显示、03 Release资产实测-剧集页）。
+- **版本与发布**：`V1.5.32`（`versionCode 44`，tag `V1.5.32`，提交 `c1d32ce`）已推送 main / tag 并发布 Release（Actions main `51732378221`、tag `51732378274` 均 success；Release 非草稿、非预发布，资产 `gytv-mobile-V1.5.32.apk` 239,815 字节 / SHA256 `7485fb64a5fe6d9cf56751c43d81c16f9e52093ee5c6bc87b402a9c329ef5e92`；本地正式签名构建 239,829 字节 / `0720673f…67db`，仅构建元数据差异）；`apksigner` 校验 `CN=GYTV Mobile`，`aapt` 校验包名 `com.gytv.mobile`、versionCode 44、versionName `V1.5.32`；快照 `/workspace/rollback/V1.5.32-official/`，回滚标签 `rollback-V1.5.31-official`（→ `2ca780a`）已推送。TV 端同步 T2.4.19。
 
 ## 版本 V1.5.31（按录屏重做 Hero 滑动：仅海报+文案跟手、顶栏固定、邻页预览无缝衔接、平滑翻页/回弹；已发布 GitHub Release）
 
