@@ -848,7 +848,7 @@ public class MainActivity extends Activity {
             }
             int contentW = widthPx - dp(40);
             int cardW = Math.max(dp(72), Math.round(contentW * 0.30f));
-            int posterH = Math.round(cardW * 1.40f); // V1.5.34：卡片更矮一档，配合更宽内边距让海报整体再缩小
+            int posterH = Math.round(cardW * 1.5f); // V1.5.35：2:3 卡片贴合海报原始比例，海报铺满卡片不再留大黑边
             int gap = dp(10);
             int mid = (entries.size() + 1) / 2;
             for (int i = 0; i < entries.size(); i++) {
@@ -1328,7 +1328,7 @@ public class MainActivity extends Activity {
         int contentW = getResources().getDisplayMetrics().widthPixels - dp(40);
         int gap = dp(12);
         int colW = Math.max(dp(70), (contentW - gap * 2) / 3);
-        int posterH = Math.round(colW * 1.40f); // V1.5.34：配合更宽内边距让海报整体再缩小
+        int posterH = Math.round(colW * 1.5f); // V1.5.35：2:3 卡片贴合海报原始比例，海报铺满卡片不再留大黑边
         int total = gridItems.size();
         for (int rowStart = 0; rowStart < total; rowStart += 3) {
             LinearLayout row = new LinearLayout(this);
@@ -1361,10 +1361,8 @@ public class MainActivity extends Activity {
         TextView tvMeta = (TextView) card.findViewById(R.id.tv_poster_meta);
         ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
         View posterBox = card.findViewById(R.id.poster_box);
-        ViewGroup.LayoutParams boxLp = posterBox.getLayoutParams();
-        boxLp.height = posterH;
-        posterBox.setLayoutParams(boxLp);
-        // V1.5.34：不对海报容器做圆角裁剪（海报已内缩留白），避免圆角切掉海报四角与自带文字
+        // V1.5.35：卡片高度跟随海报原始比例（adjustViewBounds），宽铺满、无黑边、无裁切
+        ThemeManager.clipRounded(posterBox, 8f);
         tvTitle.setText(entry.title);
         tvMeta.setText(entry.meta);
         tvMeta.setVisibility(entry.meta == null || entry.meta.length() == 0 ? View.GONE : View.VISIBLE);

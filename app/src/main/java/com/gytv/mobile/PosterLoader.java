@@ -2,6 +2,7 @@ package com.gytv.mobile;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
@@ -33,6 +34,18 @@ final class PosterLoader {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final LruCache<String, Bitmap> MEMORY = createMemoryCache();
+    /** V1.5.35：海报卡改为按原图比例自适应高度，加载中用占位画笔给出固定比例，避免卡片高度先塌成 0 再跳动 */
+    private static final ColorDrawable PLACEHOLDER = new ColorDrawable(0x00000000) {
+        @Override
+        public int getIntrinsicWidth() {
+            return 1080;
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return 1700;
+        }
+    };
 
     private PosterLoader() {
     }
@@ -104,7 +117,7 @@ final class PosterLoader {
             target.setImageBitmap(cached);
             return;
         }
-        target.setImageDrawable(null);
+        target.setImageDrawable(PLACEHOLDER);
         final long queuedAt = System.currentTimeMillis();
         DISK_POOL.execute(new Runnable() {
             @Override
