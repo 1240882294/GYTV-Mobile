@@ -1368,15 +1368,6 @@ public class MainActivity extends Activity {
         tvTitle.setText(entry.title);
         tvMeta.setText(entry.meta);
         tvMeta.setVisibility(entry.meta == null || entry.meta.length() == 0 ? View.GONE : View.VISIBLE);
-        TextView tvRate = (TextView) card.findViewById(R.id.tv_poster_rate);
-        if (entry.rate != null && entry.rate.length() > 0) {
-            tvRate.setText("★ " + entry.rate);
-            tvRate.setBackground(ThemeManager.shape(this, 0x9905070B, 7f, 0f, 0));
-            tvRate.setPadding(dp(6), dp(2), dp(6), dp(2));
-            tvRate.setVisibility(View.VISIBLE);
-        } else {
-            tvRate.setVisibility(View.GONE);
-        }
         View progressTrack = card.findViewById(R.id.poster_progress_track);
         View progressFill = card.findViewById(R.id.poster_progress_fill);
         View progressRest = card.findViewById(R.id.poster_progress_rest);

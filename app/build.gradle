@@ -15,8 +15,8 @@ android {
         applicationId 'com.gytv.mobile'
         minSdk 21
         targetSdk 35
-        versionCode 43
-        versionName 'V1.5.31'
+        versionCode 44
+        versionName 'V1.5.32'
     }
 
     signingConfigs {

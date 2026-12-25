@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 深空极简海报卡片：2:3 圆角海报 + 左上评分胶囊 + 片名 / 元信息（无卡片底，透明留白） -->
+<!-- 深空极简海报卡片 V1.5.32：海报完整缩小显示不裁切（fitCenter，不再遮挡/裁掉海报自带文字）；评分改在下方元信息行，不再压在海报上 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -16,22 +16,9 @@
             android:id="@+id/iv_poster"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#10141C"
+            android:background="@android:color/transparent"
             android:contentDescription="@null"
-            android:scaleType="centerCrop" />
-
-        <TextView
-            android:id="@+id/tv_poster_rate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|left"
-            android:layout_marginLeft="7dp"
-            android:layout_marginTop="7dp"
-            android:singleLine="true"
-            android:textColor="#FFCF6B"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:scaleType="fitCenter" />
 
         <LinearLayout
             android:id="@+id/poster_progress_track"
