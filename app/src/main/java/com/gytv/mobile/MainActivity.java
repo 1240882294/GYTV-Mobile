@@ -848,7 +848,7 @@ public class MainActivity extends Activity {
             }
             int contentW = widthPx - dp(40);
             int cardW = Math.max(dp(72), Math.round(contentW * 0.30f));
-            int posterH = Math.round(cardW * 1.5f); // V1.5.35：2:3 卡片贴合海报原始比例，海报铺满卡片不再留大黑边
+            int posterH = Math.round(cardW * 1.72f); // V1.5.37：卡片统一 1.72:1 竖版比例，整墙等高（cover 铺满，不再随原图高低错落）
             int gap = dp(10);
             int mid = (entries.size() + 1) / 2;
             for (int i = 0; i < entries.size(); i++) {
@@ -1319,7 +1319,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 3 列 2:3 海报墙（深空极简：透明留白 + 圆角海报 + 评分胶囊） */
+    /** 3 列 1.72:1 海报墙（深空极简：透明留白 + 圆角海报 + 评分胶囊，整墙等高） */
     private void renderGrid() {
         if (llGrid == null) {
             return;
@@ -1328,7 +1328,7 @@ public class MainActivity extends Activity {
         int contentW = getResources().getDisplayMetrics().widthPixels - dp(40);
         int gap = dp(12);
         int colW = Math.max(dp(70), (contentW - gap * 2) / 3);
-        int posterH = Math.round(colW * 1.5f); // V1.5.35：2:3 卡片贴合海报原始比例，海报铺满卡片不再留大黑边
+        int posterH = Math.round(colW * 1.72f); // V1.5.37：卡片统一 1.72:1 竖版比例，整墙等高（cover 铺满，不再随原图高低错落）
         int total = gridItems.size();
         for (int rowStart = 0; rowStart < total; rowStart += 3) {
             LinearLayout row = new LinearLayout(this);
@@ -1361,8 +1361,11 @@ public class MainActivity extends Activity {
         TextView tvMeta = (TextView) card.findViewById(R.id.tv_poster_meta);
         ImageView ivPoster = (ImageView) card.findViewById(R.id.iv_poster);
         View posterBox = card.findViewById(R.id.poster_box);
-        // V1.5.36：去掉外框与内边距，只保留海报本身；卡片高度跟随海报原始比例（adjustViewBounds），宽铺满、无裁切
+        // V1.5.37：去掉外框后统一卡片比例，整墙等高齐平（cover 铺满，9:16 主流剧集海报仅上下微裁，文字完整）
         ThemeManager.clipRounded(posterBox, 8f);
+        ViewGroup.LayoutParams boxLp = posterBox.getLayoutParams();
+        boxLp.height = Math.max(1, posterH);
+        posterBox.setLayoutParams(boxLp);
         tvTitle.setText(entry.title);
         tvMeta.setText(entry.meta);
         tvMeta.setVisibility(entry.meta == null || entry.meta.length() == 0 ? View.GONE : View.VISIBLE);
