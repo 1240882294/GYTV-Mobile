@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 深空极简海报卡片 V1.5.37：去掉外框与内边距，只保留海报本身；卡片统一 1.72:1 竖版比例（贴近 9:16 主流剧集海报），图片 centerCrop 铺满、整墙等高；仅保留 8dp 小圆角；评分在下方元信息行 -->
+<!-- 深空极简海报卡片 V1.5.37：去掉外框与内边距，只保留海报本身；卡片统一 1.72:1 竖版比例（贴近 9:16 主流剧集海报），图片 centerCrop 铺满、整墙等高；仅保留 8dp 小圆角；评分在下方元信息行；V1.5.38 增加右上总集数角标（仅最近播放记录显示） -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -18,6 +18,19 @@
             android:background="@android:color/transparent"
             android:contentDescription="@null"
             android:scaleType="centerCrop" />
+
+        <TextView
+            android:id="@+id/tv_poster_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|right"
+            android:layout_marginTop="6dp"
+            android:layout_marginRight="6dp"
+            android:singleLine="true"
+            android:textColor="#F2FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/poster_progress_track"

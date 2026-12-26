@@ -36,7 +36,6 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 
 /**
@@ -648,6 +647,8 @@ public class MainActivity extends Activity {
         /** 服务端海报加载失败时回退的原始 cover */
         String fallbackPoster = "";
         String rate = "";
+        /** V1.5.38：右上角标（最近播放记录显示总集数，如「全 32 集」） */
+        String badge = "";
         int progress = -1;
         WatchRecord record;
         HomeRepository.Item item;
@@ -734,14 +735,13 @@ public class MainActivity extends Activity {
                 WatchRecord r = records.get(i);
                 GridEntry entry = new GridEntry();
                 entry.title = r.title == null ? "" : r.title;
+                // V1.5.38：角标显示总集数，底部显示看到第几集 + 观看百分比进度
+                entry.badge = "全 " + Math.max(1, r.totalEpisodes) + " 集";
                 StringBuilder meta = new StringBuilder();
-                meta.append("第 ").append(r.index).append(" 集");
-                if (r.totalEpisodes > 1) {
-                    meta.append(" / 共 ").append(r.totalEpisodes).append(" 集");
-                }
+                meta.append("看到第 ").append(Math.max(1, r.index)).append(" 集");
                 int percent = -1;
                 if (r.totalTime > 0) {
-                    percent = (int) Math.min(100, r.playTime * 100 / Math.max(1, r.totalTime));
+                    percent = (int) Math.min(100, r.playTime * 100L / Math.max(1, r.totalTime));
                     meta.append(" · ").append(percent).append("%");
                 }
                 entry.meta = meta.toString();
@@ -1215,7 +1215,8 @@ public class MainActivity extends Activity {
             PosterLoader.load(MainActivity.this, client, client.getSavedUsername(),
                     r.preferredCover(), r.cover, iv, cardW, thumbH);
             TextView ep = (TextView) card.findViewById(R.id.tv_continue_ep);
-            ep.setText("第 " + Math.max(1, r.index) + " 集");
+            // V1.5.38：角标显示总集数（如「全 32 集」）
+            ep.setText("全 " + Math.max(1, r.totalEpisodes) + " 集");
             ep.setBackground(ThemeManager.shape(this, 0x9905070B, 8f, 0f, 0));
             ep.setPadding(dp(6), dp(2), dp(6), dp(2));
             int percent = 0;
@@ -1232,9 +1233,10 @@ public class MainActivity extends Activity {
             rlp.weight = Math.max(1, 100 - percent);
             rest.setLayoutParams(rlp);
             ((TextView) card.findViewById(R.id.tv_continue_title)).setText(r.title == null ? "" : r.title);
-            String sub = "看到 " + formatClock(Math.max(0, r.playTime));
+            // V1.5.38：底部显示看到第几集 + 观看百分比进度
+            String sub = "看到第 " + Math.max(1, r.index) + " 集";
             if (r.totalTime > 0) {
-                sub += " / " + formatClock(r.totalTime);
+                sub += " · " + percent + "%";
             }
             ((TextView) card.findViewById(R.id.tv_continue_sub)).setText(sub);
             UiAnim.pressScale(card);
@@ -1253,17 +1255,6 @@ public class MainActivity extends Activity {
             });
             llContinue.addView(card);
         }
-    }
-
-    private static String formatClock(int seconds) {
-        int s = Math.max(0, seconds);
-        int h = s / 3600;
-        int m = (s % 3600) / 60;
-        int sec = s % 60;
-        if (h > 0) {
-            return String.format(Locale.US, "%d:%02d:%02d", h, m, sec);
-        }
-        return String.format(Locale.US, "%02d:%02d", m, sec);
     }
 
     /** 栏目标题行：栏目名 + 数量 + 右侧提示 */
@@ -1369,6 +1360,16 @@ public class MainActivity extends Activity {
         tvTitle.setText(entry.title);
         tvMeta.setText(entry.meta);
         tvMeta.setVisibility(entry.meta == null || entry.meta.length() == 0 ? View.GONE : View.VISIBLE);
+        // V1.5.38：最近播放记录海报右上角标显示总集数
+        TextView tvBadge = (TextView) card.findViewById(R.id.tv_poster_badge);
+        if (entry.badge != null && entry.badge.length() > 0) {
+            tvBadge.setText(entry.badge);
+            tvBadge.setBackground(ThemeManager.shape(this, 0x9905070B, 8f, 0f, 0));
+            tvBadge.setPadding(dp(6), dp(2), dp(6), dp(2));
+            tvBadge.setVisibility(View.VISIBLE);
+        } else {
+            tvBadge.setVisibility(View.GONE);
+        }
         View progressTrack = card.findViewById(R.id.poster_progress_track);
         View progressFill = card.findViewById(R.id.poster_progress_fill);
         View progressRest = card.findViewById(R.id.poster_progress_rest);
