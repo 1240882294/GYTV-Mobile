@@ -65,6 +65,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     private static final long MIN_WATCH_MS = 15000L;
     private static final long COMMIT_INTERVAL_MS = 15000L;
     private static final long AUTO_HIDE_MS = 3500L;
+    /** V1.5.39：锁定屏幕后锁图标的自动隐藏时长（避免锁图标常驻遮挡画面） */
+    private static final long LOCK_ICON_AUTO_HIDE_MS = 2200L;
     private static final long NET_SPEED_INTERVAL_MS = 900L;
     private static final long PREPARE_TIMEOUT_MS = 10000L;
     private static final long PREPARE_RETRY_TIMEOUT_MS = 6000L;
@@ -234,6 +236,26 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
             if (!locked && panelMode == PANEL_NONE && !scrubbing) {
                 hideControls(true);
             }
+        }
+    };
+
+    /** V1.5.39：锁定状态下自动淡出锁图标，使锁定后画面无残留控件 */
+    private final Runnable lockIconHideRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!locked || btnLock == null || btnLock.getVisibility() != View.VISIBLE) {
+                return;
+            }
+            btnLock.animate().cancel();
+            btnLock.animate().alpha(0f).setDuration(180).withEndAction(new Runnable() {
+                @Override
+                public void run() {
+                    if (locked) {
+                        btnLock.setVisibility(View.GONE);
+                    }
+                    btnLock.setAlpha(1f);
+                }
+            }).start();
         }
     };
 
@@ -2020,6 +2042,11 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         if (topBar == null || bottomDock == null) {
             return;
         }
+        // V1.5.39：锁定状态下不恢复控制栏，只短暂显示锁图标用于解锁
+        if (locked) {
+            showLockIcon(true);
+            return;
+        }
         if (controlsVisible && topBar.getVisibility() == View.VISIBLE) {
             scheduleAutoHide();
             return;
@@ -2058,7 +2085,8 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         if (locked) {
             topBar.setVisibility(View.GONE);
             bottomDock.setVisibility(View.GONE);
-            btnLock.setVisibility(View.VISIBLE);
+            // V1.5.39：锁定后锁图标不再常驻，已可见时重新计时自动淡出
+            scheduleLockIconHide();
             return;
         }
         if (!animated || panelMode != PANEL_NONE) {
@@ -2113,17 +2141,42 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
         handler.postDelayed(autoHideRunnable, AUTO_HIDE_MS);
     }
 
+    /** V1.5.39：显示锁图标；autoHide=true 时在锁定状态下延时自动淡出隐藏 */
+    private void showLockIcon(boolean autoHide) {
+        if (btnLock == null) {
+            return;
+        }
+        handler.removeCallbacks(lockIconHideRunnable);
+        btnLock.animate().cancel();
+        btnLock.setVisibility(View.VISIBLE);
+        btnLock.setAlpha(1f);
+        btnLock.setIcon(locked ? GlyphView.ICON_LOCK : GlyphView.ICON_UNLOCK);
+        if (autoHide && locked) {
+            handler.postDelayed(lockIconHideRunnable, LOCK_ICON_AUTO_HIDE_MS);
+        }
+    }
+
+    private void scheduleLockIconHide() {
+        handler.removeCallbacks(lockIconHideRunnable);
+        if (locked && btnLock != null && btnLock.getVisibility() == View.VISIBLE) {
+            handler.postDelayed(lockIconHideRunnable, LOCK_ICON_AUTO_HIDE_MS);
+        }
+    }
+
     private void toggleLock() {
         locked = !locked;
         btnLock.setIcon(locked ? GlyphView.ICON_LOCK : GlyphView.ICON_UNLOCK);
         if (locked) {
             hidePanel();
             hideControls(true);
-            btnLock.setVisibility(View.VISIBLE);
-            btnLock.setAlpha(1f);
             seekBar.setTouchEnabled(false);
-            showHud(GlyphView.ICON_LOCK, "已锁定屏幕", "点击左侧锁图标解锁");
+            // V1.5.39：锁图标短暂展示后自动消失，点击屏幕可再次唤出
+            showLockIcon(true);
+            showHud(GlyphView.ICON_LOCK, "已锁定屏幕", "点击屏幕显示解锁按钮");
         } else {
+            handler.removeCallbacks(lockIconHideRunnable);
+            btnLock.animate().cancel();
+            btnLock.setAlpha(1f);
             seekBar.setTouchEnabled(true);
             showControls(true);
             showHud(GlyphView.ICON_UNLOCK, "已解锁", null);
@@ -2625,7 +2678,9 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
                 handler.removeCallbacks(longPressRunnable);
                 if (locked) {
                     if (!cancel && !gMoved && SystemClock.uptimeMillis() - gDownTime < 300) {
-                        showHud(GlyphView.ICON_LOCK, "屏幕已锁定", "点击左侧锁图标解锁");
+                        // V1.5.39：锁定后点击屏幕重新显示锁图标（随后自动消失）
+                        showLockIcon(true);
+                        showHud(GlyphView.ICON_LOCK, "屏幕已锁定", "点击锁图标解锁");
                     }
                     gMode = G_NONE;
                     return true;
@@ -2858,6 +2913,7 @@ public class PlayerActivity extends Activity implements SurfaceHolder.Callback {
     protected void onDestroy() {
         handler.removeCallbacks(ticker);
         handler.removeCallbacks(autoHideRunnable);
+        handler.removeCallbacks(lockIconHideRunnable);
         handler.removeCallbacks(hudHideRunnable);
         handler.removeCallbacks(singleTapRunnable);
         handler.removeCallbacks(longPressRunnable);
